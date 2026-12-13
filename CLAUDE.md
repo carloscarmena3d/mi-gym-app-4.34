@@ -31,6 +31,9 @@ PWA de seguimiento de gimnasio y cuerpo (rutinas, series, historial, estadístic
 - El arranque está **al final** del script (`initApp`, `cloudInit`, …): el orden importa.
 - El splash (`#pwa-splash`) se oculta al instante si hay `gym_session`.
 
+- **Series SB (método Bilbo)**: están en el historial con `sb:true` y deben quedar **fuera de todo cálculo de RM, récord, tendencia y progresión**. Al añadir cualquier cálculo nuevo sobre `db.history`, filtrar `!h.sb` (ver `docs/DATOS.md`).
+- El historial de cada ejercicio debe estar en orden cronológico (`sortHistoryChronologically`): varias pantallas toman la "última sesión" como la última del array.
+
 ## Mapa rápido de dónde está cada cosa
 Ver `docs/ARQUITECTURA.md`. Para buscar: `grep -n "function nombre" index.html`.
 
