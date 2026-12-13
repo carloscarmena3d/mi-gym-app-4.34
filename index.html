@@ -11,7 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b132b'/%3E%3Cpath d='M20 35h12v30H20zM68 35h12v30H68z' fill='%232ec4b6'/%3E%3Cpath d='M32 42h36v16H32z' fill='%23ff6b35'/%3E%3Cpath d='M14 42h6v16h-6zM80 42h6v16h-6z' fill='%23ffd166'/%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b132b'/%3E%3Cpath d='M20 35h12v30H20zM68 35h12v30H68z' fill='%232ec4b6'/%3E%3Cpath d='M32 42h36v16H32z' fill='%23ff6b35'/%3E%3Cpath d='M14 42h6v16h-6zM80 42h6v16h-6z' fill='%23ffd166'/%3E%3C/svg%3E">
   
-  <title>Mi Gym App V4.82</title>
+  <title>Mi Gym App V4.83</title>
   <style>
     :root {
       --bg-color: #0b132b;    /* Azul oscuro profundo */
@@ -580,7 +580,7 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5h11"></path><path d="M6.5 17.5h11"></path><path d="M3 10v4"></path><path d="M21 10v4"></path><path d="M5 8v8"></path><path d="M19 8v8"></path><path d="M8 12h8"></path></svg>
         <span>Ejercicios</span>
       </div>
-      <div class="tool-btn" onclick="openStatsModal()">
+      <div class="tool-btn" onclick="openStatsMenu()">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
         <span>Estadísticas</span>
       </div>
@@ -1009,6 +1009,68 @@
     </div>
   </div>
 
+  <!-- MODAL MÉTODO BILBO (configurar serie SB) -->
+  <div id="modal-bilbo" class="modal-overlay hidden">
+    <div class="modal-box" style="max-height:90vh; overflow-y:auto;">
+      <button class="modal-close" aria-label="Cerrar" onclick="closeModal('modal-bilbo')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      <h2>Método Bilbo</h2>
+      <p id="bilbo-title-sub" style="font-size:0.85rem; color:var(--text-dim); margin:0 0 12px;"></p>
+      <label style="font-size:0.8rem; color:var(--text-dim); font-weight:bold;">RM del ejercicio (kg)</label>
+      <input type="number" inputmode="decimal" id="bilbo-rm" oninput="bilboRefreshSummary()" style="margin:4px 0 6px;">
+      <div id="bilbo-rm-sug" style="margin-bottom:8px;"></div>
+      <label style="font-size:0.8rem; color:var(--text-dim); font-weight:bold;">% del RM con el que empieza el ciclo</label>
+      <input type="number" inputmode="decimal" id="bilbo-pct" oninput="bilboRefreshSummary()" style="margin:4px 0 10px;">
+      <label style="font-size:0.8rem; color:var(--text-dim); font-weight:bold;">Repeticiones al empezar el ciclo (de – a)</label>
+      <div style="display:flex; gap:8px; margin:4px 0 10px;"><input type="number" inputmode="numeric" id="bilbo-reps-from" style="margin:0;"><input type="number" inputmode="numeric" id="bilbo-reps-to" style="margin:0;"></div>
+      <label style="font-size:0.8rem; color:var(--text-dim); font-weight:bold;">Fin de ciclo: repeticiones (de – a)</label>
+      <div style="display:flex; gap:8px; margin:4px 0 10px;"><input type="number" inputmode="numeric" id="bilbo-end-from" style="margin:0;"><input type="number" inputmode="numeric" id="bilbo-end-to" style="margin:0;"></div>
+      <label style="font-size:0.8rem; color:var(--text-dim); font-weight:bold;">Incremento de peso por sesión (kg)</label>
+      <input type="number" inputmode="decimal" id="bilbo-inc" oninput="bilboRefreshSummary()" style="margin:4px 0 10px;">
+      <p id="bilbo-summary" style="font-size:0.8rem; color:var(--green); margin:0 0 6px;"></p>
+      <p style="font-size:0.75rem; color:var(--text-dim); margin:0 0 12px;">El ciclo termina cuando en la serie SB haces el máximo del fin de ciclo o menos. Los ajustes se pueden cambiar cuando quieras.</p>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-secondary" style="flex:1; margin-top:0;" onclick="closeModal('modal-bilbo')">Cancelar</button>
+        <button class="btn" style="flex:1;" onclick="bilboSaveConfig()">Guardar</button>
+      </div>
+      <button id="bilbo-remove-btn" class="btn btn-danger hidden" style="margin-top:8px;" onclick="bilboRemoveConfig()">Quitar SB de esta serie</button>
+    </div>
+  </div>
+
+  <!-- MODAL ESTADÍSTICAS MÉTODO BILBO -->
+  <div id="modal-bilbo-stats" class="modal-overlay hidden">
+    <div class="modal-box" style="max-height:90vh; display:flex; flex-direction:column;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h2>Método Bilbo</h2>
+        <button class="modal-close" aria-label="Cerrar" onclick="closeModal('modal-bilbo-stats')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      </div>
+      <div style="background:var(--surface-1); border:1px solid var(--card-border); border-radius:12px; padding:14px; margin-bottom:12px; cursor:pointer; text-align:center;" onclick="pickBilboStatsEx()">
+        <strong id="bilbo-stats-ex-name" style="font-size:1.15rem; color:#ffffff; display:block;"></strong>
+      </div>
+      <div style="font-size:0.85rem; font-weight:bold; color:var(--text-dim); margin-bottom:6px;">RM del ejercicio (sin series SB)</div>
+      <div id="bilbo-rm-kpi" style="font-size:0.8rem; color:var(--text-dim); margin-bottom:8px;"></div>
+      <canvas id="bilbo-rm-canvas" style="width:100%; height:150px; background:var(--surface-1); border-radius:12px; border:1px solid var(--card-border); margin-bottom:12px; display:block;"></canvas>
+      <div style="font-size:0.85rem; font-weight:bold; color:var(--text-dim); margin-bottom:8px;">Ciclos</div>
+      <div id="bilbo-cycles" style="flex:1; overflow-y:auto; padding-right:2px;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL FUSIONAR EJERCICIO BILBO -->
+  <div id="modal-merge-bilbo" class="modal-overlay hidden">
+    <div class="modal-box">
+      <button class="modal-close" aria-label="Cerrar" onclick="closeModal('modal-merge-bilbo')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      <h2>Unir ejercicio Bilbo</h2>
+      <p style="font-size:0.8rem; color:var(--text-dim); margin:0 0 12px;">Pasa los registros de un ejercicio hecho aparte con el método Bilbo al ejercicio normal, marcando la serie Bilbo como SB.</p>
+      <label style="font-size:0.8rem; color:var(--text-dim); font-weight:bold;">Ejercicio Bilbo (origen)</label>
+      <select id="merge-src" style="width:100%; margin:4px 0 10px; padding:10px; background:var(--surface-1); color:var(--text); border:1px solid var(--card-border); border-radius:8px;"></select>
+      <label style="font-size:0.8rem; color:var(--text-dim); font-weight:bold;">Ejercicio normal (destino)</label>
+      <select id="merge-dst" style="width:100%; margin:4px 0 10px; padding:10px; background:var(--surface-1); color:var(--text); border:1px solid var(--card-border); border-radius:8px;"></select>
+      <label style="font-size:0.8rem; color:var(--text-dim); font-weight:bold;">Número de la serie Bilbo en cada sesión</label>
+      <input type="number" inputmode="numeric" id="merge-sbset" value="1" style="margin:4px 0 10px;">
+      <label style="display:flex; align-items:center; gap:8px; font-size:0.85rem; margin-bottom:14px;"><input type="checkbox" id="merge-routines" checked style="width:20px; height:20px; accent-color:var(--green);"> Cambiar también el ejercicio en mis rutinas y activar SB en esa serie</label>
+      <button class="btn" onclick="doMergeBilbo()">Fusionar</button>
+    </div>
+  </div>
+
   <!-- MODAL CATÁLOGO: CREAR / EDITAR EJERCICIO -->
   <div id="modal-overlay" class="modal-overlay hidden">
     <div class="modal-box">
@@ -1293,7 +1355,8 @@
           <input type="checkbox" id="chk-amoled-mode" onchange="toggleAmoledModeSetting(this.checked)" style="width:20px; height:20px; accent-color:var(--green); cursor:pointer;">
         </label>
       </div>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.82</p>
+      <button class="btn btn-secondary" style="margin-bottom:10px; font-size:0.9rem;" onclick="openMergeBilbo()">Unir ejercicio Bilbo con el normal</button>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.83</p>
     </div>
   </div>
 
@@ -4141,7 +4204,7 @@
     // ===== V4.73: RM ESTIMADO EN VIVO =====
     function rmRefForCurrentSet() {
       if (!state.activeExObj || !session) return null;
-      const past = ((db.history && db.history[state.activeExObj.name]) || []).filter(h => h.sessionId !== session.startTime);
+      const past = ((db.history && db.history[state.activeExObj.name]) || []).filter(h => h.sessionId !== session.startTime && !h.sb);
       if (!past.length) return null;
       let ps = null;
       try { ps = getPastSetData(past, state.currentSet); } catch (e) { ps = null; }
@@ -4154,6 +4217,7 @@
       if (!el) return;
       const total = (+state.weight || 0) + (+state.barWeight || 0);
       if (!state.activeExObj || isIsometricEx(state.activeExObj) || total <= 0 || !(state.reps > 0)) { el.innerHTML = ''; return; }
+      if (getSetConfig(state.activeExObj, state.currentSet || 1).bilbo) { el.style.color = 'var(--accent)'; el.innerHTML = 'Serie Bilbo (SB)'; return; }
       const rm = get1RMd(total, state.reps);
       const ref = rmRefForCurrentSet();
       let col = 'var(--text)';
@@ -5283,7 +5347,7 @@
         ex.min = gearParamsState.min;
         ex.max = gearParamsState.max;
         ex.barWeight = gearParamsState.bar;
-        ex.setConfigs = setEditor.sets.map(s => ({ min: s.min, max: s.max, rest: s.rest, note: s.note || '' }));
+        ex.setConfigs = setEditor.sets.map(s => ({ min: s.min, max: s.max, rest: s.rest, note: s.note || '', ...(s.bilbo ? { bilbo: s.bilbo } : {}) }));
       }
       if (isIso) delete ex.setConfigs;
       applyEquipFromEditModal(ex);
@@ -5710,7 +5774,7 @@
         rest: gearParamsState.rest,
         barWeight: gearParamsState.bar
       };
-      if (!isIso) ex.setConfigs = setEditor.sets.map(s => ({ min: s.min, max: s.max, rest: s.rest, note: s.note || '' }));
+      if (!isIso) ex.setConfigs = setEditor.sets.map(s => ({ min: s.min, max: s.max, rest: s.rest, note: s.note || '', ...(s.bilbo ? { bilbo: s.bilbo } : {}) }));
 
       if (addingTargetDayId !== null && currentEditingRoutineObj) {
         // Añadir a la plantilla del día en el editor de rutina
@@ -6032,13 +6096,14 @@
     function initSetEditor(prefix, ex) {
       const n = Math.max(1, gearParamsState.sets || 3);
       if (ex && Array.isArray(ex.setConfigs) && ex.setConfigs.length > 0) {
-        setEditor.sets = ex.setConfigs.map(s => ({ min: s.min, max: s.max, rest: s.rest, note: s.note || '' }));
+        setEditor.sets = ex.setConfigs.map(s => ({ min: s.min, max: s.max, rest: s.rest, note: s.note || '', ...(s.bilbo ? { bilbo: s.bilbo } : {}) }));
       } else {
         setEditor.sets = Array.from({ length: n }, () => ({
           min: gearParamsState.min || 8, max: gearParamsState.max || 12, rest: gearParamsState.rest || 90, note: ''
         }));
       }
       setEditor.tab = 'reps';
+      setEditor.exName = (ex && ex.name) || (typeof selectedRoutineExName === 'string' ? selectedRoutineExName : '');
       syncGearFromSetEditor();
       renderSetEditor(prefix);
     }
@@ -6121,8 +6186,10 @@
         } else {
           field = `<input type="text" value="${(s.note || '').replace(/"/g, '&quot;')}" placeholder="Nota de esta serie..." style="${inp} text-align:left; padding:8px;" onchange="setEditorChange(${i}, 'note', this.value)">`;
         }
+        const sbOn = !!s.bilbo;
+        const sbCtl = `<div style="display:flex; align-items:center; gap:4px; margin-top:3px;"><button type="button" aria-label="Serie Bilbo (SB)" onclick="setEditorToggleSB('${prefix}', ${i})" style="width:20px; height:20px; padding:0; border-radius:5px; border:2px solid ${sbOn ? 'var(--accent)' : 'var(--card-border)'}; background:${sbOn ? 'var(--accent)' : 'transparent'}; display:flex; align-items:center; justify-content:center;">${sbOn ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}</button><span onclick="sbInfo()" style="font-size:0.72rem; font-weight:bold; color:var(--accent); cursor:pointer;">SB</span></div>`;
         return `<div style="display:flex; align-items:center; gap:6px; margin-bottom:8px;">
-            <span style="width:54px; flex-shrink:0; white-space:nowrap; font-size:0.78rem; font-weight:bold; color:var(--text-dim);">Serie ${i + 1}</span>${field}</div>`;
+            <div style="width:54px; flex-shrink:0;"><span style="white-space:nowrap; font-size:0.78rem; font-weight:bold; color:var(--text-dim);">Serie ${i + 1}</span>${sbCtl}</div>${field}</div>`;
       }).join('');
 
       el.innerHTML = `
@@ -6145,9 +6212,322 @@
       const base = { min: numOr(ex.min, 8), max: numOr(ex.max, 12), rest: parseInt(ex.rest) || 90, note: '' };
       if (ex && Array.isArray(ex.setConfigs) && ex.setConfigs.length > 0) {
         const c = ex.setConfigs[Math.min(Math.max(1, setNum), ex.setConfigs.length) - 1];
-        if (c) return { min: c.min, max: c.max, rest: c.rest, note: c.note || '' };
+        if (c) return { min: c.min, max: c.max, rest: c.rest, note: c.note || '', bilbo: c.bilbo || null };
       }
       return base;
+    }
+
+    // ===== Método Bilbo: serie SB =====
+    // Una serie de un ejercicio puede marcarse como SB (serie Bilbo): muchas repeticiones con un % del RM.
+    // Config en ex.setConfigs[i].bilbo = { rm, pct, repsFrom, repsTo, endFrom, endTo, inc }.
+    // Cada serie hecha guarda en el historial sb:true y cycle (nº de ciclo). Las series SB NO cuentan para el RM,
+    // récords, tendencias ni progresión: todo eso las ignora (h.sb).
+    const BILBO_DEFAULTS = { pct: 50, repsFrom: 30, repsTo: 50, endFrom: 13, endTo: 15, inc: 2.5 };
+
+    function sbChipHtml(big) {
+      return '<span style="display:inline-block; vertical-align:middle; margin-left:4px; padding:' + (big ? '1px 6px' : '0 4px') + '; border:1px solid var(--accent); border-radius:6px; color:var(--accent); font-size:0.68rem; font-weight:bold; line-height:1.4;">SB</span>';
+    }
+    function sbInfo() {
+      customAlert('SB = Serie Bilbo (método Bilbo). Es una serie a muchas repeticiones (30-50) con un % de tu RM. Cada sesión subes un peso fijo y repites hasta que solo salgan 13-15 repeticiones; entonces empieza un ciclo nuevo. Esta serie no cuenta para tu RM ni para los récords.');
+    }
+
+    // RM sugerido para un ejercicio, sin contar series SB. Devuelve { real, est, def }.
+    function bilboRmSuggest(exName) {
+      const hist = ((db.history && db.history[exName]) || []).filter(h => !h.sb);
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const ageDays = h => Math.max(0, Math.round((today - parseDateStr(normalizeDate(h.date))) / 86400000));
+      let real = null, est = null;
+      hist.forEach(h => {
+        const w = setTotalW(h), r = parseFloat(h.reps) || 0;
+        if (w <= 0 || r <= 0) return;
+        const age = ageDays(h);
+        if (r === 1) { if (!real || w > real.value || (w === real.value && age < real.age)) real = { value: w, date: normalizeDate(h.date), age }; }
+        if (r <= 10 && age <= 90) { const v = get1RMd(w, r); if (!est || v > est.value) est = { value: v, date: normalizeDate(h.date), age }; }
+      });
+      if (!est) { // sin series recientes: la mejor estimación de siempre
+        hist.forEach(h => { const w = setTotalW(h), r = parseFloat(h.reps) || 0; if (w > 0 && r > 0 && r <= 10) { const v = get1RMd(w, r); if (!est || v > est.value) est = { value: v, date: normalizeDate(h.date), age: ageDays(h), old: true }; } });
+      }
+      const realRecent = real && real.age <= 183;
+      const def = realRecent ? real.value : (est ? est.value : (real ? real.value : null));
+      return { real, est, def, realRecent: !!realRecent };
+    }
+    function bilboAgeText(age) {
+      if (age < 1) return 'hoy';
+      if (age < 60) return 'hace ' + age + ' días';
+      if (age < 700) return 'hace ' + Math.round(age / 30) + ' meses';
+      return 'hace ' + Math.round(age / 365) + ' años';
+    }
+
+    // Series normales de un ejercicio (las SB no cuentan para la doble progresión)
+    function progSets(ex) {
+      const n = parseInt(ex && ex.sets) || 0;
+      const sb = (ex && Array.isArray(ex.setConfigs)) ? ex.setConfigs.slice(0, n).filter(c => c && c.bilbo).length : 0;
+      return Math.max(0, n - sb);
+    }
+    function bilboRound(v, step) { step = step > 0 ? step : 2.5; return Math.max(0, Math.round(v / step) * step); }
+    function bilboStartWeight(cfg, barW) {
+      if (!cfg || !(cfg.rm > 0)) return 0;
+      return Math.max(0, bilboRound(cfg.rm * (cfg.pct || 50) / 100, Math.min(cfg.inc || 2.5, 2.5)) - (barW || 0));
+    }
+    // Estado del ciclo para la serie SB de este ejercicio (mira solo sesiones anteriores a la actual)
+    function bilboState(ex, setNum) {
+      const cfg = getSetConfig(ex, setNum).bilbo; if (!cfg) return null;
+      const cur = session ? session.startTime : null;
+      const logs = ((db.history && db.history[ex.name]) || []).filter(h => h.sb && h.sessionId !== cur);
+      const last = logs.length ? logs[logs.length - 1] : null;
+      const barW = parseFloat(ex.barWeight) || 0;
+      if (!last) return { cfg, cycle: 1, newCycle: true, reason: 'first', weight: bilboStartWeight(cfg, barW), reps: cfg.repsFrom, last: null };
+      const lc = last.cycle || 1;
+      if ((parseFloat(last.reps) || 0) <= cfg.endTo) {
+        const first = logs.find(h => (h.cycle || 1) === lc) || last;
+        return { cfg, cycle: lc + 1, newCycle: true, reason: 'finished', weight: parseFloat(first.weight) || 0, reps: cfg.repsFrom, last };
+      }
+      return { cfg, cycle: lc, newCycle: false, reason: 'continue', weight: Math.round(((parseFloat(last.weight) || 0) + (cfg.inc || 2.5)) * 100) / 100, reps: last.reps, last };
+    }
+    // Compara una serie SB con la última vez que se usó ese mismo peso en un ciclo anterior
+    function bilboCompareInfo(log, earlier) {
+      if (!log || !log.sb || !earlier) return null;
+      const tw = setTotalW(log), ov = sessOrderVal(log);
+      const c = earlier.filter(h => h.sb && h !== log && setTotalW(h) === tw && (h.cycle || 0) !== (log.cycle || 0) && sessOrderVal(h) < ov);
+      if (!c.length) return null;
+      const prev = c[c.length - 1], a = parseFloat(log.reps) || 0, b = parseFloat(prev.reps) || 0;
+      return { prev, cmp: a > b ? 1 : a < b ? -1 : 0, diff: a - b, weight: tw };
+    }
+    function bilboBadge(log, earlier) {
+      const ci = bilboCompareInfo(log, earlier); if (!ci) return '';
+      if (ci.cmp > 0) return ' <span style="color:var(--green); font-weight:bold;" aria-label="Superas el ciclo anterior con este peso">↑</span>';
+      if (ci.cmp < 0) return ' <span style="color:var(--red); font-weight:bold;" aria-label="Por debajo del ciclo anterior con este peso">↓</span>';
+      return ' <span style="color:#ffffff; font-weight:bold;">-</span>';
+    }
+    // Línea del desplegable de una serie SB
+    function bilboDetailHtml(log, earlier) {
+      if (!log || !log.sb) return '';
+      const ci = bilboCompareInfo(log, earlier), tw = setTotalW(log);
+      let txt, col = 'var(--text-dim)';
+      if (!ci) txt = 'Primera vez con ' + tw + ' kg en el método Bilbo';
+      else {
+        col = ci.cmp > 0 ? 'var(--green)' : ci.cmp < 0 ? 'var(--red)' : '#ffffff';
+        txt = tw + ' kg: ' + log.reps + ' reps (ciclo ' + (log.cycle || '?') + ') frente a ' + ci.prev.reps + ' reps (ciclo ' + (ci.prev.cycle || '?') + ') · ' + (ci.diff > 0 ? '+' : '') + ci.diff;
+      }
+      return '<div style="width:100%; font-size:0.8rem; font-weight:bold; color:' + col + ';">SB · Ciclo ' + (log.cycle || '?') + ' · ' + txt + '</div>';
+    }
+
+    // Al abrir un ejercicio con serie SB: si empieza ciclo nuevo, se propone el peso inicial
+    function bilboMaybeAskNewCycle() {
+      try {
+        const ex = state.activeExObj; if (!ex || !session || isIsometricEx(ex)) return;
+        const n = parseInt(ex.sets) || 1;
+        let sbSet = 0;
+        for (let i = 1; i <= n; i++) { if (getSetConfig(ex, i).bilbo) { sbSet = i; break; } }
+        if (!sbSet) return;
+        if (!session.bilboAsked) session.bilboAsked = {};
+        if (session.bilboAsked[ex.name]) return;
+        session.bilboAsked[ex.name] = true; saveSession();
+        if ((session.logs[ex.name] || []).some(l => l.sb)) return;
+        const st = bilboState(ex, sbSet); if (!st || !st.newCycle) return;
+        const msg = st.reason === 'first'
+          ? 'Primer ciclo Bilbo de ' + ex.name + '. Peso inicial de la serie SB (kg):'
+          : 'Has terminado el ciclo ' + (st.cycle - 1) + ' (' + (st.last ? st.last.reps : '') + ' reps). ¿Empezamos el ciclo ' + st.cycle + '? Peso inicial de la serie SB (kg):';
+        customPrompt(msg, st.weight, function(v) {
+          const w = parseFloat(String(v).replace(',', '.'));
+          if (isNaN(w) || w < 0) return;
+          if (!session.weightOverrides) session.weightOverrides = {};
+          if (!session.weightOverrides[ex.name]) session.weightOverrides[ex.name] = {};
+          session.weightOverrides[ex.name][sbSet] = w;
+          saveSession();
+          if (state.activeExObj === ex && state.currentSet === sbSet) { state.weight = w; try { updateWorkoutUI(); } catch (e) {} }
+        }, 'number');
+      } catch (e) { console.log('bilboMaybeAskNewCycle', e); }
+    }
+
+    // ----- Pop-up de configuración (desde el editor de series) -----
+    let bilboCtx = null;
+    function setEditorToggleSB(prefix, i) {
+      const s = setEditor.sets[i]; if (!s) return;
+      openBilboConfig(prefix, i);
+    }
+    function openBilboConfig(prefix, i) {
+      const s = setEditor.sets[i]; if (!s) return;
+      const name = setEditor.exName || '';
+      const sug = name ? bilboRmSuggest(name) : { real: null, est: null, def: null };
+      const cur = s.bilbo || null;
+      bilboCtx = { prefix, i, sug, editing: !!cur };
+      const D = BILBO_DEFAULTS;
+      const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = (v === null || v === undefined) ? '' : v; };
+      set('bilbo-rm', cur && cur.rm > 0 ? cur.rm : (sug.def ? Math.round(sug.def * 10) / 10 : ''));
+      set('bilbo-pct', cur ? cur.pct : D.pct);
+      set('bilbo-reps-from', cur ? cur.repsFrom : D.repsFrom); set('bilbo-reps-to', cur ? cur.repsTo : D.repsTo);
+      set('bilbo-end-from', cur ? cur.endFrom : D.endFrom); set('bilbo-end-to', cur ? cur.endTo : D.endTo);
+      set('bilbo-inc', cur ? cur.inc : D.inc);
+      document.getElementById('bilbo-title-sub').innerText = (name ? name + ' · ' : '') + 'Serie ' + (i + 1);
+      document.getElementById('bilbo-remove-btn').classList.toggle('hidden', !cur);
+      let sugHtml = '';
+      if (sug.real) sugHtml += '<button type="button" class="btn btn-secondary btn-small" style="margin:0 6px 6px 0; font-size:0.78rem;" onclick="bilboUseRm(' + sug.real.value + ')">RM real: ' + fmtRM(sug.real.value) + ' kg (' + bilboAgeText(sug.real.age) + (sug.realRecent ? '' : ', antiguo') + ')</button>';
+      if (sug.est) sugHtml += '<button type="button" class="btn btn-secondary btn-small" style="margin:0 6px 6px 0; font-size:0.78rem;" onclick="bilboUseRm(' + sug.est.value + ')">RM estimado: ' + fmtRM(sug.est.value) + ' kg' + (sug.est.old ? ' (antiguo)' : '') + '</button>';
+      if (!sugHtml) sugHtml = '<span style="font-size:0.78rem; color:var(--text-dim);">Aún no hay registros de este ejercicio: escribe tu RM.</span>';
+      document.getElementById('bilbo-rm-sug').innerHTML = sugHtml;
+      bilboRefreshSummary();
+      openModal('modal-bilbo');
+    }
+    function bilboUseRm(v) { const el = document.getElementById('bilbo-rm'); if (el) el.value = Math.round(v * 10) / 10; bilboRefreshSummary(); }
+    function bilboRead() {
+      const num = id => { const v = parseFloat(String(document.getElementById(id).value).replace(',', '.')); return isNaN(v) ? null : v; };
+      const D = BILBO_DEFAULTS;
+      let c = {
+        rm: num('bilbo-rm') || 0, pct: num('bilbo-pct') || D.pct,
+        repsFrom: Math.round(num('bilbo-reps-from') || D.repsFrom), repsTo: Math.round(num('bilbo-reps-to') || D.repsTo),
+        endFrom: Math.round(num('bilbo-end-from') || D.endFrom), endTo: Math.round(num('bilbo-end-to') || D.endTo),
+        inc: num('bilbo-inc') || D.inc
+      };
+      if (c.repsTo < c.repsFrom) c.repsTo = c.repsFrom;
+      if (c.endTo < c.endFrom) c.endTo = c.endFrom;
+      return c;
+    }
+    function bilboRefreshSummary() {
+      const el = document.getElementById('bilbo-summary'); if (!el) return;
+      const c = bilboRead();
+      el.innerText = c.rm > 0 ? ('Peso inicial del ciclo: ' + bilboStartWeight(c, 0) + ' kg (' + c.pct + '% de ' + fmtRM(c.rm) + ' kg). Cada sesión sube ' + c.inc + ' kg.') : 'Sin RM: el peso inicial lo escribes tú al empezar el ciclo (en peso corporal es el lastre, 0 = sin lastre).';
+    }
+    function bilboSaveConfig() {
+      if (!bilboCtx) return;
+      const s = setEditor.sets[bilboCtx.i]; if (!s) return;
+      s.bilbo = bilboRead();
+      const { prefix } = bilboCtx; bilboCtx = null;
+      closeModal('modal-bilbo'); renderSetEditor(prefix);
+    }
+    function bilboRemoveConfig() {
+      if (!bilboCtx) return;
+      const s = setEditor.sets[bilboCtx.i]; if (s) delete s.bilbo;
+      const { prefix } = bilboCtx; bilboCtx = null;
+      closeModal('modal-bilbo'); renderSetEditor(prefix);
+    }
+
+    // ----- Fusionar un ejercicio "Bilbo" con el normal (una sola vez) -----
+    function openMergeBilbo() {
+      const names = Object.keys(db.history || {}).filter(n => (db.history[n] || []).length > 0).sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+      const opts = names.map(n => '<option value="' + n.replace(/"/g, '&quot;') + '">' + n + '</option>').join('');
+      document.getElementById('merge-src').innerHTML = opts;
+      document.getElementById('merge-dst').innerHTML = opts;
+      const guess = (re) => names.find(n => re.test(n.toLowerCase()));
+      const src = guess(/press banca.*bilbo|bilbo/), dst = names.find(n => n === 'Press banca plano con barra') || guess(/press banca plano/);
+      if (src) document.getElementById('merge-src').value = src;
+      if (dst) document.getElementById('merge-dst').value = dst;
+      closeModal('modal-app-settings');
+      openModal('modal-merge-bilbo');
+    }
+    function doMergeBilbo() {
+      const src = document.getElementById('merge-src').value, dst = document.getElementById('merge-dst').value;
+      const sbSet = Math.max(1, parseInt(document.getElementById('merge-sbset').value) || 1);
+      const replaceInRoutines = document.getElementById('merge-routines').checked;
+      if (!src || !dst || src === dst) { customAlert('Elige dos ejercicios distintos.'); return; }
+      const srcLogs = db.history[src] || [];
+      if (!srcLogs.length) { customAlert('El ejercicio origen no tiene registros.'); return; }
+      if ((db.history[dst] || []).some(h => h.mergedFrom === src)) { customAlert('Ya se fusionó "' + src + '" en "' + dst + '".'); return; }
+      const nSB = srcLogs.filter(h => parseInt(h.set) === sbSet).length;
+      customConfirm('Se copiarán ' + srcLogs.length + ' series de "' + src + '" a "' + dst + '", y las ' + nSB + ' de la serie ' + sbSet + ' quedarán marcadas como SB (no cuentan para el RM). Antes se guarda una copia interna y "' + src + '" no se borra. ¿Continuar?', function() {
+        try { localStorage.setItem('gym_db_pre_merge', JSON.stringify(db)); } catch (e) {}
+        const copy = JSON.parse(JSON.stringify(srcLogs)).map(h => { h.mergedFrom = src; if (parseInt(h.set) === sbSet) h.sb = true; return h; });
+        if (!db.history[dst]) db.history[dst] = [];
+        db.history[dst] = db.history[dst].concat(copy);
+        sortHistoryChronologically();
+        // Ciclos: un ciclo nuevo empieza cuando el peso de la serie SB no sube respecto a la anterior
+        let cyc = 1, prevW = null;
+        db.history[dst].filter(h => h.sb && h.mergedFrom === src).forEach(h => {
+          const w = setTotalW(h);
+          if (prevW !== null && w <= prevW) cyc++;
+          h.cycle = cyc; prevW = w;
+        });
+        // Los ciclos que ya existían en el destino pasan a numerarse después de los fusionados
+        db.history[dst].filter(h => h.sb && !h.mergedFrom).forEach(h => { h.cycle = (h.cycle || 1) + cyc; });
+        if (replaceInRoutines) {
+          const sug = bilboRmSuggest(dst);
+          (db.routines || []).forEach(r => (r.days || []).forEach(d => (d.exercises || []).forEach(ex => {
+            if (ex.name !== src) return;
+            ex.name = dst;
+            const n = parseInt(ex.sets) || 3;
+            if (!Array.isArray(ex.setConfigs) || !ex.setConfigs.length) ex.setConfigs = Array.from({ length: n }, () => ({ min: ex.min, max: ex.max, rest: ex.rest, note: '' }));
+            const c = ex.setConfigs[Math.min(sbSet, ex.setConfigs.length) - 1];
+            if (c && !c.bilbo) c.bilbo = Object.assign({ rm: sug.def ? Math.round(sug.def * 10) / 10 : 0 }, BILBO_DEFAULTS);
+          })));
+        }
+        saveDB();
+        try { initApp(); } catch (e) {}
+        closeModal('modal-merge-bilbo');
+        customAlert('Fusionado: ' + srcLogs.length + ' series pasadas a "' + dst + '". Cuando compruebes que está bien, puedes borrar "' + src + '" desde Ejercicios.');
+      });
+    }
+
+    // ----- Estadísticas: menú Método Bilbo -----
+    let bilboStatsEx = '';
+    function openStatsMenu() {
+      customActionSheet('Estadísticas', [
+        { label: 'Ejercicios', action: () => openStatsModal() },
+        { label: 'Método Bilbo', action: () => openBilboStats() }
+      ]);
+    }
+    function bilboExercises() {
+      return Object.keys(db.history || {}).filter(n => (db.history[n] || []).some(h => h.sb)).sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+    }
+    function openBilboStats() {
+      const names = bilboExercises();
+      if (!names.length) { customAlert('Aún no hay series Bilbo registradas. Márcalas con SB al editar un ejercicio.'); return; }
+      bilboStatsEx = names.includes(bilboStatsEx) ? bilboStatsEx : names[0];
+      openModal('modal-bilbo-stats');
+      renderBilboStats();
+    }
+    function pickBilboStatsEx() {
+      const names = bilboExercises();
+      if (names.length < 2) return;
+      customActionSheet('Ejercicio', names.map(n => ({ label: n, action: () => { bilboStatsEx = n; renderBilboStats(); } })));
+    }
+    function renderBilboStats() {
+      const ex = bilboStatsEx; if (!ex) return;
+      document.getElementById('bilbo-stats-ex-name').innerText = ex;
+      const hist = (db.history && db.history[ex]) || [];
+      // Evolución del RM sin series SB: mejor RM estimado de cada sesión
+      const bySess = {};
+      hist.filter(h => !h.sb).forEach(h => {
+        const k = h.sessionId || h.date, v = get1RMd(setTotalW(h), parseFloat(h.reps) || 0);
+        if (!bySess[k]) bySess[k] = { date: h.date, rm: 0 };
+        if (v > bySess[k].rm) bySess[k].rm = v;
+      });
+      const pts = Object.values(bySess).filter(p => p.rm > 0).sort((a, b) => parseDateStr(normalizeDate(a.date)) - parseDateStr(normalizeDate(b.date)));
+      const kpi = document.getElementById('bilbo-rm-kpi');
+      if (pts.length) {
+        const best = Math.max(...pts.map(p => p.rm)), last = pts[pts.length - 1].rm, first = pts[0].rm;
+        kpi.innerHTML = 'RM actual <strong style="color:var(--green);">' + fmtRM(last) + ' kg</strong> · Récord <strong style="color:var(--green);">' + fmtRM(best) + ' kg</strong> · Desde el inicio ' + (last >= first ? '+' : '') + fmtRM(last - first) + ' kg';
+      } else kpi.innerText = 'Sin series normales para calcular el RM.';
+      setTimeout(() => { try { drawLineChart('bilbo-rm-canvas', pts.map(p => { const d = parseDateStr(normalizeDate(p.date)); return { label: d.getDate() + '/' + (d.getMonth() + 1), value: Math.round(p.rm * 10) / 10 }; }), '#2ec4b6', 'kg'); } catch (e) {} }, 50);
+      // Ciclos
+      const sb = hist.filter(h => h.sb);
+      const cycles = {};
+      sb.forEach(h => { const c = h.cycle || 1; (cycles[c] = cycles[c] || []).push(h); });
+      const nums = Object.keys(cycles).map(Number).sort((a, b) => b - a);
+      let html = '';
+      nums.forEach(c => {
+        const logs = cycles[c];
+        const d0 = normalizeDate(logs[0].date), d1 = normalizeDate(logs[logs.length - 1].date);
+        const done = c !== nums[0] || (parseFloat(logs[logs.length - 1].reps) || 0) <= ((getBilboCfgForEx(ex) || BILBO_DEFAULTS).endTo);
+        html += '<div style="background:var(--card-bg); border:1px solid var(--card-border); border-radius:10px; margin-bottom:8px; overflow:hidden;">'
+          + '<div style="background:var(--surface-1); padding:8px 12px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--card-border);">'
+          + '<strong style="color:var(--accent); font-size:0.85rem;">Ciclo ' + c + '</strong><span style="font-size:0.72rem; color:var(--text-dim);">' + d0 + (d1 !== d0 ? ' → ' + d1 : '') + (done ? ' · completado' : ' · en curso') + '</span></div><div style="padding:6px 12px;">';
+        logs.forEach(h => {
+          const earlier = hist.filter(x => sessOrderVal(x) < sessOrderVal(h));
+          const ci = bilboCompareInfo(h, earlier), tw = setTotalW(h);
+          const col = !ci ? 'var(--text-dim)' : ci.cmp > 0 ? 'var(--green)' : ci.cmp < 0 ? 'var(--red)' : '#ffffff';
+          const cmpTxt = !ci ? 'primera vez con este peso' : (ci.diff > 0 ? '+' : '') + ci.diff + ' vs ciclo ' + (ci.prev.cycle || '?') + ' (' + ci.prev.reps + ')';
+          html += '<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(42,58,94,0.3); padding:4px 0; font-size:0.8rem;"><span>' + normalizeDate(h.date) + ' · <strong>' + tw + ' kg</strong> × ' + h.reps + '</span><span style="color:' + col + '; font-weight:bold;">' + cmpTxt + '</span></div>';
+        });
+        html += '</div></div>';
+      });
+      document.getElementById('bilbo-cycles').innerHTML = html;
+    }
+    function getBilboCfgForEx(exName) {
+      for (const r of (db.routines || [])) for (const d of (r.days || [])) for (const ex of (d.exercises || [])) {
+        if (ex.name !== exName || !Array.isArray(ex.setConfigs)) continue;
+        const c = ex.setConfigs.find(s => s && s.bilbo); if (c) return c.bilbo;
+      }
+      return null;
     }
 
     function adjustGearParam(type, delta, prefix) {
@@ -6556,6 +6936,8 @@
 
         function getPastSetData(pastHist, setNum) {
       if (!pastHist || pastHist.length === 0) return null;
+      pastHist = pastHist.filter(h => !h.sb);
+      if (pastHist.length === 0) return null;
       // La "última sesión" se decide por fecha (no por el orden en que están guardadas las series:
       // al renombrar/fusionar ejercicios o importar, el orden del array puede no ser cronológico).
       let lastSessKey = null, bestOrd = '';
@@ -6581,10 +6963,15 @@
       if (!exName || !db || !db.history || !db.history[exName]) return;
       const fullHist = db.history[exName];
       const pastHist = fullHist.filter(h => h.sessionId !== (session ? session.startTime : null));
+      const _bst = bilboState(state.activeExObj, setNum);
+      if (_bst) {
+        state.weight = _bst.weight; state.reps = _bst.reps;
+      } else {
       const pastSet = getPastSetData(pastHist, setNum);
       if (pastSet) {
         if (pastSet.weight !== undefined) state.weight = pastSet.weight;
         if (pastSet.reps !== undefined) state.reps = pastSet.reps;
+      }
       }
       const _ov = session && session.weightOverrides && session.weightOverrides[exName];
       if (_ov && _ov[setNum] !== undefined) state.weight = _ov[setNum];
@@ -6614,7 +7001,7 @@ function startWorkout(exIndex, isInternalSupersetNav) {
       }
       {
         const _todayLogs = (session.logs && session.logs[exName]) || [];
-        const _past = ((db.history && db.history[exName]) || []).filter(h => h.sessionId !== session.startTime);
+        const _past = ((db.history && db.history[exName]) || []).filter(h => h.sessionId !== session.startTime && !h.sb);
         const _last = _past.length ? _past[_past.length - 1] : null;
         const _ps = getPastSetData(_past, state.currentSet);
         const _b = (_ps && _ps.barWeight !== undefined) ? _ps.barWeight : (_last ? _last.barWeight : undefined);
@@ -6642,13 +7029,13 @@ function startWorkout(exIndex, isInternalSupersetNav) {
       
       
       const fullHist = (db.history && db.history[exName]) ? db.history[exName] : [];
-      const pastHist = fullHist.filter(h => h.sessionId !== session.startTime);
+      const pastHist = fullHist.filter(h => h.sessionId !== session.startTime && !h.sb);
       const uniquePastSessions = [...new Set(pastHist.map(h => h.sessionId || h.date))];
       let suggestUp = false;
       if (uniquePastSessions.length > 0 && !isIsometricEx(state.activeExObj)) {
         const lastSessKey = uniquePastSessions[uniquePastSessions.length - 1];
         const lastSessSets = pastHist.filter(h => (h.sessionId || h.date) === lastSessKey);
-        suggestUp = (parseInt(state.activeExObj.min) === 0 || parseInt(state.activeExObj.max) === 0) ? false : checkProgression(lastSessSets, state.activeExObj.sets, state.activeExObj.max);
+        suggestUp = (parseInt(state.activeExObj.min) === 0 || parseInt(state.activeExObj.max) === 0) ? false : (progSets(state.activeExObj) > 0 && checkProgression(lastSessSets, progSets(state.activeExObj), state.activeExObj.max));
       }
 
       const weightLabelEl = document.getElementById('lbl-weight-title');
@@ -6664,6 +7051,7 @@ function startWorkout(exIndex, isInternalSupersetNav) {
       }
 
       renderHistory(); updateWorkoutUI(); showView('view-workout');
+      bilboMaybeAskNewCycle();
     }
 
     function adjustVal(type, dir) {
@@ -7382,12 +7770,12 @@ function openEditHistorySetModal(type, idx) {
           const totalRowsToday = Math.max(targetSets, currentLogs.length);
           const todayDateStr = todayISO();
 
-          let tRMToday = 0; let tRestToday = 0;
+          let tRMToday = 0; let tRestToday = 0; let nRMToday = 0;
           currentLogs.forEach(l => { 
-            tRMToday += get1RMd(l.weight + (l.barWeight || 0), l.reps); 
+            if (!l.sb) { tRMToday += get1RMd(l.weight + (l.barWeight || 0), l.reps); nRMToday++; }
             tRestToday += (l.restTime || state.activeExObj.rest); 
           });
-          const todayAvgRM = currentLogs.length > 0 ? r1(tRMToday / currentLogs.length) : 0;
+          const todayAvgRM = nRMToday > 0 ? r1(tRMToday / nRMToday) : 0;
           const todayAvgRest = currentLogs.length > 0 ? Math.round(tRestToday / currentLogs.length) : 0;
           const todayIE = currentLogs.length > 0 ? calculateIE(todayAvgRM, todayAvgRest, state.activeExObj.rest) : 0;
 
@@ -7443,13 +7831,13 @@ function openEditHistorySetModal(type, idx) {
                     onpointercancel="handlePointerCancel()" 
                     onpointermove="lpMove(event, handlePointerCancel)">
                   ${dayTd}
-                  <td style="font-weight:bold;">${i}</td>
+                  <td style="font-weight:bold;">${i}${log.sb ? sbChipHtml() : ''}</td>
                   <td><strong onclick="if(!longPressTriggered){ event.stopPropagation(); showWeightBreakdown(${log.weight}, ${bWeight}); }" style="cursor:pointer;">${totalSetW}</strong></td>
                   <td><strong style="color:${repsColor};">${log.reps}</strong></td>
                   <td>${log.rir}</td>
                   <td>${formatRPE(log.rpe)}</td>
                   <td>${techDot}</td>
-                  <td style="color:#ffffff; font-weight:bold;">${fmtRM(setRM)}${trendBadge}</td>
+                  <td style="color:#ffffff; font-weight:bold;">${log.sb ? '<span style="color:var(--accent); font-size:0.75rem;">SB</span>' : fmtRM(setRM)}${trendBadge}</td>
                   <td style="color:var(--text-dim); font-size:0.72rem;">${restText}</td>
                   <td>${noteBtn}</td>
                 </tr>
@@ -7461,9 +7849,9 @@ function openEditHistorySetModal(type, idx) {
               html += `
                 <tr style="opacity: 0.35; color: var(--text-dim);">
                   ${dayTd}
-                  <td>${i}</td>
+                  <td>${i}${pendCfg.bilbo ? sbChipHtml() : ''}</td>
                   <td>-</td>
-                  <td style="font-weight:bold;">${pendReps}</td>
+                  <td style="font-weight:bold;">${pendCfg.bilbo ? (pendCfg.bilbo.repsFrom + '-' + pendCfg.bilbo.repsTo) : pendReps}</td>
                   <td>-</td>
                   <td>-</td>
                   <td>-</td>
@@ -7485,14 +7873,14 @@ function openEditHistorySetModal(type, idx) {
               const dateStr = sessSets[0].date;
               const relInfo = getRelativeDaysTag(dateStr);
 
-              let tRM = 0; let tRest = 0;
+              let tRM = 0; let tRest = 0; let nRM = 0;
               sessSets.forEach(h => { 
                 const bW = (h.barWeight !== undefined) ? h.barWeight : 0;
-                tRM += get1RMd(h.weight + bW, h.reps); 
+                if (!h.sb) { tRM += get1RMd(h.weight + bW, h.reps); nRM++; }
                 tRest += (h.restTime || state.activeExObj.rest); 
               });
               
-              const avgRM = r1(tRM / sessSets.length);
+              const avgRM = nRM ? r1(tRM / nRM) : 0;
               const avgRest = Math.round(tRest / sessSets.length);
               const ieScore = calculateIE(avgRM, avgRest, state.activeExObj.rest);
               const earlierS = earlierHistoryFor(pastHist, sessSets[0]);
@@ -7535,13 +7923,13 @@ function openEditHistorySetModal(type, idx) {
                       onpointercancel="handlePointerCancel()" 
                       onpointermove="lpMove(event, handlePointerCancel)">
                     ${dayTdPast}
-                    <td style="font-weight:bold;">${h.set}</td>
+                    <td style="font-weight:bold;">${h.set}${h.sb ? sbChipHtml() : ''}</td>
                     <td><strong onclick="event.stopPropagation(); showWeightBreakdown(${h.weight}, ${bW})" style="cursor:pointer;">${totW}</strong></td>
                     <td><strong style="color:${repsColor};">${h.reps}</strong></td>
                     <td>${h.rir}</td>
                     <td>${formatRPE(h.rpe)}</td>
                     <td>${techDot}</td>
-                    <td style="color:#ffffff; font-weight:bold;">${fmtRM(setRM)}${trendHtml(h, earlierS, h.set)}</td>
+                    <td style="color:#ffffff; font-weight:bold;">${h.sb ? '<span style="color:var(--accent); font-size:0.75rem;">SB</span>' : fmtRM(setRM)}${trendHtml(h, earlierS, h.set)}</td>
                     <td style="color:var(--text-dim); font-size:0.72rem;">${restText}</td>
                     <td>${noteBtn}</td>
                   </tr>
@@ -7618,14 +8006,15 @@ function openEditHistorySetModal(type, idx) {
                     onpointermove="lpMove(event, handlePointerCancel)"
                     onclick="if(!longPressTriggered) toggleSetDetailsRow(this)">
                   <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
-                    <strong style="font-size: 1rem; color:#ffffff;">Serie ${i}: ${totalSetW}kg${barText} × <span style="color:${repsColor}; font-weight:bold;">${log.reps}</span>${trendBadge}${noteBtn.replace('margin-left:auto; ', 'margin-left:6px; ')}</strong>
+                    <strong style="font-size: 1rem; color:#ffffff;">Serie ${i}${log.sb ? sbChipHtml() : ''}: ${totalSetW}kg${barText} × <span style="color:${repsColor}; font-weight:bold;">${log.reps}</span>${trendBadge}${noteBtn.replace('margin-left:auto; ', 'margin-left:6px; ')}</strong>
                     <span style="color:var(--text-dim); font-size:0.85rem;">${svgTimerDim}${log.restTime}s</span>
                   </div>
                   <div class="set-details-line" style="display:flex; gap:10px; color:#ccc; font-size:0.8rem; flex-wrap:wrap; align-items:center;">
+                    ${bilboDetailHtml(log, pastHist)}
                     <span>RIR: <span style="color:white;">${log.rir}</span></span>
                     <span>RPE: <span style="color:white;">${formatRPE(log.rpe)}</span></span>
                     <span>Téc: ${techDot}</span>
-                    <span>RM: <strong style="color:#ffffff;">${fmtRM(setRM)}kg</strong></span>
+                    ${log.sb ? '' : `<span>RM: <strong style="color:#ffffff;">${fmtRM(setRM)}kg</strong></span>`}
                   </div>
                 </div>
               `;
@@ -7649,8 +8038,8 @@ function openEditHistorySetModal(type, idx) {
               html += `
                 <div class="set-row-clean pending">
                   <div style="display:flex; justify-content:space-between;">
-                    <span style="font-size: 0.95rem;">Serie ${i} (Pendiente)</span>
-                    <span style="font-size: 0.85rem; font-weight:bold;">${pendReps}</span>
+                    <span style="font-size: 0.95rem;">Serie ${i}${pendCfg.bilbo ? sbChipHtml() : ''} (Pendiente)</span>
+                    <span style="font-size: 0.85rem; font-weight:bold;">${pendCfg.bilbo ? (pendCfg.bilbo.repsFrom + '-' + pendCfg.bilbo.repsTo + ' reps') : pendReps}</span>
                   </div>
                 </div>
               `;
@@ -7702,14 +8091,14 @@ function openEditHistorySetModal(type, idx) {
               html += `</div></div>`;
 
             } else {
-              let tRM = 0; let tRest = 0;
+              let tRM = 0; let tRest = 0; let nRM = 0;
               sessSets.forEach(h => { 
                 const bW = (h.barWeight !== undefined) ? h.barWeight : 0;
-                tRM += get1RMd(h.weight + bW, h.reps); 
+                if (!h.sb) { tRM += get1RMd(h.weight + bW, h.reps); nRM++; }
                 tRest += (h.restTime || state.activeExObj.rest); 
               });
               
-              const avgRM = r1(tRM / sessSets.length);
+              const avgRM = nRM ? r1(tRM / nRM) : 0;
               const avgRest = Math.round(tRest / sessSets.length);
               const ieScore = calculateIE(avgRM, avgRest, state.activeExObj.rest);
 
@@ -7752,14 +8141,15 @@ function openEditHistorySetModal(type, idx) {
                        onpointermove="lpMove(event, handlePointerCancel)"
                        onclick="if(!longPressTriggered) toggleSetDetailsRow(this)">
                     <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
-                      <strong style="font-size: 0.95rem;">Serie ${h.set}: ${totW}kg${barText} × <span style="color:${repsColor}; font-weight:bold;">${h.reps}</span>${trendHtml(h, earlierS, h.set)}${noteBtn.replace('margin-left:auto; ', 'margin-left:6px; ')}</strong>
+                      <strong style="font-size: 0.95rem;">Serie ${h.set}${h.sb ? sbChipHtml() : ''}: ${totW}kg${barText} × <span style="color:${repsColor}; font-weight:bold;">${h.reps}</span>${trendHtml(h, earlierS, h.set)}${noteBtn.replace('margin-left:auto; ', 'margin-left:6px; ')}</strong>
                       <span style="color:var(--text-dim); font-size:0.85rem;">${svgTimerDim}${h.restTime}s</span>
                     </div>
                     <div class="set-details-line" style="display:none; gap:10px; color:#ccc; font-size:0.8rem; flex-wrap:wrap; align-items:center;">
+                      ${bilboDetailHtml(h, earlierS)}
                       <span>RIR: <span style="color:white;">${h.rir}</span></span>
                       <span>RPE: <span style="color:white;">${formatRPE(h.rpe)}</span></span>
                       <span>Téc: ${techDot}</span>
-                      <span>RM: <strong style="color:#ffffff;">${fmtRM(setRM)}kg</strong></span>
+                      ${h.sb ? '' : `<span>RM: <strong style="color:#ffffff;">${fmtRM(setRM)}kg</strong></span>`}
                     </div>
                   </div>
                 `;
@@ -8020,6 +8410,10 @@ function openEditHistorySetModal(type, idx) {
         sessionId: session.startTime
       };
       {
+        const _bc = getSetConfig(state.activeExObj, state.currentSet).bilbo;
+        if (_bc) { const _bs = bilboState(state.activeExObj, state.currentSet); state.currentSavedSet.sb = true; state.currentSavedSet.cycle = _bs ? _bs.cycle : 1; }
+      }
+      {
         const _ex = state.activeExObj.name;
         if (!db.history[_ex]) db.history[_ex] = [];
         if (!session.logs[_ex]) session.logs[_ex] = [];
@@ -8252,9 +8646,9 @@ function openEditHistorySetModal(type, idx) {
       const avgRM = arr => arr.length ? r1(arr.reduce((t, e) => t + get1RMd(tw(e), +e.reps || 0), 0) / arr.length) : 0;
       const gid = String(g.id);
       Object.keys(g.exercises).forEach(exName => {
-        const logs = g.exercises[exName].slice().sort((a, b) => (a.set || 0) - (b.set || 0));
+        const logs = g.exercises[exName].filter(e => !e.sb).slice().sort((a, b) => (a.set || 0) - (b.set || 0));
         if (!logs.length) return;
-        const full = (db.history && db.history[exName]) || [];
+        const full = ((db.history && db.history[exName]) || []).filter(e => !e.sb);
         const idx0 = full.findIndex(e => keyOf(e) === gid);
         const past = idx0 > 0 ? full.slice(0, idx0).filter(e => keyOf(e) !== gid) : [];
         const order = [], groups = {};
@@ -8269,7 +8663,7 @@ function openEditHistorySetModal(type, idx) {
           name: exName, curr: curr, prev: prev, best: best,
           pct: prev ? (curr - prev) / prev * 100 : null,
           isRecord: best !== null && curr > best,
-          progOK: exObj ? !!checkProgression(logs, exObj.sets, exObj.max) : false,
+          progOK: exObj && progSets(exObj) > 0 ? !!checkProgression(logs, progSets(exObj), exObj.max) : false,
           pastRMs: pastRMs, setRMs: logs.map(l => get1RMd(tw(l), +l.reps || 0)),
           avgRest: rest.reduce((a, b) => a + b, 0) / rest.length, targetRest: exObj ? (+exObj.rest || 0) : 0,
           rpeCurr: rpeAvgOf(logs), rpePrev: order.length ? rpeAvgOf(groups[order[order.length - 1]]) : null
@@ -8308,6 +8702,7 @@ function openEditHistorySetModal(type, idx) {
       const order = [], groups = {};
       ((db.history && db.history[exName]) || []).forEach(e => {
         if (cur && e.sessionId === cur) return;
+        if (e.sb) return;
         const k = String(e.sessionId || ('d_' + normalizeDate(e.date)));
         if (!groups[k]) { groups[k] = []; order.push(k); }
         groups[k].push(e);
@@ -8431,21 +8826,22 @@ function openEditHistorySetModal(type, idx) {
         let exObj = session.exercises.find(e => e.name === exName); 
         let currentTotalRM = 0; let currentTotalRest = 0;
         
+        let rmCount = 0;
         exLogs.forEach(log => { 
           const bW = (log.barWeight !== undefined) ? log.barWeight : 0;
           const totW = log.weight + bW;
-          currentTotalRM += get1RMd(totW, log.reps); 
+          if (!log.sb) { currentTotalRM += get1RMd(totW, log.reps); rmCount++; }
           currentTotalRest += (log.restTime || exObj.rest);
           tS++; 
           tV += (totW * log.reps); 
         });
 
-        const currentAvgRM = r1(currentTotalRM / exLogs.length);
+        const currentAvgRM = rmCount ? r1(currentTotalRM / rmCount) : 0;
         const currentAvgRest = Math.round(currentTotalRest / exLogs.length);
         const currentIE = calculateIE(currentAvgRM, currentAvgRest, exObj.rest);
 
         const fullHist = (db.history && db.history[exName]) ? db.history[exName] : [];
-        const pastHist = fullHist.filter(h => h.sessionId !== session.startTime);
+        const pastHist = fullHist.filter(h => h.sessionId !== session.startTime && !h.sb);
         const uniquePastSessions = [...new Set(pastHist.map(h => h.sessionId || h.date))];
 
         let prevAvgRM = null; let bestAvgRM = null;
@@ -8520,12 +8916,12 @@ function openEditHistorySetModal(type, idx) {
           </div>
         `;
 
-        const progOK = checkProgression(exLogs, exObj.sets, exObj.max);
+        const progOK = progSets(exObj) > 0 && checkProgression(exLogs.filter(l => !l.sb), progSets(exObj), exObj.max);
         if(progOK) exHtml += `<div class="progression-badge" style="margin-top:8px; display:inline-flex; align-items:center; gap:4px;">${svgStarYellow} ¡Rango superado! (Sube peso próximo día)</div>`;
         exHtml += `</div>`; 
         
         const _tw = l => l.weight + ((l.barWeight !== undefined) ? l.barWeight : 0);
-        const setRMs = exLogs.slice().sort((a, b) => (a.set || 0) - (b.set || 0)).map(l => get1RMd(_tw(l), l.reps));
+        const setRMs = exLogs.filter(l => !l.sb).sort((a, b) => (a.set || 0) - (b.set || 0)).map(l => get1RMd(_tw(l), l.reps));
         const pastRMs = uniquePastSessions.map(sKey => {
           const ss = pastHist.filter(h => (h.sessionId || h.date) === sKey);
           let t = 0; ss.forEach(h => { t += get1RMd(_tw(h), h.reps); });
@@ -8713,7 +9109,8 @@ function openEditHistorySetModal(type, idx) {
     function checkLiveRecord(exName, cur) {
       try {
         if (!state.activeExObj || isIsometricEx(state.activeExObj)) return;
-        const prior = db.history[exName] || [];
+        if (cur.sb) return;
+        const prior = (db.history[exName] || []).filter(x => !x.sb);
         if (!prior.some(x => x.sessionId !== cur.sessionId)) return;
         const best = Math.max(...prior.map(x => get1RMd((x.weight || 0) + (x.barWeight || 0), x.reps)));
         const now1 = get1RMd((cur.weight || 0) + (cur.barWeight || 0), cur.reps);
@@ -8802,7 +9199,7 @@ function openEditHistorySetModal(type, idx) {
         delete ex.setConfigs;
       } else {
         ex.min = gearParamsState.min; ex.max = gearParamsState.max; ex.barWeight = gearParamsState.bar;
-        ex.setConfigs = setEditor.sets.map(s => ({ min: s.min, max: s.max, rest: s.rest, note: s.note || '' }));
+        ex.setConfigs = setEditor.sets.map(s => ({ min: s.min, max: s.max, rest: s.rest, note: s.note || '', ...(s.bilbo ? { bilbo: s.bilbo } : {}) }));
       }
       const bi = document.getElementById('edit-ex-mod-block-input');
       if (bi) ex.block = bi.value.trim() || getExerciseBlock(ex);
@@ -9039,6 +9436,9 @@ function openEditHistorySetModal(type, idx) {
     }
     function trendHtml(cur, earlier, setNum) {
       if (!earlier || earlier.length === 0) return '';
+      if (cur && cur.sb) return bilboBadge(cur, earlier);
+      earlier = earlier.filter(h => !h.sb);
+      if (earlier.length === 0) return '';
       if (isSetPR(cur, earlier)) return ' <span aria-label="Récord Personal" style="margin-left:2px; vertical-align:middle; display:inline-block;">' + svgTrophyYellow + '</span>';
       const p = getPastSetData(earlier, setNum);
       if (!p) return '';
@@ -9076,7 +9476,7 @@ function openEditHistorySetModal(type, idx) {
       const ex = state.activeExObj;
       if (!ex || !session || isIsometricEx(ex) || !exUsesWeight(ex)) return [];
       const exName = ex.name, cur = session.startTime;
-      const past = ((db.history && db.history[exName]) || []).filter(h => !(cur && h.sessionId === cur));
+      const past = ((db.history && db.history[exName]) || []).filter(h => !(cur && h.sessionId === cur) && !h.sb);
       if (!past.length) return [];
       let lastKey = null, lastV = '';
       past.forEach(h => { const v = sessOrderVal(h); if (v > lastV) { lastV = v; lastKey = h.sessionId || h.date; } });
@@ -9179,6 +9579,7 @@ function openEditHistorySetModal(type, idx) {
         const hist = (db.history && db.history[ex.name]) || [], cur = session ? session.startTime : null, groups = {};
         hist.forEach(h => {
           if (cur && h.sessionId === cur) return;
+          if (h.sb) return;
           const k = h.sessionId || h.date;
           (groups[k] = groups[k] || { v: sessOrderVal(h), sets: [] }).sets.push(h);
         });
@@ -9469,7 +9870,7 @@ function openEditHistorySetModal(type, idx) {
     }
 
     function getExerciseStatsData(exName) {
-      const hist = (db.history && db.history[exName]) ? db.history[exName] : [];
+      const hist = ((db.history && db.history[exName]) ? db.history[exName] : []).filter(h => !h.sb);
       if (hist.length === 0) return { sessionPoints: [], maxRM: 0, latestRM: 0, maxIE: 0, latestIE: 0, trend: 'Sin datos' };
 
       const uniqueSessions = [...new Set(hist.map(h => h.sessionId || h.date))];
@@ -9535,7 +9936,7 @@ function openEditHistorySetModal(type, idx) {
 
     function renderStatsHistoryLog(exName) {
       const container = document.getElementById('stats-history-container');
-      const hist = (db.history && db.history[exName]) ? db.history[exName] : [];
+      const hist = ((db.history && db.history[exName]) ? db.history[exName] : []).filter(h => !h.sb);
 
       if (hist.length === 0) {
         container.innerHTML = '<p style="color:var(--text-dim); text-align:center; padding:15px; font-size:0.85rem;">Sin entrenamientos registrados para este ejercicio.</p>';

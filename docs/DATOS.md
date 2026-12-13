@@ -8,6 +8,8 @@
 | `exerciseCatalog{}` | Nombre de ejercicio → lista de músculos. |
 | `exerciseEquipment{}` | Nombre → tipo (peso corporal / máquina / mancuernas / barra). |
 | `history{}` | **Por nombre de ejercicio** → lista de series hechas: `set`, `weight`, `barWeight`, `reps`, `restTime`, `technique`, `rpe`, `rir`, `note`, `date` (ISO), `sessionId` (= `session.startTime`). |
+| `history[ej][i].sb`, `.cycle`, `.mergedFrom` | **Serie Bilbo (SB)**: `sb:true` y `cycle` (nº de ciclo). `mergedFrom` = ejercicio del que se fusionó. **Las series SB nunca cuentan para RM, récords, tendencias, progresión ni estadísticas normales** (todo filtra `!h.sb`); solo se ven en el menú Estadísticas > Método Bilbo y en su serie. |
+| `routines[].days[].exercises[].setConfigs[i].bilbo` | Config SB de esa serie: `rm`, `pct`, `repsFrom/repsTo`, `endFrom/endTo`, `inc`. Las demás series no lo tienen. |
 | `workouts[]` | Resumen de cada entrenamiento: `id`, `name`, `dayId`, `routineId`, `date`, `minutes`, `sets`, `volume`. |
 | `bodyWeight[]` | `{date, weight}`. |
 | `bodyMeasurements[]` | `{date, ...medidas}` (campos en `ALL_MEASURE_FIELDS`). |
@@ -26,3 +28,10 @@
 - Las migraciones deben ser **idempotentes** (se ejecutan en cada arranque o restauración): `migrateRoutinesStructure`, `migrateDatesToISO`, `migrateExerciseNamesAndEquipment`, `ensureCatalogSync`, `mergeMeasurementsByDate`.
 - Una restauración (archivo o nube) pasa por `applyRestoredDB`: guarda `gym_db_pre_restore`, sustituye `db`, `saveDB()`, migra y repinta.
 - Los datos nuevos futuros (pasos, nutrición, informes de IA) deben ir en **campos nuevos de `db`** (p. ej. `db.steps{}` por fecha, `db.nutrition{}` por fecha): así entran solos en la copia a la nube.
+
+## Método Bilbo (serie SB) — cómo se calcula
+- Estado del ciclo (`bilboState`): se mira la última serie SB de sesiones anteriores. Si sus repeticiones son ≤ `endTo` → ciclo terminado: ciclo nuevo con el peso con el que empezó el ciclo anterior (se pregunta al abrir el ejercicio). Si no → mismo ciclo, peso = último + `inc`. Sin ninguna previa → primer ciclo con `rm × pct`.
+- Comparación (`bilboCompareInfo`): contra la última vez que se usó el **mismo peso total** en un **ciclo distinto** anterior.
+- RM sugerido (`bilboRmSuggest`): serie de 1 rep de los últimos 6 meses; si no, el estimado de las series ≤10 reps de los últimos 90 días; ambos se muestran como opciones.
+- Fusión (`doMergeBilbo`): copia el historial de un ejercicio "Bilbo" al normal (la serie nº X pasa a SB), guarda `gym_db_pre_merge`, no borra el origen y no se puede repetir (`mergedFrom`).
+- Claves internas de copia: `gym_db_pre_sort`, `gym_db_pre_merge`.
