@@ -1,22 +1,19 @@
-name: tmp photos test
+name: tmp steps test
 on: push
 jobs:
   t:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          U=https://uzsqluwrysqtcebifodp.supabase.co/functions/v1/photos
+          U=https://uzsqluwrysqtcebifodp.supabase.co/functions/v1/steps
           A=sb_publishable_RqTCDfNyzG5LziRhRZaFOw_HGVdBlA2
           K=$(head -c 32 /dev/urandom | xxd -p -c 64)
-          head -c 20000 /dev/urandom > body.bin; printf '\xff\xd8' | cat - body.bin > p.jpg
-          id=testfoto$RANDOM
-          echo "bad key:"; curl -s -o /dev/null -w "%{http_code}\n" -H "apikey: $A" -H "x-sync-key: short" "$U?op=list"
-          echo "not jpeg:"; curl -s -w " %{http_code}\n" -X POST -H "apikey: $A" -H "x-sync-key: $K" --data-binary @body.bin "$U?op=put&id=$id"
-          echo "put:"; curl -s -w " %{http_code}\n" -X POST -H "apikey: $A" -H "x-sync-key: $K" -H "Content-Type: image/jpeg" --data-binary @p.jpg "$U?op=put&id=$id"
-          echo "list:"; curl -s -H "apikey: $A" -H "x-sync-key: $K" "$U?op=list"; echo
-          echo "list other key:"; curl -s -H "apikey: $A" -H "x-sync-key: $(head -c 32 /dev/urandom | xxd -p -c 64)" "$U?op=list"; echo
-          echo "get:"; curl -s -H "apikey: $A" -H "x-sync-key: $K" "$U?op=get&id=$id" -o g.jpg -w "%{http_code} %{content_type}\n"; cmp g.jpg p.jpg && echo SAME
-          echo "get other key:"; curl -s -o /dev/null -w "%{http_code}\n" -H "apikey: $A" -H "x-sync-key: $(head -c 32 /dev/urandom | xxd -p -c 64)" "$U?op=get&id=$id"
-          echo "preflight:"; curl -s -i -X OPTIONS -H "Origin: https://x.github.io" "$U?op=list" | head -5
-          echo "del:"; curl -s -H "apikey: $A" -H "x-sync-key: $K" "$U?op=del&id=$id"; echo
-          echo "list after:"; curl -s -H "apikey: $A" -H "x-sync-key: $K" "$U?op=list"; echo
+          K2=$(head -c 32 /dev/urandom | xxd -p -c 64)
+          echo "bad key:"; curl -s -w " %{http_code}\n" -H "apikey: $A" -H "x-sync-key: x" "$U"
+          echo "post:"; curl -s -w " %{http_code}\n" -X POST -H "apikey: $A" -H "x-sync-key: $K" -H "Content-Type: application/json" -d '{"timestamp":"2026-12-13T10:00:00Z","source":"health_connect","daily_totals":[{"date":"2026-12-12","steps":8421,"distance_meters":6000},{"date":"2026-12-13","steps":1200},{"date":"bad","steps":5},{"date":"2026-12-11","steps":999999}]}' "$U"
+          echo "post again (lower today, must keep greater):"; curl -s -w " %{http_code}\n" -X POST -H "apikey: $A" -H "x-sync-key: $K" -d '{"daily_totals":[{"date":"2026-12-13","steps":900},{"date":"2026-12-12","steps":9000}]}' "$U"
+          echo "post without steps:"; curl -s -w " %{http_code}\n" -X POST -H "apikey: $A" -H "x-sync-key: $K" -d '{"heart_rate":[{"bpm":60}]}' "$U"
+          echo "bad json:"; curl -s -w " %{http_code}\n" -X POST -H "apikey: $A" -H "x-sync-key: $K" -d 'nope' "$U"
+          echo "list:"; curl -s -H "apikey: $A" -H "x-sync-key: $K" "$U?days=30"; echo
+          echo "other key list:"; curl -s -H "apikey: $A" -H "x-sync-key: $K2" "$U?days=30"; echo
+          echo "preflight:"; curl -s -i -X OPTIONS "$U" | head -3
