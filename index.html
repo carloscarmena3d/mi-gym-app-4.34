@@ -11,7 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b132b'/%3E%3Cpath d='M20 35h12v30H20zM68 35h12v30H68z' fill='%232ec4b6'/%3E%3Cpath d='M32 42h36v16H32z' fill='%23ff6b35'/%3E%3Cpath d='M14 42h6v16h-6zM80 42h6v16h-6z' fill='%23ffd166'/%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b132b'/%3E%3Cpath d='M20 35h12v30H20zM68 35h12v30H68z' fill='%232ec4b6'/%3E%3Cpath d='M32 42h36v16H32z' fill='%23ff6b35'/%3E%3Cpath d='M14 42h6v16h-6zM80 42h6v16h-6z' fill='%23ffd166'/%3E%3C/svg%3E">
   
-  <title>Mi Gym App V4.93</title>
+  <title>Mi Gym App V4.94</title>
   <style>
     :root {
       --bg-color: #0b132b;    /* Azul oscuro profundo */
@@ -1535,7 +1535,7 @@
         </label>
       </div>
       <button class="btn btn-secondary" style="margin-bottom:10px; font-size:0.9rem;" onclick="openMergeBilbo()">Unir ejercicio Bilbo con el normal</button>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.93</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.94</p>
     </div>
   </div>
 
@@ -1847,6 +1847,15 @@
       <div id="nu-scan-box" class="hidden" style="margin-top:8px;"><video id="nu-scan-video" playsinline muted style="width:100%; border-radius:10px; background:#000; max-height:220px; object-fit:cover;"></video><div style="font-size:0.75rem; color:var(--text-dim); text-align:center; margin-top:4px;">Enfoca el código de barras del producto</div></div>
       <div id="nu-off-status" style="font-size:0.8rem; color:var(--text-dim); text-align:center; margin-top:8px;"></div>
       <div id="nu-off-list" style="flex:1; overflow-y:auto; min-height:0; margin-top:4px;"></div>
+    </div>
+  </div>
+
+  <div id="modal-nutri-fit" class="modal-overlay hidden">
+    <div class="modal-box" style="max-height:90vh; overflow-y:auto;">
+      <button class="modal-close" aria-label="Cerrar" onclick="closeModal('modal-nutri-fit')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      <h2>Cuadrar un extra</h2>
+      <div style="font-size:0.78rem; color:var(--text-dim);">Añade lo que vas a comer de más (p. ej. tu pizza) y mira qué queda y qué cambiar en el plan. No modifica tu plan.</div>
+      <div id="nu-fit-body"></div>
     </div>
   </div>
 
@@ -5291,6 +5300,7 @@
         if (!list.length) h += `<div style="font-size:0.78rem; color:var(--text-dim); margin-top:6px;">Vacío</div>`;
         h += `<button class="btn btn-secondary btn-small" onclick="nuAddToSlot('${t}','${sid}')" style="margin:8px 0 0;">Añadir</button></div>`;
       });
+      h += `<button class="btn btn-secondary" onclick="nuFitOpen()" style="margin-top:12px;">Cuadrar un extra (pizza, etc.)</button>`;
       el.innerHTML = h;
     }
     function nuAddToSlot(t, sid) {
@@ -5586,6 +5596,60 @@
       if (nuScanTimer) { clearInterval(nuScanTimer); nuScanTimer = null; }
       if (nuScanStream) { nuScanStream.getTracks().forEach(t => t.stop()); nuScanStream = null; }
       const b = document.getElementById('nu-scan-box'); if (b) b.classList.add('hidden');
+    }
+
+
+    // ---------- Cuadrar macros con un extra (V4.94) ----------
+    let nuExtras = [], nuFitType = 'train';
+    function nuFitOpen() { nuFitType = nuDayType(); nuExtras = []; openModal('modal-nutri-fit'); nuFitRender(); }
+    function nuFitAdd() { nuOpenPick('both', 'Añadir extra', e => { nuExtras.push(e); nuFitRender(); }); }
+    function nuFitRemove(i) { nuExtras.splice(i, 1); nuFitRender(); }
+    function nuSigned(x) { const r = Math.round(x * 10) / 10; return (r > 0 ? '+' : r < 0 ? '−' : '') + nuFmt(Math.abs(r)); }
+    function nuFitScore(t, g) { return Math.abs(t.kcal - g.kcal) + 4 * Math.abs(t.p - g.p) + 4 * Math.abs(t.c - g.c) + 9 * Math.abs(t.f - g.f); }
+    function nuFitSuggest(t, goal, total) {
+      const n = nuEnsure(), base = nuFitScore(total, goal), out = [];
+      n.slots[t].forEach(sid => (n.plan[t][sid] || []).forEach((e, idx) => {
+        const m = nuEntryMac(e); if (m.kcal <= 0) return;
+        let best = null;
+        const ks = [0, 0.25, 0.5, 0.75];
+        const exc = total.kcal - goal.kcal; if (exc > 0) { const k = Math.round((m.kcal - exc) / m.kcal * 20) / 20; if (k > 0 && k < 1) ks.push(k); }
+        ks.forEach(k => {
+          const res = { kcal: total.kcal - m.kcal * (1 - k), p: total.p - m.p * (1 - k), c: total.c - m.c * (1 - k), f: total.f - m.f * (1 - k) };
+          const sc = nuFitScore(res, goal); if (!best || sc < best.sc) best = { k, res, sc };
+        });
+        if (best && best.sc < base) out.push({ sid, e, k: best.k, res: best.res, sc: best.sc });
+      }));
+      return out.sort((a, b) => a.sc - b.sc).slice(0, 4);
+    }
+    function nuFitRender() {
+      const n = nuEnsure(), t = nuFitType, g = Object.assign({}, n.goals[t]);
+      if (!(g.kcal > 0)) g.kcal = g.p * 4 + g.c * 4 + g.f * 9;
+      const plan = nuDayTotals(t), ex = nuZero(); nuExtras.forEach(e => nuAdd(ex, nuEntryMac(e)));
+      const tot = nuAdd(Object.assign({}, plan), ex);
+      const seg = (k, l) => `<button class="chart-tab-btn ${t === k ? 'active' : ''}" onclick="nuFitType='${k}'; nuFitRender()" style="padding:8px 0;">${l}</button>`;
+      let h = `<div style="display:flex; gap:8px; margin-top:10px;">${seg('train', 'Entreno')}${seg('rest', 'Descanso')}</div>`;
+      h += `<div style="margin-top:10px;">` + nuExtras.map((e, i) => `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid var(--card-border);"><span style="font-size:0.88rem;">${nuEsc(nuEntryName(e))} <span style="color:var(--text-dim); font-size:0.75rem;">· ${Math.round(nuEntryMac(e).kcal)} kcal</span></span><button class="btn btn-secondary btn-small" onclick="nuFitRemove(${i})" style="margin:0; width:auto; padding:4px 10px;">Quitar</button></div>`).join('') + `</div>`;
+      h += `<button class="btn btn-secondary" onclick="nuFitAdd()" style="margin-top:8px;">Añadir extra (comida o alimento)</button>`;
+      if (!(g.kcal > 0)) { h += `<div style="color:var(--yellow); font-size:0.85rem; margin-top:10px;">Primero pon tus objetivos (icono de diana en Nutrición).</div>`; document.getElementById('nu-fit-body').innerHTML = h; return; }
+      const rows = [['kcal', 'Calorías', 'kcal'], ['p', 'Proteínas', 'g'], ['c', 'Hidratos', 'g'], ['f', 'Grasas', 'g']];
+      h += `<div style="background:var(--surface-1); border:1px solid var(--card-border); border-radius:12px; padding:10px; margin-top:10px; font-size:0.82rem;">
+        <div style="display:grid; grid-template-columns:1.3fr 1fr 1fr 1fr; gap:4px; color:var(--text-dim); font-size:0.7rem; text-align:right;"><span></span><span>Total</span><span>Objetivo</span><span>Resta</span></div>` +
+        rows.map(([k, l, u]) => { const d = g[k] - tot[k], b = nuBar(tot[k], g[k]); return `<div style="display:grid; grid-template-columns:1.3fr 1fr 1fr 1fr; gap:4px; text-align:right; padding:4px 0; border-top:1px solid var(--card-border); margin-top:4px;"><span style="text-align:left;">${l}</span><span>${nuFmt(tot[k])}</span><span>${nuFmt(g[k])}</span><span style="color:${b.col}; font-weight:bold;">${d >= 0 ? nuFmt(d) : '−' + nuFmt(-d)}</span></div>`; }).join('') + `<div style="font-size:0.7rem; color:var(--text-dim); margin-top:6px;">«Resta» = lo que aún puedes comer; en negativo, lo que te pasas.</div></div>`;
+      if (nuExtras.length) {
+        const over = tot.kcal > g.kcal * 1.02 || tot.p > g.p * 1.05 && g.p > 0 || tot.c > g.c * 1.05 && g.c > 0 || tot.f > g.f * 1.05 && g.f > 0;
+        if (!over) h += `<div style="margin-top:10px; color:var(--green); font-size:0.88rem;">Cabe en el día sin tocar nada del plan.</div>`;
+        else {
+          const sug = nuFitSuggest(t, g, tot);
+          h += `<div style="font-size:0.85rem; font-weight:bold; margin-top:12px;">Para encajarlo, prueba una de estas:</div>`;
+          h += sug.length ? sug.map(s => {
+            const nm = s.e.t === 'm' ? (nuMeal(s.e.id) || { name: '?' }).name : (nuFood(s.e.id) || { name: '?' }).name;
+            const sl = NU_SLOTS.find(x => x.id === s.sid).name, newQ = Math.round(s.e.q * s.k * 100) / 100;
+            const what = s.k === 0 ? `Quitar «${nuEsc(nm)}» de ${sl.toLowerCase()}` : `Reducir «${nuEsc(nm)}» de ${sl.toLowerCase()} a ${s.e.t === 'm' ? '×' + nuFmt(newQ) : nuFmt(newQ) + ' g'}`;
+            return `<div style="background:var(--surface-1); border:1px solid var(--card-border); border-radius:10px; padding:8px 10px; margin-top:6px;"><div style="font-size:0.88rem;">${what}</div><div style="font-size:0.74rem; color:var(--text-dim); margin-top:2px;">Quedaría: ${Math.round(s.res.kcal)} kcal (${nuSigned(s.res.kcal - g.kcal)}) · P ${nuSigned(s.res.p - g.p)} · H ${nuSigned(s.res.c - g.c)} · G ${nuSigned(s.res.f - g.f)} frente al objetivo</div></div>`;
+          }).join('') : `<div style="font-size:0.82rem; color:var(--text-dim); margin-top:6px;">Ningún cambio de una sola comida mejora el día. Prueba a quitar dos a mano en la pestaña Día.</div>`;
+        }
+      }
+      document.getElementById('nu-fit-body').innerHTML = h;
     }
 
     function initApp() {

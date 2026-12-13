@@ -30,3 +30,8 @@ Los macros de comidas y del día se calculan siempre al momento a partir de `foo
 - Al elegir un resultado se abre el editor de alimento con los datos para revisarlos; se guarda con `bc` (código). Si el código ya está guardado, abre ese alimento.
 - Solo productos envasados; los genéricos (pollo, arroz…) se crean a mano o se buscan por nombre. No se usan USDA (pide clave) ni bases de pago.
 - No probado con la red real desde el entorno del asistente (host bloqueado): probado con respuestas simuladas.
+
+## Cuadrar un extra (V4.94)
+- Botón «Cuadrar un extra» al final de la pestaña Día (`modal-nutri-fit`, funciones `nuFit*`). Se eligen uno o varios extras (comida base o alimento, con cantidad) y se ve plan + extras frente al objetivo.
+- Si te pasas, sugiere hasta 4 cambios de **una sola entrada** del plan (quitarla o reducirla a ×0,25/0,5/0,75 o a la cantidad que iguala las kcal), ordenados por lo cerca que dejan el día del objetivo (error = |kcal| + 4|P| + 4|H| + 9|G|). Solo cálculo, sin IA. **No modifica el plan** ni guarda nada: los extras viven en memoria.
+- Primera versión: no combina varios cambios a la vez. Mejoras posibles: aplicar la sugerencia, guardar extras por día, combinar dos cambios.
