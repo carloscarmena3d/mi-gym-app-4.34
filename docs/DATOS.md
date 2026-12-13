@@ -48,3 +48,6 @@
 ## Reporte para la IA (V4.89)
 - `db.lastReport = {from, to, at, nutrition}`: se guarda al copiar/descargar/compartir un reporte; sirve para el periodo «Desde el último reporte» (empieza el día siguiente a `to`). Va en la copia de seguridad.
 - El reporte es solo texto generado al momento (`buildReport`) a partir de `bodyWeight`, `bodyMeasurements`, `workouts`, `history` (sin series SB en las comparativas; las SB solo se cuentan), `phases`, `dailyChecks` y la caché de pasos. No se guarda el texto.
+
+## Nutrición (V4.92)
+- `db.nutrition = {goals, slots, foods[], meals[], plan}`; forma completa en `docs/NUTRICION.md`. Se crea al abrir el apartado; va en la copia y en el reporte IA.
