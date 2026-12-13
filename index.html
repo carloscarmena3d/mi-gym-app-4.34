@@ -11,7 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b132b'/%3E%3Cpath d='M20 35h12v30H20zM68 35h12v30H68z' fill='%232ec4b6'/%3E%3Cpath d='M32 42h36v16H32z' fill='%23ff6b35'/%3E%3Cpath d='M14 42h6v16h-6zM80 42h6v16h-6z' fill='%23ffd166'/%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b132b'/%3E%3Cpath d='M20 35h12v30H20zM68 35h12v30H68z' fill='%232ec4b6'/%3E%3Cpath d='M32 42h36v16H32z' fill='%23ff6b35'/%3E%3Cpath d='M14 42h6v16h-6zM80 42h6v16h-6z' fill='%23ffd166'/%3E%3C/svg%3E">
   
-  <title>Mi Gym App V4.91</title>
+  <title>Mi Gym App V4.92</title>
   <style>
     :root {
       --bg-color: #0b132b;    /* Azul oscuro profundo */
@@ -592,6 +592,10 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"></path><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"></path><path d="M16 17h4"></path><path d="M4 13h4"></path></svg>
         <span>Pasos</span>
       </div>
+      <div class="tool-btn" onclick="openNutrition()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"></path></svg>
+        <span>Nutrición</span>
+      </div>
       <div class="tool-btn" onclick="openReport()">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="14" y2="17"></line></svg>
         <span>Reporte IA</span>
@@ -604,7 +608,7 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
         <span>Respaldos</span>
       </div>
-      <div class="tool-btn" style="grid-column: 1 / -1;" onclick="openWorkoutsHistory()">
+      <div class="tool-btn" onclick="openWorkoutsHistory()">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
         <span>Historial</span>
       </div>
@@ -1531,7 +1535,7 @@
         </label>
       </div>
       <button class="btn btn-secondary" style="margin-bottom:10px; font-size:0.9rem;" onclick="openMergeBilbo()">Unir ejercicio Bilbo con el normal</button>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.91</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.92</p>
     </div>
   </div>
 
@@ -1740,6 +1744,89 @@
         <button class="btn btn-secondary" onclick="closeModal('modal-phase')" style="flex:1; margin-top:0;">Cancelar</button>
         <button class="btn btn-ok" onclick="savePhaseModal()" style="flex:1;">Guardar</button>
       </div>
+    </div>
+  </div>
+
+  <!-- V4.92: NUTRICIÓN (fase 1: objetivos, alimentos, comidas base y día) -->
+  <div id="modal-nutri" class="modal-overlay hidden">
+    <div class="modal-box" style="max-height:90vh; display:flex; flex-direction:column;">
+      <button class="modal-close" aria-label="Cerrar" onclick="closeModal('modal-nutri')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      <button class="modal-close" aria-label="Objetivos y bloques" onclick="nuOpenGoals()" style="right:48px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg></button>
+      <h2 style="padding-right:84px;">Nutrición</h2>
+      <div class="chart-tab-bar" style="margin-top:6px;">
+        <button class="chart-tab-btn active" id="btn-nutab-dia" onclick="nuTabSet('dia')">Día</button>
+        <button class="chart-tab-btn" id="btn-nutab-com" onclick="nuTabSet('com')">Comidas</button>
+        <button class="chart-tab-btn" id="btn-nutab-ali" onclick="nuTabSet('ali')">Alimentos</button>
+      </div>
+      <div id="nu-tab-dia" style="flex:1; overflow-y:auto; min-height:0; padding-right:2px;"></div>
+      <div id="nu-tab-com" class="hidden" style="flex:1; overflow-y:auto; min-height:0; padding-right:2px;"></div>
+      <div id="nu-tab-ali" class="hidden" style="flex:1; overflow-y:auto; min-height:0; padding-right:2px;">
+        <input type="text" id="nu-fsearch" placeholder="Buscar alimento…" oninput="nuRenderFoodList()" autocomplete="off">
+        <button class="btn btn-secondary" onclick="nuFoodEditOpen(null)" style="margin-top:8px;">Nuevo alimento</button>
+        <div id="nu-flist" style="margin-top:8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-nutri-goals" class="modal-overlay hidden">
+    <div class="modal-box" style="max-height:90vh; overflow-y:auto;">
+      <button class="modal-close" aria-label="Cerrar" onclick="closeModal('modal-nutri-goals')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      <h2>Objetivos y bloques</h2>
+      <div id="nu-goals-body"></div>
+      <button class="btn" onclick="closeModal('modal-nutri-goals')" style="margin-top:14px;">Listo</button>
+    </div>
+  </div>
+
+  <div id="modal-nutri-food" class="modal-overlay hidden">
+    <div class="modal-box" style="max-height:90vh; overflow-y:auto;">
+      <button class="modal-close" aria-label="Cerrar" onclick="closeModal('modal-nutri-food')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      <h2 id="nu-food-title">Alimento</h2>
+      <label>Nombre</label>
+      <input type="text" id="nu-f-name" placeholder="Ej: Pechuga de pollo" autocomplete="off">
+      <div style="font-size:0.8rem; color:var(--text-dim); margin-top:12px;">Valores por cada 100 g</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div><label>Proteínas (g)</label><input type="number" id="nu-f-p" inputmode="decimal" step="any" min="0" oninput="nuFoodHint()"></div>
+        <div><label>Hidratos (g)</label><input type="number" id="nu-f-c" inputmode="decimal" step="any" min="0" oninput="nuFoodHint()"></div>
+        <div><label>Grasas (g)</label><input type="number" id="nu-f-f" inputmode="decimal" step="any" min="0" oninput="nuFoodHint()"></div>
+        <div><label>Calorías (kcal)</label><input type="number" id="nu-f-kcal" inputmode="decimal" step="any" min="0"></div>
+      </div>
+      <div id="nu-f-hint" style="font-size:0.78rem; color:var(--text-dim); margin-top:8px;"></div>
+      <button class="btn btn-secondary btn-small" onclick="nuFoodCalcKcal()" style="margin-top:6px;">Calcular kcal con los macros</button>
+      <div style="display:flex; gap:10px; margin-top:12px;">
+        <button class="btn btn-danger" id="nu-f-del" onclick="nuFoodDelete()" style="flex:1; margin-top:0;">Eliminar</button>
+        <button class="btn btn-ok" onclick="nuFoodSave()" style="flex:2; margin-top:0;">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-nutri-meal" class="modal-overlay hidden">
+    <div class="modal-box" style="max-height:90vh; overflow-y:auto;">
+      <button class="modal-close" aria-label="Cerrar" onclick="closeModal('modal-nutri-meal')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      <h2>Comida base</h2>
+      <label>Nombre</label>
+      <input type="text" id="nu-meal-name" placeholder="Ej: Pollo con arroz" autocomplete="off">
+      <div style="font-size:0.8rem; color:var(--text-dim); margin:12px 0 4px;">Ingredientes (toca uno para cambiarlo)</div>
+      <div id="nu-meal-items"></div>
+      <button class="btn btn-secondary" onclick="nuMealAddItem()" style="margin-top:6px;">Añadir ingrediente</button>
+      <div id="nu-meal-tot" style="margin-top:10px;"></div>
+      <div style="display:flex; gap:10px; margin-top:12px;">
+        <button class="btn btn-danger" id="nu-meal-del" onclick="nuMealDelete()" style="flex:1; margin-top:0;">Eliminar</button>
+        <button class="btn btn-ok" onclick="nuMealSave()" style="flex:2; margin-top:0;">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-nutri-pick" class="modal-overlay hidden">
+    <div class="modal-box" style="max-height:90vh; display:flex; flex-direction:column;">
+      <button class="modal-close" aria-label="Cerrar" onclick="closeModal('modal-nutri-pick')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      <h2 id="nu-pick-title">Añadir</h2>
+      <div class="chart-tab-bar" id="nu-pick-tabs" style="margin-top:4px;">
+        <button class="chart-tab-btn active" id="btn-nupick-m" onclick="nuPickTab('m')">Comidas base</button>
+        <button class="chart-tab-btn" id="btn-nupick-f" onclick="nuPickTab('f')">Alimentos</button>
+      </div>
+      <input type="text" id="nu-pick-search" placeholder="Buscar…" oninput="nuPickRender()" autocomplete="off">
+      <div id="nu-pick-list" style="flex:1; overflow-y:auto; min-height:0; margin-top:8px;"></div>
+      <button class="btn btn-secondary" id="nu-pick-new" onclick="nuPickNewFood()" style="margin-top:8px; flex-shrink:0;">Nuevo alimento</button>
     </div>
   </div>
 
@@ -4852,6 +4939,11 @@
         L.push('- Mejor día: ' + formatDate(mx.day) + ' (' + mx.steps.toLocaleString('es-ES') + '). Peor día: ' + formatDate(mn.day) + ' (' + mn.steps.toLocaleString('es-ES') + ').' + (b === todayISO() ? ' El día de hoy puede estar incompleto.' : ''));
         if (cmp) { const pv = (stepsData || []).filter(x => x.day >= pa && x.day <= pb).map(x => x.steps); if (pv.length) L.push('- Periodo anterior: media ' + Math.round(rpAvg(pv)).toLocaleString('es-ES') + ' pasos/día (' + rpSg(Math.round(av - rpAvg(pv))) + ' pasos/día).'); }
       } else L.push('- Sin datos de pasos en el periodo.');
+      // objetivos de nutrición (V4.92)
+      try {
+        const nl = nuReportLines();
+        if (nl) { L.push(''); L.push('## Objetivos de nutrición (plan diario)'); nl.forEach(x => L.push(x)); }
+      } catch (e) {}
       return L.join('\n').trim();
     }
     async function rpGenerate() {
@@ -5075,6 +5167,331 @@
       html += '<div style="font-size:0.72rem; color:var(--text-dim); margin-top:8px; line-height:1.4;">Estimación con la fórmula de Epley, más fiable hasta unas 10 repeticiones. El peso se redondea al paso de discos que usas.</div>';
       document.getElementById('rm-table-body').innerHTML = html;
       openModal('modal-rm-table');
+    }
+
+    // ===== NUTRICIÓN (V4.92) =====
+    // Datos en db.nutrition (ver docs/NUTRICION.md). Todo por 100 g; los alimentos y comidas que crea Carlos se guardan siempre.
+    const NU_SLOTS = [
+      { id: 'des', name: 'Desayuno' }, { id: 'med', name: 'Media mañana' }, { id: 'com', name: 'Comida' },
+      { id: 'mer', name: 'Merienda' }, { id: 'pos', name: 'Post-entreno' }, { id: 'cen', name: 'Cena' }
+    ];
+    const NU_TYPES = { train: 'Día de entreno', rest: 'Día de descanso' };
+    let nuTab = 'dia', nuMode = 'auto', nuPick = null, nuMealEdit = null, nuFoodEditId = null, nuFoodAfter = null;
+
+    function nuEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+    function nuId() { return 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+    function nuNum(v) { const x = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isFinite(x) && x >= 0 ? x : 0; }
+    function nuFmt(x) { return String(Math.round((x || 0) * 10) / 10).replace('.', ','); }
+    function nuNorm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+    function nuEnsure() {
+      if (!db.nutrition || typeof db.nutrition !== 'object') db.nutrition = {};
+      const n = db.nutrition;
+      if (!n.goals) n.goals = {};
+      ['train', 'rest'].forEach(t => {
+        if (!n.goals[t]) n.goals[t] = { kcal: 0, p: 0, c: 0, f: 0 };
+      });
+      if (!n.slots) n.slots = { train: ['des', 'med', 'com', 'pos', 'cen'], rest: ['des', 'med', 'com', 'mer', 'cen'] };
+      if (!Array.isArray(n.foods)) n.foods = [];
+      if (!Array.isArray(n.meals)) n.meals = [];
+      if (!n.plan) n.plan = {};
+      ['train', 'rest'].forEach(t => { if (!n.plan[t]) n.plan[t] = {}; if (!Array.isArray(n.slots[t])) n.slots[t] = []; });
+      return n;
+    }
+    function nuFood(id) { return nuEnsure().foods.find(f => f.id === id) || null; }
+    function nuMeal(id) { return nuEnsure().meals.find(m => m.id === id) || null; }
+    function nuMacFood(f, g) { const k = g / 100; return { kcal: f.kcal * k, p: f.p * k, c: f.c * k, f: f.f * k }; }
+    function nuAdd(a, b) { a.kcal += b.kcal; a.p += b.p; a.c += b.c; a.f += b.f; return a; }
+    function nuZero() { return { kcal: 0, p: 0, c: 0, f: 0 }; }
+    function nuMealMac(m) { const t = nuZero(); (m.items || []).forEach(it => { const f = nuFood(it.f); if (f) nuAdd(t, nuMacFood(f, it.g)); }); return t; }
+    function nuEntryMac(e) {
+      if (e.t === 'm') { const m = nuMeal(e.id); if (!m) return nuZero(); const x = nuMealMac(m); return { kcal: x.kcal * e.q, p: x.p * e.q, c: x.c * e.q, f: x.f * e.q }; }
+      const f = nuFood(e.id); return f ? nuMacFood(f, e.q) : nuZero();
+    }
+    function nuEntryName(e) {
+      if (e.t === 'm') { const m = nuMeal(e.id); return (m ? m.name : '(comida eliminada)') + (e.q !== 1 ? ' ×' + nuFmt(e.q) : ''); }
+      const f = nuFood(e.id); return (f ? f.name : '(alimento eliminado)') + ' · ' + nuFmt(e.q) + ' g';
+    }
+    function nuSlotTotal(t, sid) { const x = nuZero(); ((nuEnsure().plan[t] || {})[sid] || []).forEach(e => nuAdd(x, nuEntryMac(e))); return x; }
+    function nuDayTotals(t) { const x = nuZero(); nuEnsure().slots[t].forEach(sid => nuAdd(x, nuSlotTotal(t, sid))); return x; }
+    function nuTrainedToday() {
+      const td = todayISO();
+      if ((db.workouts || []).some(w => w && w.date === td)) return true;
+      try { return !!(session && session.logs && Object.keys(session.logs).some(k => session.logs[k] && session.logs[k].length > 0)); } catch (e) { return false; }
+    }
+    function nuDayType() { return nuMode === 'auto' ? (nuTrainedToday() ? 'train' : 'rest') : nuMode; }
+    function nuBar(val, goal) {
+      const r = goal > 0 ? val / goal : 0, col = goal <= 0 ? 'var(--text-dim)' : r < 0.9 ? 'var(--blue)' : r <= 1.05 ? 'var(--green)' : 'var(--red)';
+      return { col, w: Math.max(0, Math.min(100, r * 100)) };
+    }
+
+    function openNutrition() { nuEnsure(); openModal('modal-nutri'); nuTabSet(nuTab); }
+    function nuTabSet(t) {
+      nuTab = t;
+      ['dia', 'com', 'ali'].forEach(k => {
+        document.getElementById('nu-tab-' + k).classList.toggle('hidden', k !== t);
+        document.getElementById('btn-nutab-' + k).classList.toggle('active', k === t);
+      });
+      nuRender();
+    }
+    function nuRender() {
+      if (!document.getElementById('nu-tab-dia')) return;
+      if (nuTab === 'dia') nuRenderDay(); else if (nuTab === 'com') nuRenderMeals(); else nuRenderFoodList();
+    }
+
+    // ---------- Día ----------
+    function nuSetMode(m) { nuMode = m; nuRenderDay(); }
+    function nuRenderDay() {
+      const n = nuEnsure(), t = nuDayType(), g = n.goals[t], tot = nuDayTotals(t), el = document.getElementById('nu-tab-dia');
+      const auto = nuMode === 'auto', trained = nuTrainedToday();
+      const seg = (k, lbl) => `<button class="chart-tab-btn ${t === k ? 'active' : ''}" onclick="nuSetMode('${k}')" style="padding:8px 0;">${lbl}</button>`;
+      let h = `<div style="display:flex; gap:8px; margin-top:10px;">${seg('train', 'Entreno')}${seg('rest', 'Descanso')}</div>`;
+      h += `<div style="font-size:0.75rem; color:var(--text-dim); text-align:center; margin:4px 0 8px;">${auto ? (trained ? 'Hoy has entrenado: se usa el plan de entreno.' : 'Hoy no hay entreno registrado: se usa el plan de descanso.') : 'Elegido a mano.'} ${auto ? '' : '<a style="color:var(--accent);" onclick="nuSetMode(\'auto\')">Volver a automático</a>'}</div>`;
+      if (!(g.kcal > 0 || g.p > 0 || g.c > 0 || g.f > 0)) {
+        h += `<div style="background:var(--surface-1); border:1px solid var(--yellow); color:var(--yellow); border-radius:12px; padding:10px; font-size:0.85rem; margin-bottom:8px;">Aún no has puesto objetivos para este tipo de día. <a style="text-decoration:underline;" onclick="nuOpenGoals()">Ponerlos</a></div>`;
+      }
+      const kb = nuBar(tot.kcal, g.kcal);
+      h += `<div style="background:var(--surface-1); border:1px solid var(--card-border); border-radius:14px; padding:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:baseline;"><span style="font-size:0.8rem; color:var(--text-dim);">Calorías del plan</span><span style="font-size:1.1rem; font-weight:bold;">${Math.round(tot.kcal)} <span style="font-size:0.8rem; color:var(--text-dim); font-weight:normal;">/ ${Math.round(g.kcal)} kcal</span></span></div>
+        <div style="height:8px; background:var(--card-border); border-radius:4px; margin-top:6px; overflow:hidden;"><div style="height:100%; width:${kb.w}%; background:${kb.col};"></div></div>
+        <div style="font-size:0.75rem; color:var(--text-dim); margin-top:4px;">${g.kcal > 0 ? (tot.kcal <= g.kcal ? 'Quedan ' + Math.round(g.kcal - tot.kcal) + ' kcal' : 'Te pasas ' + Math.round(tot.kcal - g.kcal) + ' kcal') : ''}</div>
+        <div style="display:flex; gap:8px; margin-top:10px;">${[['p', 'Proteínas'], ['c', 'Hidratos'], ['f', 'Grasas']].map(([k, l]) => {
+          const b = nuBar(tot[k], g[k]), d = g[k] - tot[k];
+          return `<div style="flex:1;"><div style="font-size:0.7rem; color:var(--text-dim);">${l}</div><div style="font-size:0.9rem; font-weight:bold;">${nuFmt(tot[k])}<span style="font-size:0.7rem; color:var(--text-dim); font-weight:normal;"> / ${nuFmt(g[k])} g</span></div><div style="height:6px; background:var(--card-border); border-radius:3px; margin-top:3px; overflow:hidden;"><div style="height:100%; width:${b.w}%; background:${b.col};"></div></div><div style="font-size:0.68rem; color:${g[k] > 0 ? b.col : 'var(--text-dim)'}; margin-top:2px;">${g[k] > 0 ? (d >= 0 ? 'faltan ' + nuFmt(d) : 'sobran ' + nuFmt(-d)) : ''}</div></div>`;
+        }).join('')}</div>
+      </div>`;
+      n.slots[t].forEach(sid => {
+        const sl = NU_SLOTS.find(s => s.id === sid); if (!sl) return;
+        const list = (n.plan[t][sid] || []), st = nuSlotTotal(t, sid);
+        h += `<div style="background:var(--surface-1); border:1px solid var(--card-border); border-radius:12px; padding:10px; margin-top:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;"><span style="font-weight:bold;">${sl.name}</span><span style="font-size:0.78rem; color:var(--text-dim);">${Math.round(st.kcal)} kcal · P ${nuFmt(st.p)} · H ${nuFmt(st.c)} · G ${nuFmt(st.f)}</span></div>`;
+        list.forEach((e, i) => {
+          const m = nuEntryMac(e);
+          h += `<div onclick="nuEntryMenu('${t}','${sid}',${i})" style="display:flex; justify-content:space-between; gap:8px; padding:8px 0; border-top:1px solid var(--card-border); margin-top:6px; cursor:pointer;"><span style="font-size:0.88rem;">${nuEsc(nuEntryName(e))}</span><span style="font-size:0.75rem; color:var(--text-dim); white-space:nowrap;">${Math.round(m.kcal)} kcal</span></div>`;
+        });
+        if (!list.length) h += `<div style="font-size:0.78rem; color:var(--text-dim); margin-top:6px;">Vacío</div>`;
+        h += `<button class="btn btn-secondary btn-small" onclick="nuAddToSlot('${t}','${sid}')" style="margin:8px 0 0;">Añadir</button></div>`;
+      });
+      el.innerHTML = h;
+    }
+    function nuAddToSlot(t, sid) {
+      nuOpenPick('both', 'Añadir a ' + NU_SLOTS.find(s => s.id === sid).name.toLowerCase(), e => {
+        const n = nuEnsure(); if (!n.plan[t][sid]) n.plan[t][sid] = [];
+        n.plan[t][sid].push(e); saveDB(); nuRender();
+      });
+    }
+    function nuEntryMenu(t, sid, i) {
+      const n = nuEnsure(), e = (n.plan[t][sid] || [])[i]; if (!e) return;
+      customActionSheet(nuEntryName(e), [
+        { label: 'Cambiar cantidad', action: () => nuAskQty(e.t, e.q, q => { e.q = q; saveDB(); nuRender(); }) },
+        { label: 'Quitar', danger: true, action: () => { n.plan[t][sid].splice(i, 1); saveDB(); nuRender(); } }
+      ]);
+    }
+    function nuAskQty(kind, def, cb) {
+      customPrompt(kind === 'm' ? '¿Cuántas raciones? (1 = la comida base entera)' : '¿Cuántos gramos?', def, v => {
+        const q = nuNum(v);
+        if (!(q > 0) || q > 20000) { showToast('Pon una cantidad mayor que 0'); return; }
+        cb(Math.round(q * 100) / 100);
+      }, 'number');
+    }
+
+    // ---------- Objetivos y bloques ----------
+    function nuOpenGoals() { nuEnsure(); openModal('modal-nutri-goals'); nuRenderGoals(); }
+    function nuRenderGoals() {
+      const n = nuEnsure(); let h = '';
+      ['train', 'rest'].forEach(t => {
+        const g = n.goals[t];
+        h += `<div style="background:var(--surface-1); border:1px solid var(--card-border); border-radius:12px; padding:12px; margin-top:10px;">
+          <div style="font-weight:bold; margin-bottom:4px;">${NU_TYPES[t]}</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            ${[['kcal', 'Calorías (kcal)'], ['p', 'Proteínas (g)'], ['c', 'Hidratos (g)'], ['f', 'Grasas (g)']].map(([k, l]) => `<div><label style="margin-top:6px;">${l}</label><input type="number" inputmode="decimal" step="any" min="0" value="${g[k] || ''}" onchange="nuGoalSet('${t}','${k}',this.value)"></div>`).join('')}
+          </div>
+          <div id="nu-gh-${t}" style="font-size:0.75rem; color:var(--text-dim); margin-top:6px;"></div>
+          <div style="font-size:0.8rem; color:var(--text-dim); margin-top:10px;">Bloques de este día</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px 10px; margin-top:4px;">
+            ${NU_SLOTS.map(s => `<label style="display:flex; align-items:center; gap:8px; margin:0; font-size:0.88rem; color:var(--text);"><input type="checkbox" ${n.slots[t].includes(s.id) ? 'checked' : ''} onchange="nuSlotToggle('${t}','${s.id}',this.checked)" style="width:18px; height:18px; accent-color:var(--green); margin:0;">${s.name}</label>`).join('')}
+          </div>
+        </div>`;
+      });
+      h += `<button class="btn btn-secondary btn-small" onclick="nuCopyGoals()" style="margin-top:10px;">Copiar objetivos de entreno a descanso</button>`;
+      document.getElementById('nu-goals-body').innerHTML = h;
+      nuGoalHints();
+    }
+    function nuGoalHints() {
+      const n = nuEnsure();
+      ['train', 'rest'].forEach(t => {
+        const g = n.goals[t], el = document.getElementById('nu-gh-' + t); if (!el) return;
+        const k = g.p * 4 + g.c * 4 + g.f * 9;
+        el.textContent = k > 0 ? 'Con estos macros salen ' + Math.round(k) + ' kcal' + (g.kcal > 0 && Math.abs(k - g.kcal) > 10 ? ' (' + (k > g.kcal ? '+' : '−') + Math.round(Math.abs(k - g.kcal)) + ' respecto a tu objetivo)' : '') + '.' : '';
+      });
+    }
+    function nuGoalSet(t, k, v) {
+      const x = nuNum(v); nuEnsure().goals[t][k] = Math.round(x * 10) / 10;
+      saveDB(); nuGoalHints(); nuRender();
+    }
+    function nuSlotToggle(t, sid, on) {
+      const n = nuEnsure(); const cur = n.slots[t].filter(x => x !== sid);
+      if (on) cur.push(sid);
+      n.slots[t] = NU_SLOTS.map(s => s.id).filter(x => cur.includes(x));
+      saveDB(); nuRender();
+    }
+    function nuCopyGoals() {
+      customConfirm('Se copiarán calorías y macros del día de entreno al de descanso (sustituye los de descanso). ¿Continuar?', () => {
+        const n = nuEnsure(); n.goals.rest = Object.assign({}, n.goals.train); saveDB(); nuRenderGoals(); nuRender();
+      });
+    }
+
+    // ---------- Alimentos ----------
+    function nuFoodLine(f) { return Math.round(f.kcal) + ' kcal · P ' + nuFmt(f.p) + ' · H ' + nuFmt(f.c) + ' · G ' + nuFmt(f.f); }
+    function nuRenderFoodList() {
+      const n = nuEnsure(), q = nuNorm((document.getElementById('nu-fsearch') || {}).value || '');
+      const list = n.foods.filter(f => !q || nuNorm(f.name).includes(q)).sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
+      document.getElementById('nu-flist').innerHTML = list.length ? list.map(f => `<div onclick="nuFoodEditOpen('${f.id}')" style="padding:10px 4px; border-bottom:1px solid var(--card-border); cursor:pointer;"><div style="font-size:0.92rem;">${nuEsc(f.name)}</div><div style="font-size:0.73rem; color:var(--text-dim);">por 100 g: ${nuFoodLine(f)}</div></div>`).join('')
+        : `<div style="font-size:0.85rem; color:var(--text-dim); text-align:center; padding:16px 6px;">${n.foods.length ? 'Ningún alimento coincide.' : 'Aún no tienes alimentos. Crea el primero con «Nuevo alimento».'}</div>`;
+    }
+    function nuFoodEditOpen(id, after) {
+      nuFoodEditId = id; nuFoodAfter = after || null;
+      const f = id ? nuFood(id) : null;
+      document.getElementById('nu-food-title').textContent = f ? 'Editar alimento' : 'Nuevo alimento';
+      document.getElementById('nu-f-name').value = f ? f.name : '';
+      document.getElementById('nu-f-kcal').value = f ? f.kcal : '';
+      document.getElementById('nu-f-p').value = f ? f.p : '';
+      document.getElementById('nu-f-c').value = f ? f.c : '';
+      document.getElementById('nu-f-f').value = f ? f.f : '';
+      document.getElementById('nu-f-del').classList.toggle('hidden', !f);
+      openModal('modal-nutri-food'); nuFoodHint();
+    }
+    function nuFoodHint() {
+      const k = nuNum(document.getElementById('nu-f-p').value) * 4 + nuNum(document.getElementById('nu-f-c').value) * 4 + nuNum(document.getElementById('nu-f-f').value) * 9;
+      document.getElementById('nu-f-hint').textContent = k > 0 ? 'Según los macros: ' + Math.round(k) + ' kcal por 100 g.' : '';
+    }
+    function nuFoodCalcKcal() {
+      const k = nuNum(document.getElementById('nu-f-p').value) * 4 + nuNum(document.getElementById('nu-f-c').value) * 4 + nuNum(document.getElementById('nu-f-f').value) * 9;
+      document.getElementById('nu-f-kcal').value = Math.round(k * 10) / 10;
+    }
+    function nuFoodSave() {
+      const name = document.getElementById('nu-f-name').value.trim();
+      if (!name) { showToast('Ponle un nombre al alimento'); return; }
+      const p = nuNum(document.getElementById('nu-f-p').value), c = nuNum(document.getElementById('nu-f-c').value), f = nuNum(document.getElementById('nu-f-f').value);
+      let kcal = document.getElementById('nu-f-kcal').value === '' ? Math.round((p * 4 + c * 4 + f * 9) * 10) / 10 : nuNum(document.getElementById('nu-f-kcal').value);
+      if (p > 100 || c > 100 || f > 100 || p + c + f > 100.5) { customAlert('Los macros por 100 g no pueden sumar más de 100 g. Revisa los números.'); return; }
+      if (kcal > 900) { customAlert('Más de 900 kcal por 100 g no es posible. Revisa los números.'); return; }
+      const n = nuEnsure(); let item = nuEnsure().foods.find(x => x.id === nuFoodEditId);
+      if (item) Object.assign(item, { name, kcal, p, c, f }); else { item = { id: nuId(), name, kcal, p, c, f }; n.foods.push(item); }
+      saveDB(); closeModal('modal-nutri-food');
+      const cb = nuFoodAfter; nuFoodAfter = null; nuRender(); if (nuPick) nuPickRender();
+      if (cb) cb(item);
+    }
+    function nuFoodDelete() {
+      const n = nuEnsure(), id = nuFoodEditId, f = nuFood(id); if (!f) return;
+      let inMeals = n.meals.filter(m => (m.items || []).some(i => i.f === id)).length, inPlan = 0;
+      ['train', 'rest'].forEach(t => Object.keys(n.plan[t]).forEach(s => n.plan[t][s].forEach(e => { if (e.t === 'f' && e.id === id) inPlan++; })));
+      customConfirm('¿Eliminar «' + f.name + '»?' + (inMeals || inPlan ? ' Se quitará también de ' + inMeals + ' comida(s) base y ' + inPlan + ' sitio(s) del plan.' : ''), () => {
+        n.foods = n.foods.filter(x => x.id !== id);
+        n.meals.forEach(m => { m.items = (m.items || []).filter(i => i.f !== id); });
+        ['train', 'rest'].forEach(t => Object.keys(n.plan[t]).forEach(s => { n.plan[t][s] = n.plan[t][s].filter(e => !(e.t === 'f' && e.id === id)); }));
+        saveDB(); closeModal('modal-nutri-food'); nuRender(); if (nuPick) nuPickRender();
+      });
+    }
+
+    // ---------- Comidas base ----------
+    function nuRenderMeals() {
+      const n = nuEnsure(), list = n.meals.slice().sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
+      let h = `<button class="btn btn-secondary" onclick="nuMealEditOpen(null)" style="margin-top:10px;">Nueva comida base</button><div style="margin-top:8px;">`;
+      h += list.length ? list.map(m => { const x = nuMealMac(m); return `<div onclick="nuMealEditOpen('${m.id}')" style="padding:10px 4px; border-bottom:1px solid var(--card-border); cursor:pointer;"><div style="font-size:0.92rem;">${nuEsc(m.name)}</div><div style="font-size:0.73rem; color:var(--text-dim);">${Math.round(x.kcal)} kcal · P ${nuFmt(x.p)} · H ${nuFmt(x.c)} · G ${nuFmt(x.f)}</div></div>`; }).join('')
+        : `<div style="font-size:0.85rem; color:var(--text-dim); text-align:center; padding:16px 6px;">Una comida base es un grupo de alimentos que repites (p. ej. 100 g pollo + 150 g arroz + 10 g aceite). Se añade al día con un toque.</div>`;
+      document.getElementById('nu-tab-com').innerHTML = h + '</div>';
+    }
+    function nuMealEditOpen(id) {
+      const m = id ? nuMeal(id) : null;
+      nuMealEdit = m ? { id: m.id, name: m.name, items: (m.items || []).map(i => Object.assign({}, i)) } : { id: null, name: '', items: [] };
+      document.getElementById('nu-meal-name').value = nuMealEdit.name;
+      document.getElementById('nu-meal-del').classList.toggle('hidden', !m);
+      openModal('modal-nutri-meal'); nuMealRenderItems();
+    }
+    function nuMealRenderItems() {
+      const me = nuMealEdit; if (!me) return;
+      const tot = nuMealMac(me);
+      document.getElementById('nu-meal-items').innerHTML = me.items.length ? me.items.map((it, i) => {
+        const f = nuFood(it.f); const x = f ? nuMacFood(f, it.g) : nuZero();
+        return `<div onclick="nuMealItemMenu(${i})" style="display:flex; justify-content:space-between; gap:8px; padding:8px 0; border-bottom:1px solid var(--card-border); cursor:pointer;"><span style="font-size:0.88rem;">${nuEsc(f ? f.name : '(eliminado)')} · ${nuFmt(it.g)} g</span><span style="font-size:0.75rem; color:var(--text-dim); white-space:nowrap;">${Math.round(x.kcal)} kcal</span></div>`;
+      }).join('') : `<div style="font-size:0.8rem; color:var(--text-dim);">Sin ingredientes todavía.</div>`;
+      document.getElementById('nu-meal-tot').innerHTML = `<div style="background:var(--surface-1); border:1px solid var(--card-border); border-radius:10px; padding:8px; font-size:0.85rem; text-align:center;"><b>${Math.round(tot.kcal)} kcal</b> · P ${nuFmt(tot.p)} · H ${nuFmt(tot.c)} · G ${nuFmt(tot.f)}</div>`;
+    }
+    function nuMealAddItem() {
+      nuOpenPick('food', 'Añadir ingrediente', e => { nuMealEdit.items.push({ f: e.id, g: e.q }); nuMealRenderItems(); });
+    }
+    function nuMealItemMenu(i) {
+      const it = nuMealEdit.items[i]; if (!it) return; const f = nuFood(it.f);
+      customActionSheet(f ? f.name : 'Ingrediente', [
+        { label: 'Cambiar gramos', action: () => nuAskQty('f', it.g, q => { it.g = q; nuMealRenderItems(); }) },
+        { label: 'Quitar', danger: true, action: () => { nuMealEdit.items.splice(i, 1); nuMealRenderItems(); } }
+      ]);
+    }
+    function nuMealSave() {
+      const me = nuMealEdit; if (!me) return;
+      const name = document.getElementById('nu-meal-name').value.trim();
+      if (!name) { showToast('Ponle un nombre a la comida'); return; }
+      if (!me.items.length) { showToast('Añade al menos un ingrediente'); return; }
+      const n = nuEnsure(); let m = me.id ? nuMeal(me.id) : null;
+      if (m) { m.name = name; m.items = me.items; } else { n.meals.push({ id: nuId(), name, items: me.items }); }
+      saveDB(); closeModal('modal-nutri-meal'); nuMealEdit = null; nuRender();
+    }
+    function nuMealDelete() {
+      const me = nuMealEdit; if (!me || !me.id) return; const n = nuEnsure();
+      customConfirm('¿Eliminar la comida base «' + me.name + '»? También se quitará de los días donde la hayas puesto.', () => {
+        n.meals = n.meals.filter(m => m.id !== me.id);
+        ['train', 'rest'].forEach(t => Object.keys(n.plan[t]).forEach(s => { n.plan[t][s] = n.plan[t][s].filter(e => !(e.t === 'm' && e.id === me.id)); }));
+        saveDB(); closeModal('modal-nutri-meal'); nuMealEdit = null; nuRender();
+      });
+    }
+
+    // ---------- Selector (añadir comida base o alimento) ----------
+    function nuOpenPick(mode, title, cb) {
+      nuPick = { mode, tab: mode === 'food' ? 'f' : (nuEnsure().meals.length ? 'm' : 'f'), cb };
+      document.getElementById('nu-pick-title').textContent = title;
+      document.getElementById('nu-pick-tabs').classList.toggle('hidden', mode === 'food');
+      document.getElementById('nu-pick-search').value = '';
+      openModal('modal-nutri-pick'); nuPickRender();
+    }
+    function nuPickTab(t) { nuPick.tab = t; nuPickRender(); }
+    function nuPickRender() {
+      if (!nuPick) return; const n = nuEnsure(), q = nuNorm(document.getElementById('nu-pick-search').value);
+      document.getElementById('btn-nupick-m').classList.toggle('active', nuPick.tab === 'm');
+      document.getElementById('btn-nupick-f').classList.toggle('active', nuPick.tab === 'f');
+      document.getElementById('nu-pick-new').classList.toggle('hidden', nuPick.tab !== 'f');
+      const cmp = (a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' });
+      let h = '';
+      if (nuPick.tab === 'm') {
+        const l = n.meals.filter(m => !q || nuNorm(m.name).includes(q)).sort(cmp);
+        h = l.map(m => { const x = nuMealMac(m); return `<div onclick="nuPickChoose('m','${m.id}')" style="padding:10px 4px; border-bottom:1px solid var(--card-border); cursor:pointer;"><div style="font-size:0.92rem;">${nuEsc(m.name)}</div><div style="font-size:0.73rem; color:var(--text-dim);">${Math.round(x.kcal)} kcal · P ${nuFmt(x.p)} · H ${nuFmt(x.c)} · G ${nuFmt(x.f)}</div></div>`; }).join('');
+        if (!l.length) h = `<div style="font-size:0.85rem; color:var(--text-dim); text-align:center; padding:16px 6px;">${n.meals.length ? 'Ninguna coincide.' : 'Aún no tienes comidas base. Créalas en la pestaña «Comidas».'}</div>`;
+      } else {
+        const l = n.foods.filter(f => !q || nuNorm(f.name).includes(q)).sort(cmp);
+        h = l.map(f => `<div onclick="nuPickChoose('f','${f.id}')" style="padding:10px 4px; border-bottom:1px solid var(--card-border); cursor:pointer;"><div style="font-size:0.92rem;">${nuEsc(f.name)}</div><div style="font-size:0.73rem; color:var(--text-dim);">por 100 g: ${nuFoodLine(f)}</div></div>`).join('');
+        if (!l.length) h = `<div style="font-size:0.85rem; color:var(--text-dim); text-align:center; padding:16px 6px;">${n.foods.length ? 'Ninguno coincide.' : 'Aún no tienes alimentos. Crea el primero abajo.'}</div>`;
+      }
+      document.getElementById('nu-pick-list').innerHTML = h;
+    }
+    function nuPickChoose(kind, id) {
+      const cb = nuPick && nuPick.cb; if (!cb) return;
+      nuAskQty(kind, kind === 'm' ? 1 : 100, q => { closeModal('modal-nutri-pick'); nuPick = null; cb({ t: kind, id, q }); });
+    }
+    function nuPickNewFood() { nuFoodEditOpen(null, f => { if (nuPick) { nuPick.tab = 'f'; nuPickRender(); } }); }
+
+    // ---------- Resumen para el Reporte IA ----------
+    function nuReportLines() {
+      const n = db.nutrition; if (!n || !n.goals) return null;
+      const L = [];
+      ['train', 'rest'].forEach(t => {
+        const g = n.goals[t]; if (!g || !(g.kcal > 0 || g.p > 0 || g.c > 0 || g.f > 0)) return;
+        const kc = g.kcal > 0 ? g.kcal : g.p * 4 + g.c * 4 + g.f * 9;
+        const pc = x => kc > 0 ? Math.round(x / kc * 100) : 0;
+        let s = '- ' + NU_TYPES[t] + ': ' + Math.round(kc) + ' kcal; proteínas ' + nuFmt(g.p) + ' g (' + pc(g.p * 4) + ' %), hidratos ' + nuFmt(g.c) + ' g (' + pc(g.c * 4) + ' %), grasas ' + nuFmt(g.f) + ' g (' + pc(g.f * 9) + ' %).';
+        const bw = (db.bodyWeight || []).filter(x => x && parseFloat(x.weight) > 0).sort((x, y) => String(x.date).localeCompare(String(y.date)));
+        if (bw.length && g.p > 0) s += ' Proteína: ' + nuFmt(g.p / parseFloat(bw[bw.length - 1].weight)) + ' g/kg con el último peso (' + nuFmt(parseFloat(bw[bw.length - 1].weight)) + ' kg).';
+        L.push(s);
+      });
+      return L.length ? L : null;
     }
 
     function initApp() {

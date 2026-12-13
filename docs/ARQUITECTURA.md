@@ -36,3 +36,5 @@ Red primero con `cache: 'no-cache'`; si no hay conexión, usa la caché. Solo in
 
 - Pasos (V4.87): botón «Pasos» en la rejilla de herramientas junto a Evolución; modal `modal-steps`, funciones `steps*`/`openSteps`/`renderSteps`. Pensado para moverse a una sección propia cuando la app se reestructure (Gimnasio / Evolución / Pasos / Nutrición).
 - Reporte para la IA (V4.89): botón «Reporte IA» en la rejilla; modal `modal-report`; funciones `rp*`/`buildReport`. Periodos: 7/14/30 días, desde el último reporte o fechas a mano; opción de incluir progresión y comparativas con el periodo anterior de igual longitud (marcada por defecto si ≥14 días). Salida: copiar, .txt o compartir.
+
+- Nutrición (V4.92): botón «Nutrición» en la rejilla; modal `modal-nutri` y funciones `nu*`. Ver `docs/NUTRICION.md`. (La rejilla ya no tiene Historial a ancho completo: son 10 botones en 5 filas.)
