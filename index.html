@@ -11,7 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b132b'/%3E%3Cpath d='M20 35h12v30H20zM68 35h12v30H68z' fill='%232ec4b6'/%3E%3Cpath d='M32 42h36v16H32z' fill='%23ff6b35'/%3E%3Cpath d='M14 42h6v16h-6zM80 42h6v16h-6z' fill='%23ffd166'/%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b132b'/%3E%3Cpath d='M20 35h12v30H20zM68 35h12v30H68z' fill='%232ec4b6'/%3E%3Cpath d='M32 42h36v16H32z' fill='%23ff6b35'/%3E%3Cpath d='M14 42h6v16h-6zM80 42h6v16h-6z' fill='%23ffd166'/%3E%3C/svg%3E">
   
-  <title>Mi Gym App V4.80</title>
+  <title>Mi Gym App V4.81</title>
   <style>
     :root {
       --bg-color: #0b132b;    /* Azul oscuro profundo */
@@ -1293,7 +1293,7 @@
           <input type="checkbox" id="chk-amoled-mode" onchange="toggleAmoledModeSetting(this.checked)" style="width:20px; height:20px; accent-color:var(--green); cursor:pointer;">
         </label>
       </div>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.80</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.81</p>
     </div>
   </div>
 
@@ -4875,22 +4875,139 @@
         let routineExLongPressTimer = null;
     let routineExLongPressTriggered = false;
 
+    // Mantener pulsado un ejercicio: si se suelta sin mover, sale el menú (reemplazar/eliminar);
+    // si se arrastra arriba o abajo, se recoloca. El asa ⋮ arrastra al instante.
+    let routineExPress = null;
+    function exBlockTouchScroll(e) { if (routineExPress && routineExPress.armed) e.preventDefault(); }
+
     function handleRoutineExPointerDown(event, dayId, exIdx) {
       event.stopPropagation();
+      if (routineExPress) exPressCleanup(false);
       routineExLongPressTriggered = false;
-      routineExLongPressTimer = setTimeout(() => {
+      const row = event.currentTarget;
+      const fromHandle = !!(event.target && event.target.closest && event.target.closest('.routine-ex-drag-handle'));
+      routineExPress = { row, dayId, exIdx, x: event.clientX, y: event.clientY, armed: false, dragging: false, fromHandle, lastY: event.clientY, grab: 0, raf: null };
+      const arm = () => {
+        if (!routineExPress) return;
+        routineExPress.armed = true;
         routineExLongPressTriggered = true;
         if ('vibrate' in navigator) navigator.vibrate(60);
-        openRoutineExLongPressMenu(dayId, exIdx);
-      }, LONG_PRESS_DELAY);
+        row.style.outline = '2px solid var(--accent)';
+      };
+      if (fromHandle) arm(); else routineExLongPressTimer = setTimeout(arm, LONG_PRESS_DELAY);
+      document.addEventListener('pointermove', exPressMove);
+      document.addEventListener('pointerup', exPressUp);
+      document.addEventListener('pointercancel', exPressCancel);
+      document.addEventListener('touchmove', exBlockTouchScroll, { passive: false });
     }
 
     function handleRoutineExPointerCancel(event) {
       if (event) event.stopPropagation();
-      if (routineExLongPressTimer) {
-        clearTimeout(routineExLongPressTimer);
-        routineExLongPressTimer = null;
+    }
+
+    function exPressCleanup(rerender) {
+      const p = routineExPress;
+      if (routineExLongPressTimer) { clearTimeout(routineExLongPressTimer); routineExLongPressTimer = null; }
+      document.removeEventListener('pointermove', exPressMove);
+      document.removeEventListener('pointerup', exPressUp);
+      document.removeEventListener('pointercancel', exPressCancel);
+      document.removeEventListener('touchmove', exBlockTouchScroll);
+      if (p && p.raf) cancelAnimationFrame(p.raf);
+      routineExPress = null;
+      if (p && p.row) { p.row.style.outline = ''; }
+      if (rerender) renderEditingRoutineDays();
+    }
+
+    function exScrollParent(el) {
+      let n = el.parentElement;
+      while (n && n !== document.body) {
+        const oy = getComputedStyle(n).overflowY;
+        if ((oy === 'auto' || oy === 'scroll') && n.scrollHeight > n.clientHeight) return n;
+        n = n.parentElement;
       }
+      return null;
+    }
+
+    function exDragLayout() {
+      const p = routineExPress; if (!p || !p.dragging) return;
+      const row = p.row, parent = row.parentElement; if (!parent) return;
+      const y = p.lastY;
+      // Dónde insertar: antes de la primera fila (otra) cuyo centro queda por debajo del dedo
+      const others = Array.from(parent.children).filter(c => c !== row && c.classList.contains('routine-ex-drag-card'));
+      let before = null;
+      for (const o of others) { const r = o.getBoundingClientRect(); if (r.top + r.height / 2 > y) { before = o; break; } }
+      const wantNext = before ? before : (others.length ? others[others.length - 1].nextSibling : null);
+      const alreadyOk = before ? (row.nextElementSibling === before || (function(){ let n = row.nextElementSibling; while (n && n !== before && !n.classList.contains('routine-ex-drag-card')) n = n.nextElementSibling; return n === before; })()) : (function(){ let n = row.nextElementSibling; while (n) { if (n.classList.contains('routine-ex-drag-card')) return false; n = n.nextElementSibling; } return true; })();
+      if (!alreadyOk) parent.insertBefore(row, wantNext);
+      row.style.transform = '';
+      const natural = row.getBoundingClientRect().top;
+      row.style.transform = 'translateY(' + Math.round(y - p.grab - natural) + 'px)';
+    }
+
+    function exDragLoop() {
+      const p = routineExPress; if (!p || !p.dragging) return;
+      const sp = p.scroller;
+      if (sp) {
+        const r = sp.getBoundingClientRect(), edge = 60;
+        let d = 0;
+        if (p.lastY < r.top + edge) d = -Math.ceil((r.top + edge - p.lastY) / 6);
+        else if (p.lastY > r.bottom - edge) d = Math.ceil((p.lastY - (r.bottom - edge)) / 6);
+        if (d) { sp.scrollTop += Math.max(-14, Math.min(14, d)); exDragLayout(); }
+      }
+      p.raf = requestAnimationFrame(exDragLoop);
+    }
+
+    function exPressMove(ev) {
+      const p = routineExPress; if (!p) return;
+      const dist = Math.hypot(ev.clientX - p.x, ev.clientY - p.y);
+      if (!p.armed) { if (dist > 14) exPressCleanup(false); return; }
+      p.lastY = ev.clientY;
+      if (!p.dragging && dist > 6) {
+        p.dragging = true;
+        p.grab = p.y - p.row.getBoundingClientRect().top;
+        p.scroller = exScrollParent(p.row);
+        const st = p.row.style;
+        st.position = 'relative'; st.zIndex = '20'; st.boxShadow = '0 6px 18px rgba(0,0,0,0.5)'; st.background = 'var(--surface-2)'; st.willChange = 'transform';
+        p.raf = requestAnimationFrame(exDragLoop);
+      }
+      if (p.dragging) { ev.preventDefault(); exDragLayout(); }
+    }
+
+    function exPressUp() {
+      const p = routineExPress; if (!p) return;
+      if (p.dragging) { exDragFinish(p); return; }
+      const wasArmed = p.armed, fromHandle = p.fromHandle, dayId = p.dayId, exIdx = p.exIdx;
+      exPressCleanup(false);
+      if (wasArmed && !fromHandle) openRoutineExLongPressMenu(dayId, exIdx);
+    }
+
+    function exPressCancel() {
+      const p = routineExPress; if (!p) return;
+      exPressCleanup(!!p.dragging);
+    }
+
+    // Aplica el nuevo orden: las filas visibles se reparten en sus mismos huecos (los ejercicios de bloques plegados no se mueven)
+    function exDragFinish(p) {
+      const row = p.row, parent = row.parentElement;
+      const day = currentEditingRoutineObj && currentEditingRoutineObj.days.find(d => d.id === p.dayId);
+      if (day && parent) {
+        const rows = Array.from(parent.children).filter(c => c.classList.contains('routine-ex-drag-card'));
+        const order = rows.map(r => parseInt(r.getAttribute('data-ex-index')));
+        const slots = order.slice().sort((a, b) => a - b);
+        if (order.every(i => day.exercises[i])) {
+          const snap = day.exercises.slice();
+          slots.forEach((slot, k) => { day.exercises[slot] = snap[order[k]]; });
+          // Una superserie solo vale si sus dos ejercicios quedan seguidos
+          let broken = false;
+          day.exercises.forEach((ex, i) => {
+            if (!ex.supersetWith) return;
+            const nb = [day.exercises[i - 1], day.exercises[i + 1]].find(e => e && e.name === ex.supersetWith && e.supersetWith === ex.name);
+            if (!nb) { ex.supersetWith = null; broken = true; }
+          });
+          if (broken && typeof showToast === 'function') showToast('Se ha quitado una superserie: sus ejercicios ya no están seguidos');
+        }
+      }
+      exPressCleanup(true);
     }
 
     // Menú al mantener pulsado un ejercicio dentro de un día: eliminar o reemplazar
@@ -4983,66 +5100,6 @@
       });
     }
 
-    let routineExDragSrcIdx = null;
-    let routineExDragDayId = null;
-
-    function initRoutineExDragAndDrop() {
-      const container = document.getElementById('edit-routine-days-container');
-      if (!container) return;
-
-      const items = container.querySelectorAll('.routine-ex-drag-card');
-      
-      items.forEach((item) => {
-        const handle = item.querySelector('.routine-ex-drag-handle');
-        if (!handle) return;
-
-        handle.addEventListener('pointerdown', (e) => {
-          e.stopPropagation();
-          routineExDragSrcIdx = parseInt(item.getAttribute('data-ex-index'));
-          routineExDragDayId = parseInt(item.getAttribute('data-day-id'));
-          item.classList.add('dragging');
-          
-          if ('vibrate' in navigator) navigator.vibrate(35);
-
-          const onPointerMove = (moveEvent) => {
-            moveEvent.preventDefault();
-            const elemBelow = document.elementFromPoint(moveEvent.clientX, moveEvent.clientY);
-            if (!elemBelow) return;
-            const targetCard = elemBelow.closest('.routine-ex-drag-card');
-            if (targetCard) {
-              const targetDayId = parseInt(targetCard.getAttribute('data-day-id'));
-              const newIndex = parseInt(targetCard.getAttribute('data-ex-index'));
-              
-              if (targetDayId === routineExDragDayId && newIndex !== routineExDragSrcIdx && !isNaN(newIndex) && currentEditingRoutineObj && currentEditingRoutineObj.days) {
-                const day = currentEditingRoutineObj.days.find(d => d.id === routineExDragDayId);
-                if (day && day.exercises) {
-                  const temp = day.exercises[routineExDragSrcIdx];
-                  day.exercises[routineExDragSrcIdx] = day.exercises[newIndex];
-                  day.exercises[newIndex] = temp;
-                  
-                  routineExDragSrcIdx = newIndex;
-                  renderEditingRoutineDays();
-                }
-              }
-            }
-          };
-
-          const onPointerUp = () => {
-            document.removeEventListener('pointermove', onPointerMove);
-            document.removeEventListener('pointerup', onPointerUp);
-            document.removeEventListener('pointercancel', onPointerUp);
-            item.classList.remove('dragging');
-            renderEditingRoutineDays();
-          };
-
-          document.addEventListener('pointermove', onPointerMove, { passive: false });
-          document.addEventListener('pointerup', onPointerUp);
-          document.addEventListener('pointercancel', onPointerUp);
-        });
-      });
-    }
-
-
     function renderEditingRoutineDays() {
       const container = document.getElementById('edit-routine-days-container');
       if (!currentEditingRoutineObj || !currentEditingRoutineObj.days || currentEditingRoutineObj.days.length === 0) {
@@ -5094,12 +5151,9 @@
             dayExHtml += `
               <div class="routine-ex-drag-card" data-day-id="${day.id}" data-ex-index="${exIdx}"
                    style="display:flex; justify-content:space-between; align-items:center; background:var(--card-bg); padding:8px 10px; border-radius:6px; font-size:0.85rem; user-select:none; -webkit-user-select:none; margin-bottom:4px;"
-                   onpointerdown="handleRoutineExPointerDown(event, ${day.id}, ${exIdx})"
-                   onpointerup="handleRoutineExPointerCancel(event)"
-                   onpointercancel="handleRoutineExPointerCancel(event)"
-                   onpointermove="handleRoutineExPointerCancel(event)">
+                   onpointerdown="handleRoutineExPointerDown(event, ${day.id}, ${exIdx})">
                 <div style="display:flex; align-items:center; gap:6px; flex:1;">
-                  <span class="routine-ex-drag-handle" style="color:var(--text-dim); font-size:1.3rem; cursor:grab; touch-action:none; padding:2px 4px;" onclick="event.stopPropagation(); handleRoutineExPointerCancel();">⋮</span>
+                  <span class="routine-ex-drag-handle" style="color:var(--text-dim); font-size:1.3rem; cursor:grab; touch-action:none; padding:2px 4px;" onclick="event.stopPropagation();">⋮</span>
                   <span onclick="if(!routineExLongPressTriggered) editExerciseInRoutineDay(${day.id}, ${exIdx})" style="cursor:pointer; flex:1; padding-right:8px;">
                     <strong>${ex.name}</strong> <small style="color:var(--green); font-weight:bold;">(${isIsometricEx(ex) ? `${ex.sets} series × ${ex.workTime || ex.min}s` : `${ex.sets}×${repsRangeText(ex.min, ex.max)}`} | ${svgTimerDim}${ex.rest}s)</small>
                     ${ex.supersetWith ? `<br><small style="color:var(--accent); font-weight:bold;">🔗 Superserie con: ${ex.supersetWith}</small>` : ''}
@@ -5138,7 +5192,6 @@
       }).join('');
 
       initDayDragAndDrop();
-      initRoutineExDragAndDrop();
     }
 
     function moveDayInEditingRoutine(dayIdx, delta) {
