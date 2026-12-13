@@ -11,7 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b132b'/%3E%3Cpath d='M20 35h12v30H20zM68 35h12v30H68z' fill='%232ec4b6'/%3E%3Cpath d='M32 42h36v16H32z' fill='%23ff6b35'/%3E%3Cpath d='M14 42h6v16h-6zM80 42h6v16h-6z' fill='%23ffd166'/%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b132b'/%3E%3Cpath d='M20 35h12v30H20zM68 35h12v30H68z' fill='%232ec4b6'/%3E%3Cpath d='M32 42h36v16H32z' fill='%23ff6b35'/%3E%3Cpath d='M14 42h6v16h-6zM80 42h6v16h-6z' fill='%23ffd166'/%3E%3C/svg%3E">
   
-  <title>Mi Gym App V4.81</title>
+  <title>Mi Gym App V4.82</title>
   <style>
     :root {
       --bg-color: #0b132b;    /* Azul oscuro profundo */
@@ -1293,7 +1293,7 @@
           <input type="checkbox" id="chk-amoled-mode" onchange="toggleAmoledModeSetting(this.checked)" style="width:20px; height:20px; accent-color:var(--green); cursor:pointer;">
         </label>
       </div>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.81</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.82</p>
     </div>
   </div>
 
@@ -4208,6 +4208,7 @@
     function initApp() {
       migrateDatesToISO();
       migrateExerciseNamesAndEquipment();
+      try { sortHistoryChronologically(); } catch (e) { console.log('sortHistory', e); }
       applyAppSettings(); 
       applyAmoledMode();
       ensureCatalogSync(); 
@@ -5511,6 +5512,7 @@
       if (db.history && db.history[oldName]) {
         db.history[newName] = (db.history[newName] || []).concat(db.history[oldName]);
         delete db.history[oldName];
+        try { sortHistoryChronologically(); } catch (e) {}
       }
       ['exerciseNotes', 'lastBarWeights', 'lastWeightSteps', 'exerciseEquipment'].forEach(key => {
         if (db[key] && db[key][oldName] !== undefined) {
@@ -6554,15 +6556,16 @@
 
         function getPastSetData(pastHist, setNum) {
       if (!pastHist || pastHist.length === 0) return null;
-      const uniquePastSessions = [];
+      // La "última sesión" se decide por fecha (no por el orden en que están guardadas las series:
+      // al renombrar/fusionar ejercicios o importar, el orden del array puede no ser cronológico).
+      let lastSessKey = null, bestOrd = '';
       for (let i = 0; i < pastHist.length; i++) {
-        const s_id = pastHist[i].sessionId || pastHist[i].date;
-        if (s_id && !uniquePastSessions.includes(s_id)) {
-          uniquePastSessions.push(s_id);
-        }
+        const k = pastHist[i].sessionId || pastHist[i].date;
+        if (!k) continue;
+        const ord = sessOrderVal(pastHist[i]);
+        if (lastSessKey === null || ord > bestOrd) { bestOrd = ord; lastSessKey = k; }
       }
-      if (uniquePastSessions.length === 0) return null;
-      const lastSessKey = uniquePastSessions[uniquePastSessions.length - 1];
+      if (lastSessKey === null) return null;
       const lastSessSets = pastHist.filter(h => (h.sessionId || h.date) === lastSessKey);
       if (lastSessSets.length === 0) return null;
 
@@ -7427,28 +7430,7 @@ function openEditHistorySetModal(type, idx) {
                 repsColor = 'var(--green)';
               }
 
-              let isAllTimePR = false;
-              if (pastHist.length > 0) {
-                const maxPastOverall = Math.max(...pastHist.map(h => get1RMd(h.weight + (h.barWeight || 0), h.reps)));
-                if (setRM > maxPastOverall) isAllTimePR = true;
-              }
-
-              let trendBadge = '';
-              if (isAllTimePR) {
-                trendBadge = '<span aria-label="¡Récord Personal Absoluto!" style="margin-left:2px; vertical-align:middle; display:inline-block;">' + svgTrophyYellow + '</span>';
-              } else {
-                const pastSetStd = getPastSetData(pastHist, i);
-                if (pastSetStd) {
-                  const pastSetRM = get1RMd(pastSetStd.weight + (pastSetStd.barWeight || 0), pastSetStd.reps);
-                  if (setRM > pastSetRM) {
-                    trendBadge = ' <span style="color:var(--green); font-weight:bold;" aria-label="Superado respecto al último entrenamiento">↑</span>';
-                  } else if (setRM < pastSetRM) {
-                    trendBadge = ' <span style="color:var(--red); font-weight:bold;" aria-label="Por debajo del último entrenamiento">↓</span>';
-                  } else {
-                    trendBadge = sameRmBadge(log.rpe, pastSetStd.rpe);
-                  }
-                }
-              }
+              const trendBadge = trendHtml(log, pastHist, i);
 
               const safeNote = log.note ? log.note.replace(/'/g, "\'") : '';
               const noteBtn = log.note ? `<span onclick="event.stopPropagation(); customAlert('${safeNote}')" style="cursor:pointer; vertical-align:middle; display:inline-block;">${svgNoteDim}</span>` : '';
@@ -7559,7 +7541,7 @@ function openEditHistorySetModal(type, idx) {
                     <td>${h.rir}</td>
                     <td>${formatRPE(h.rpe)}</td>
                     <td>${techDot}</td>
-                    <td style="color:#ffffff; font-weight:bold;">${fmtRM(setRM)}${trendBadgeFor(setRM, earlierS, h.set, h.rpe)}</td>
+                    <td style="color:#ffffff; font-weight:bold;">${fmtRM(setRM)}${trendHtml(h, earlierS, h.set)}</td>
                     <td style="color:var(--text-dim); font-size:0.72rem;">${restText}</td>
                     <td>${noteBtn}</td>
                   </tr>
@@ -7626,28 +7608,7 @@ function openEditHistorySetModal(type, idx) {
                 repsColor = 'var(--green)';
               }
 
-              let isAllTimePR = false;
-              if (pastHist.length > 0) {
-                const maxPastOverall = Math.max(...pastHist.map(h => get1RMd(h.weight + (h.barWeight || 0), h.reps)));
-                if (setRM > maxPastOverall) isAllTimePR = true;
-              }
-
-              let trendBadge = '';
-              if (isAllTimePR) {
-                trendBadge = ' <span aria-label="¡Récord Personal Absoluto!" style="margin-left:2px; vertical-align:middle; display:inline-block;">' + svgTrophyYellow + '</span>';
-              } else {
-                const pastSetStd = getPastSetData(pastHist, i);
-                if (pastSetStd) {
-                  const pastSetRM = get1RMd(pastSetStd.weight + (pastSetStd.barWeight || 0), pastSetStd.reps);
-                  if (setRM > pastSetRM) {
-                    trendBadge = ' <span style="color:var(--green); font-weight:bold;" aria-label="Superado respecto al último entrenamiento">↑</span>';
-                  } else if (setRM < pastSetRM) {
-                    trendBadge = ' <span style="color:var(--red); font-weight:bold;" aria-label="Por debajo del último entrenamiento">↓</span>';
-                  } else {
-                    trendBadge = sameRmBadge(log.rpe, pastSetStd.rpe);
-                  }
-                }
-              }
+              const trendBadge = trendHtml(log, pastHist, i);
 
               html += `
                 <div class="set-row-clean completed" 
@@ -7791,7 +7752,7 @@ function openEditHistorySetModal(type, idx) {
                        onpointermove="lpMove(event, handlePointerCancel)"
                        onclick="if(!longPressTriggered) toggleSetDetailsRow(this)">
                     <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
-                      <strong style="font-size: 0.95rem;">Serie ${h.set}: ${totW}kg${barText} × <span style="color:${repsColor}; font-weight:bold;">${h.reps}</span>${trendBadgeFor(setRM, earlierS, h.set, h.rpe)}${noteBtn.replace('margin-left:auto; ', 'margin-left:6px; ')}</strong>
+                      <strong style="font-size: 0.95rem;">Serie ${h.set}: ${totW}kg${barText} × <span style="color:${repsColor}; font-weight:bold;">${h.reps}</span>${trendHtml(h, earlierS, h.set)}${noteBtn.replace('margin-left:auto; ', 'margin-left:6px; ')}</strong>
                       <span style="color:var(--text-dim); font-size:0.85rem;">${svgTimerDim}${h.restTime}s</span>
                     </div>
                     <div class="set-details-line" style="display:none; gap:10px; color:#ccc; font-size:0.8rem; flex-wrap:wrap; align-items:center;">
@@ -9034,20 +8995,62 @@ function openEditHistorySetModal(type, idx) {
       const k = firstSet.sessionId || firstSet.date, v = sessOrderVal(firstSet);
       return list.filter(h => (h.sessionId || h.date) !== k && sessOrderVal(h) < v);
     }
-    function trendBadgeFor(setRM, earlier, setNum, rpe) {
+    // El historial de cada ejercicio debe estar en orden cronológico (varias pantallas toman "la última sesión"
+    // como la última del array). Al fusionar/renombrar ejercicios o importar copias puede quedar desordenado.
+    function sortHistoryChronologically() {
+      if (!db || !db.history) return;
+      let changed = false, backedUp = false;
+      Object.keys(db.history).forEach(ex => {
+        const a = db.history[ex]; if (!Array.isArray(a)) return;
+        let ok = true;
+        for (let i = 1; i < a.length; i++) { if (sessOrderVal(a[i - 1]) > sessOrderVal(a[i])) { ok = false; break; } }
+        if (ok) return;
+        if (!backedUp) { try { localStorage.setItem('gym_db_pre_sort', JSON.stringify(db)); } catch (e) {} backedUp = true; }
+        db.history[ex] = a.map((h, i) => [h, i]).sort((x, y) => {
+          const ox = sessOrderVal(x[0]), oy = sessOrderVal(y[0]);
+          return ox < oy ? -1 : ox > oy ? 1 : x[1] - y[1];
+        }).map(x => x[0]);
+        changed = true;
+      });
+      if (changed) saveDB();
+    }
+    // Esfuerzo de una serie: RPE si está apuntado; si no, se deduce del RIR (RPE = 10 - RIR). null = sin dato.
+    function setEffort(h) {
+      const rpe = parseFloat(h && h.rpe);
+      if (!isNaN(rpe)) return rpe;
+      const rir = parseFloat(h && h.rir);
+      if (!isNaN(rir)) return 10 - rir;
+      return null;
+    }
+    function setTotalW(h) { return (parseFloat(h && h.weight) || 0) + (parseFloat(h && h.barWeight) || 0); }
+    // 1 = mejor, -1 = peor, 0 = igual. Con peso: por 1RM estimado. Sin peso (peso corporal): por repeticiones.
+    function setPerfCompare(cur, past) {
+      const cw = setTotalW(cur), pw = setTotalW(past), cr = parseFloat(cur.reps) || 0, pr = parseFloat(past.reps) || 0;
+      if (cw > 0 && pw > 0) { const a = get1RMd(cw, cr), b = get1RMd(pw, pr); return a > b ? 1 : a < b ? -1 : 0; }
+      if ((cw > 0) !== (pw > 0)) return cw > pw ? 1 : -1;
+      return cr > pr ? 1 : cr < pr ? -1 : 0;
+    }
+    function isSetPR(cur, earlier) {
+      if (!earlier || earlier.length === 0) return false;
+      const cw = setTotalW(cur), cr = parseFloat(cur.reps) || 0;
+      if (cw > 0) return get1RMd(cw, cr) > Math.max(...earlier.map(h => get1RMd(setTotalW(h), parseFloat(h.reps) || 0)));
+      const bw = earlier.filter(h => setTotalW(h) === 0);
+      return bw.length > 0 && cr > Math.max(...bw.map(h => parseFloat(h.reps) || 0));
+    }
+    function trendHtml(cur, earlier, setNum) {
       if (!earlier || earlier.length === 0) return '';
-      const maxPast = Math.max(...earlier.map(h => get1RMd((h.weight || 0) + (h.barWeight || 0), h.reps)));
-      if (setRM > maxPast) return ' <span aria-label="Récord Personal" style="margin-left:2px; vertical-align:middle; display:inline-block;">' + svgTrophyYellow + '</span>';
+      if (isSetPR(cur, earlier)) return ' <span aria-label="Récord Personal" style="margin-left:2px; vertical-align:middle; display:inline-block;">' + svgTrophyYellow + '</span>';
       const p = getPastSetData(earlier, setNum);
       if (!p) return '';
-      const pr = get1RMd((p.weight || 0) + (p.barWeight || 0), p.reps);
-      if (setRM > pr) return ' <span style="color:var(--green); font-weight:bold;">↑</span>';
-      if (setRM < pr) return ' <span style="color:var(--red); font-weight:bold;">↓</span>';
-      return sameRmBadge(rpe, p.rpe);
+      const c = setPerfCompare(cur, p);
+      if (c > 0) return ' <span style="color:var(--green); font-weight:bold;" aria-label="Superado respecto al último entrenamiento">↑</span>';
+      if (c < 0) return ' <span style="color:var(--red); font-weight:bold;" aria-label="Por debajo del último entrenamiento">↓</span>';
+      return sameRmBadge(cur, p);
     }
+    // Igual rendimiento: menos esfuerzo = raya verde, más esfuerzo = roja, igual o sin dato = blanca
     function sameRmBadge(cur, prev) {
-      const a = parseFloat(cur), b = parseFloat(prev);
-      if (!isNaN(a) && !isNaN(b)) {
+      const a = setEffort(cur), b = setEffort(prev);
+      if (a !== null && b !== null) {
         if (a < b) return ' <span style="color:var(--green); font-weight:bold;">-</span>';
         if (a > b) return ' <span style="color:var(--red); font-weight:bold;">-</span>';
       }
