@@ -11,7 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b132b'/%3E%3Cpath d='M20 35h12v30H20zM68 35h12v30H68z' fill='%232ec4b6'/%3E%3Cpath d='M32 42h36v16H32z' fill='%23ff6b35'/%3E%3Cpath d='M14 42h6v16h-6zM80 42h6v16h-6z' fill='%23ffd166'/%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b132b'/%3E%3Cpath d='M20 35h12v30H20zM68 35h12v30H68z' fill='%232ec4b6'/%3E%3Cpath d='M32 42h36v16H32z' fill='%23ff6b35'/%3E%3Cpath d='M14 42h6v16h-6zM80 42h6v16h-6z' fill='%23ffd166'/%3E%3C/svg%3E">
   
-  <title>Mi Gym App V4.83</title>
+  <title>Mi Gym App V4.84</title>
   <style>
     :root {
       --bg-color: #0b132b;    /* Azul oscuro profundo */
@@ -628,8 +628,14 @@
 
     <div class="workout-controls-card">
       <div style="display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:8px; width:100%;">
-        <div style="font-size: 1.05rem; font-weight: bold; color: var(--accent);" id="set-counter">
-          Serie 1 / 3
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div style="font-size: 1.05rem; font-weight: bold; color: var(--accent);" id="set-counter">
+            Serie 1 / 3
+          </div>
+          <button type="button" id="sb-toggle" class="hidden" onclick="toggleSbForCurrentSet()" aria-label="Serie Bilbo (SB): marcada = serie Bilbo, desmarcada = serie normal" style="display:flex; align-items:center; gap:5px; background:none; border:none; padding:2px 0; cursor:pointer;">
+            <span id="sb-toggle-box" style="width:20px; height:20px; border-radius:5px; border:2px solid var(--accent); background:var(--accent); display:flex; align-items:center; justify-content:center;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+            <span style="font-size:0.78rem; font-weight:bold; color:var(--accent);">SB</span>
+          </button>
         </div>
         <div id="rm-live" onclick="openRmTable()" role="button" aria-label="Ver equivalencias de RM" style="font-size:0.85rem; font-weight:bold; color:var(--text); cursor:pointer; white-space:nowrap; padding:2px 0; font-variant-numeric:tabular-nums;"></div>
       </div>
@@ -1356,7 +1362,7 @@
         </label>
       </div>
       <button class="btn btn-secondary" style="margin-bottom:10px; font-size:0.9rem;" onclick="openMergeBilbo()">Unir ejercicio Bilbo con el normal</button>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.83</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.84</p>
     </div>
   </div>
 
@@ -4217,7 +4223,7 @@
       if (!el) return;
       const total = (+state.weight || 0) + (+state.barWeight || 0);
       if (!state.activeExObj || isIsometricEx(state.activeExObj) || total <= 0 || !(state.reps > 0)) { el.innerHTML = ''; return; }
-      if (getSetConfig(state.activeExObj, state.currentSet || 1).bilbo) { el.style.color = 'var(--accent)'; el.innerHTML = 'Serie Bilbo (SB)'; return; }
+      if (sbActive(state.activeExObj, state.currentSet || 1)) { el.style.color = 'var(--accent)'; el.innerHTML = 'Serie Bilbo (SB)'; return; }
       const rm = get1RMd(total, state.reps);
       const ref = rmRefForCurrentSet();
       let col = 'var(--text)';
@@ -6224,6 +6230,39 @@
     // récords, tendencias ni progresión: todo eso las ignora (h.sb).
     const BILBO_DEFAULTS = { pct: 50, repsFrom: 30, repsTo: 50, endFrom: 13, endTo: 15, inc: 2.5 };
 
+    // ¿Esta serie es SB ahora mismo? (config Bilbo y no desmarcada en esta sesión)
+    function sbActive(ex, setNum) {
+      if (!ex || !getSetConfig(ex, setNum).bilbo) return false;
+      const off = session && session.sbOff && session.sbOff[ex.name];
+      return !(off && off[setNum]);
+    }
+    function updateSbToggle() {
+      const btn = document.getElementById('sb-toggle'); if (!btn) return;
+      const ex = state.activeExObj;
+      const has = !!(ex && session && !isIsometricEx(ex) && getSetConfig(ex, state.currentSet || 1).bilbo);
+      btn.classList.toggle('hidden', !has);
+      if (!has) return;
+      const on = sbActive(ex, state.currentSet);
+      const box = document.getElementById('sb-toggle-box');
+      box.style.background = on ? 'var(--accent)' : 'transparent';
+      box.style.borderColor = on ? 'var(--accent)' : 'var(--card-border)';
+      box.firstElementChild.style.display = on ? '' : 'none';
+      btn.style.opacity = on ? '1' : '0.7';
+    }
+    // Desmarcar = esta serie, solo en esta sesión, pasa a ser normal (cuenta para RM, récords y tendencias)
+    function toggleSbForCurrentSet() {
+      const ex = state.activeExObj; if (!ex || !session) return;
+      if (!session.sbOff) session.sbOff = {};
+      if (!session.sbOff[ex.name]) session.sbOff[ex.name] = {};
+      const n = state.currentSet;
+      if (sbActive(ex, n)) session.sbOff[ex.name][n] = true; else delete session.sbOff[ex.name][n];
+      saveSession();
+      try { if (session.weightOverrides && session.weightOverrides[ex.name]) delete session.weightOverrides[ex.name][n]; } catch (e) {}
+      loadLastSessionValuesForSet(n);
+      renderHistory(); updateWorkoutUI();
+      if (typeof showToast === 'function') showToast(sbActive(ex, n) ? 'Serie Bilbo (SB)' : 'Serie normal: cuenta para tu RM');
+    }
+
     function sbChipHtml(big) {
       return '<span style="display:inline-block; vertical-align:middle; margin-left:4px; padding:' + (big ? '1px 6px' : '0 4px') + '; border:1px solid var(--accent); border-radius:6px; color:var(--accent); font-size:0.68rem; font-weight:bold; line-height:1.4;">SB</span>';
     }
@@ -6318,7 +6357,7 @@
         const ex = state.activeExObj; if (!ex || !session || isIsometricEx(ex)) return;
         const n = parseInt(ex.sets) || 1;
         let sbSet = 0;
-        for (let i = 1; i <= n; i++) { if (getSetConfig(ex, i).bilbo) { sbSet = i; break; } }
+        for (let i = 1; i <= n; i++) { if (sbActive(ex, i)) { sbSet = i; break; } }
         if (!sbSet) return;
         if (!session.bilboAsked) session.bilboAsked = {};
         if (session.bilboAsked[ex.name]) return;
@@ -6963,7 +7002,7 @@
       if (!exName || !db || !db.history || !db.history[exName]) return;
       const fullHist = db.history[exName];
       const pastHist = fullHist.filter(h => h.sessionId !== (session ? session.startTime : null));
-      const _bst = bilboState(state.activeExObj, setNum);
+      const _bst = sbActive(state.activeExObj, setNum) ? bilboState(state.activeExObj, setNum) : null;
       if (_bst) {
         state.weight = _bst.weight; state.reps = _bst.reps;
       } else {
@@ -7311,6 +7350,7 @@ function startWorkout(exIndex, isInternalSupersetNav) {
       if (setCounterEl) {
         setCounterEl.innerText = `Serie ${state.currentSet} / ${state.activeExObj ? state.activeExObj.sets : 3}`;
       }
+      try { updateSbToggle(); } catch (e) {}
 
       const stdControls = document.getElementById('standard-workout-controls');
       const isoControls = document.getElementById('iso-workout-controls');
@@ -7849,9 +7889,9 @@ function openEditHistorySetModal(type, idx) {
               html += `
                 <tr style="opacity: 0.35; color: var(--text-dim);">
                   ${dayTd}
-                  <td>${i}${pendCfg.bilbo ? sbChipHtml() : ''}</td>
+                  <td>${i}${sbActive(state.activeExObj, i) ? sbChipHtml() : ''}</td>
                   <td>-</td>
-                  <td style="font-weight:bold;">${pendCfg.bilbo ? (pendCfg.bilbo.repsFrom + '-' + pendCfg.bilbo.repsTo) : pendReps}</td>
+                  <td style="font-weight:bold;">${sbActive(state.activeExObj, i) ? (pendCfg.bilbo.repsFrom + '-' + pendCfg.bilbo.repsTo) : pendReps}</td>
                   <td>-</td>
                   <td>-</td>
                   <td>-</td>
@@ -7893,8 +7933,8 @@ function openEditHistorySetModal(type, idx) {
                   dayTdPast = `
                     <td rowspan="${sessSets.length}" style="vertical-align:middle; border-right:1px solid var(--card-border); background:var(--surface-1); padding:2px; border-top:2px solid var(--card-border);">
                       <span class="rel-day-tag is-past" onclick="showDateInfo('${dateStr}')">${relInfo.label}</span><div style="margin-top:4px; text-align:center;">${dayNoteBtn(normalizeDate(dateStr)).replace('margin-right:8px;', '')}</div><br>
-                      <span style="font-size:0.65rem; color:var(--green); font-weight:bold;">${fmtRM(avgRM)}kg</span><br>
-                      <span style="font-size:0.62rem; color:var(--accent); font-weight:bold;">Efic. ${ieScore}</span>
+                      ${avgRM > 0 ? `<span style="font-size:0.65rem; color:var(--green); font-weight:bold;">${fmtRM(avgRM)}kg</span><br>
+                      <span style="font-size:0.62rem; color:var(--accent); font-weight:bold;">Efic. ${ieScore}</span>` : ''}
                     </td>
                   `;
                 }
@@ -8038,8 +8078,8 @@ function openEditHistorySetModal(type, idx) {
               html += `
                 <div class="set-row-clean pending">
                   <div style="display:flex; justify-content:space-between;">
-                    <span style="font-size: 0.95rem;">Serie ${i}${pendCfg.bilbo ? sbChipHtml() : ''} (Pendiente)</span>
-                    <span style="font-size: 0.85rem; font-weight:bold;">${pendCfg.bilbo ? (pendCfg.bilbo.repsFrom + '-' + pendCfg.bilbo.repsTo + ' reps') : pendReps}</span>
+                    <span style="font-size: 0.95rem;">Serie ${i}${sbActive(state.activeExObj, i) ? sbChipHtml() : ''} (Pendiente)</span>
+                    <span style="font-size: 0.85rem; font-weight:bold;">${sbActive(state.activeExObj, i) ? (pendCfg.bilbo.repsFrom + '-' + pendCfg.bilbo.repsTo + ' reps') : pendReps}</span>
                   </div>
                 </div>
               `;
@@ -8107,8 +8147,8 @@ function openEditHistorySetModal(type, idx) {
                   <div style="background:var(--surface-1); padding:10px 14px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--card-border);">
                     <strong class="rel-day-tag is-past" onclick="showDateInfo('${dateStr}')">${relInfo.label}</strong>
                     <div style="display:flex; gap:6px;">
-                      <span style="background:rgba(46,196,182,0.15); color:var(--green); border:1px solid var(--green); padding:3px 8px; border-radius:6px; font-weight:bold; font-size:0.75rem;">RM: ${fmtRM(avgRM)}kg</span>
-                      <span style="background:rgba(255,107,53,0.15); color:var(--accent); border:1px solid var(--accent); padding:3px 8px; border-radius:6px; font-weight:bold; font-size:0.75rem;">Efic. ${ieScore} pts</span>
+                      ${avgRM > 0 ? `<span style="background:rgba(46,196,182,0.15); color:var(--green); border:1px solid var(--green); padding:3px 8px; border-radius:6px; font-weight:bold; font-size:0.75rem;">RM: ${fmtRM(avgRM)}kg</span>
+                      <span style="background:rgba(255,107,53,0.15); color:var(--accent); border:1px solid var(--accent); padding:3px 8px; border-radius:6px; font-weight:bold; font-size:0.75rem;">Efic. ${ieScore} pts</span>` : ''}
                     </div>
                   </div>
                   <div style="padding: 0 14px;">
@@ -8410,8 +8450,7 @@ function openEditHistorySetModal(type, idx) {
         sessionId: session.startTime
       };
       {
-        const _bc = getSetConfig(state.activeExObj, state.currentSet).bilbo;
-        if (_bc) { const _bs = bilboState(state.activeExObj, state.currentSet); state.currentSavedSet.sb = true; state.currentSavedSet.cycle = _bs ? _bs.cycle : 1; }
+        if (sbActive(state.activeExObj, state.currentSet)) { const _bs = bilboState(state.activeExObj, state.currentSet); state.currentSavedSet.sb = true; state.currentSavedSet.cycle = _bs ? _bs.cycle : 1; }
       }
       {
         const _ex = state.activeExObj.name;

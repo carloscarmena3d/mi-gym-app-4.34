@@ -20,7 +20,7 @@
 | `heightCm`, `sex`, `rpeValidFrom` | Perfil y fecha desde la que vale RPE. |
 | `settings{}` | `amoledMode`, `showBackButtons`, `datesISO`, `namesRevertedV`, `lastBackup`, `lastBackupAsk`, `lastBackupDone`. |
 
-`session` (sesión en curso, `gym_session`): `startTime`, `routineId`, `routineName`, `dayId`, `dayIds`, `exercises`, `logs{}`, `progressDone`, `weightOverrides`.
+`session` (sesión en curso, `gym_session`): `sbOff{ejercicio:{nºserie:true}}` (series SB desmarcadas en esta sesión, pasan a normales), `bilboAsked`, `startTime`, `routineId`, `routineName`, `dayId`, `dayIds`, `exercises`, `logs{}`, `progressDone`, `weightOverrides`.
 
 ## Reglas para no perder datos
 - **Añadir** campos nuevos es seguro si el código tolera que falten (`if (!db.x) db.x = ...`, como hace `initApp`).

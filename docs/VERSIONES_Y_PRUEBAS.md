@@ -1,12 +1,12 @@
 # Versiones, publicación y pruebas
 
 ## Subir de versión (hacer las 4 cosas juntas)
-Versión actual: **V4.83**. Al cambiar a V4.xx:
+Versión actual: **V4.84**. Al cambiar a V4.xx:
 1. `<title>Mi Gym App V4.xx</title>` en `index.html`.
 2. Texto `MiGymApp V4.xx` en Ajustes (`modal-app-settings`).
 3. `const CACHE = 'migymapp-v4.xx'` en `sw.js`.
 4. Comentario de cabecera `(v4.xx)` en `sw.js`.
-Comprobar con `grep -n "4\.83" index.html sw.js` (cambiando el número) que no queda ninguna versión vieja.
+Comprobar con `grep -n "4\.84" index.html sw.js` (cambiando el número) que no queda ninguna versión vieja.
 
 ## Publicación
 Se publica solo: al mergear a `main`, GitHub Pages despliega en 1-2 minutos. En el móvil: cerrar la app del todo y abrirla con internet (el service worker descarga lo nuevo; a veces hace falta abrirla dos veces). Si Ajustes muestra la versión nueva, está actualizada. **No pasar el repo a privado** sin plan de pago de GitHub: Pages dejaría de publicar la app.
