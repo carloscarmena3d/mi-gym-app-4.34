@@ -11,7 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b132b'/%3E%3Cpath d='M20 35h12v30H20zM68 35h12v30H68z' fill='%232ec4b6'/%3E%3Cpath d='M32 42h36v16H32z' fill='%23ff6b35'/%3E%3Cpath d='M14 42h6v16h-6zM80 42h6v16h-6z' fill='%23ffd166'/%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b132b'/%3E%3Cpath d='M20 35h12v30H20zM68 35h12v30H68z' fill='%232ec4b6'/%3E%3Cpath d='M32 42h36v16H32z' fill='%23ff6b35'/%3E%3Cpath d='M14 42h6v16h-6zM80 42h6v16h-6z' fill='%23ffd166'/%3E%3C/svg%3E">
   
-  <title>Mi Gym App V4.85</title>
+  <title>Mi Gym App V4.86</title>
   <style>
     :root {
       --bg-color: #0b132b;    /* Azul oscuro profundo */
@@ -586,7 +586,7 @@
       </div>
       <div class="tool-btn" onclick="openMeasurementsModal()">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z"></path><path d="M12 12l3-3"></path><path d="M12 7v1"></path></svg>
-        <span>Peso y medidas</span>
+        <span>Evolución</span>
       </div>
       <div class="tool-btn" onclick="openModal('modal-rm')">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="16" y1="14" x2="16" y2="18"></line><line x1="16" y1="10" x2="16" y2="10.01"></line><line x1="12" y1="10" x2="12" y2="10.01"></line><line x1="8" y1="10" x2="8" y2="10.01"></line><line x1="12" y1="14" x2="12" y2="14.01"></line><line x1="8" y1="14" x2="8" y2="14.01"></line><line x1="12" y1="18" x2="12" y2="18.01"></line><line x1="8" y1="18" x2="8" y2="18.01"></line></svg>
@@ -898,11 +898,12 @@
 <div id="modal-weight" class="modal-overlay hidden">
     <div class="modal-box" style="max-height:88vh; display:flex; flex-direction:column;">
       <button class="modal-close" aria-label="Cerrar" onclick="closeModal('modal-weight')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
-      <h2 style="">Peso y medidas</h2>
+      <h2 style="">Evolución</h2>
 
       <div class="chart-tab-bar" style="margin-top:10px;">
         <button class="chart-tab-btn active" id="btn-mwtab-reg" onclick="switchMeasurementsModalTab('reg')">Registrar</button>
-        <button class="chart-tab-btn" id="btn-mwtab-evo" onclick="switchMeasurementsModalTab('evo')">Evolución</button>
+        <button class="chart-tab-btn" id="btn-mwtab-evo" onclick="switchMeasurementsModalTab('evo')">Gráficas</button>
+        <button class="chart-tab-btn" id="btn-mwtab-fot" onclick="switchMeasurementsModalTab('fot')">Fotos</button>
       </div>
 
       <div id="mw-date-row" style="display:flex; gap:8px; margin-top:12px;">
@@ -931,7 +932,70 @@
         <button class="btn btn-secondary" onclick="openBodyAnalysis()" style="margin-top:10px; flex-shrink:0;">Analizar cuerpo</button>
       </div>
 
+      <div id="mw-tab-fot" class="hidden" style="flex:1; display:flex; flex-direction:column; min-height:0; margin-top:12px;">
+        <div style="display:flex; gap:8px; flex-shrink:0;">
+          <button class="btn btn-ok btn-small" style="flex:1; margin:0; display:flex; align-items:center; justify-content:center; gap:6px;" onclick="photoPick('cam')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>Foto</button>
+          <button class="btn btn-secondary btn-small" style="flex:1; margin:0; display:flex; align-items:center; justify-content:center; gap:6px;" onclick="photoPick('gal')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>Galería</button>
+          <button class="btn btn-secondary btn-small" id="fot-compare-btn" style="flex:1; margin:0; display:none; align-items:center; justify-content:center; gap:6px;" onclick="openPhotoCompare()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="18" rx="1"></rect><rect x="14" y="3" width="7" height="18" rx="1"></rect></svg>Comparar</button>
+        </div>
+        <div id="fot-info" style="font-size:0.8rem; color:var(--text-dim); text-align:center; margin:8px 0 0; flex-shrink:0;"></div>
+        <div id="fot-grid" style="flex:1; overflow-y:auto; min-height:0; padding-right:2px;"></div>
+      </div>
+
       
+    </div>
+  </div>
+
+  <!-- V4.86: FOTOS DE PROGRESO -->
+  <input type="file" id="photo-in-cam" accept="image/*" capture="environment" class="hidden" onchange="photoPicked(this, true)">
+  <input type="file" id="photo-in-gal" accept="image/*" multiple class="hidden" onchange="photoPicked(this, false)">
+
+  <div id="modal-photo-add" class="modal-overlay hidden">
+    <div class="modal-box" style="max-height:90vh; display:flex; flex-direction:column;">
+      <h2>Nuevas fotos</h2>
+      <p style="text-align:center; font-size:0.8rem; color:var(--text-dim); margin:0 0 10px;">Marca las que quieres guardar en la app. Las demás no se guardan en la app.</p>
+      <div id="photo-add-list" style="flex:1; overflow-y:auto; min-height:0;"></div>
+      <div style="display:flex; gap:8px; margin:6px 0;">
+        <button class="btn btn-secondary btn-small" style="flex:1; margin:0; display:flex; align-items:center; justify-content:center; gap:6px;" onclick="photoPick('cam')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>Otra foto</button>
+        <button class="btn btn-secondary btn-small" style="flex:1; margin:0; display:flex; align-items:center; justify-content:center; gap:6px;" onclick="photoPick('gal')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>Galería</button>
+      </div>
+      <label style="display:flex; align-items:center; gap:10px; font-size:0.88rem; margin:8px 0 0;"><input type="checkbox" id="photo-opt-cloud" checked style="width:20px; height:20px; margin:0; flex-shrink:0;"> Subir a la nube (versión reducida)</label>
+      <label style="display:flex; align-items:center; gap:10px; font-size:0.88rem; margin:8px 0 0;"><input type="checkbox" id="photo-opt-orig" checked style="width:20px; height:20px; margin:0; flex-shrink:0;"> Guardar el original en el móvil (carpeta Descargas), también las que no guardes en la app</label>
+      <button class="btn btn-ok" id="photo-add-save" onclick="photoAddSave()" style="margin-top:12px;">Guardar</button>
+      <button class="btn btn-secondary" onclick="photoAddCancel()">Cancelar</button>
+    </div>
+  </div>
+
+  <div id="modal-photo-view" class="modal-overlay hidden">
+    <div class="modal-box" style="max-height:92vh; overflow-y:auto;">
+      <button class="modal-close" aria-label="Cerrar" onclick="closeModal('modal-photo-view')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      <h2>Foto</h2>
+      <div style="position:relative; text-align:center;">
+        <img id="pv-img" style="max-width:100%; max-height:55vh; border-radius:12px; visibility:hidden;">
+        <div id="pv-msg" style="font-size:0.85rem; color:var(--text-dim); padding:10px;"></div>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <input type="date" id="pv-date" onchange="photoViewEdit()" style="flex:1; min-width:0; margin:0;">
+        <select id="pv-tag" onchange="photoViewEdit()" style="flex:1; min-width:0; margin:0;"></select>
+      </div>
+      <div id="pv-cloud-state" style="text-align:center; font-size:0.8rem; color:var(--text-dim); margin-top:10px;"></div>
+      <button class="btn btn-secondary" id="pv-cloud-btn" onclick="photoViewCloudToggle()"></button>
+      <button class="btn btn-secondary" onclick="photoViewDelete()" style="color:var(--red);">Eliminar foto</button>
+    </div>
+  </div>
+
+  <div id="modal-photo-compare" class="modal-overlay hidden">
+    <div class="modal-box" style="max-height:92vh; overflow-y:auto;">
+      <button class="modal-close" aria-label="Cerrar" onclick="closeModal('modal-photo-compare')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      <h2>Comparar</h2>
+      <div style="display:flex; gap:8px;">
+        <div style="flex:1; min-width:0;"><select id="pc-a" onchange="renderPhotoCompare()" style="margin:0; width:100%;"></select></div>
+        <div style="flex:1; min-width:0;"><select id="pc-b" onchange="renderPhotoCompare()" style="margin:0; width:100%;"></select></div>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <div style="flex:1; min-width:0; text-align:center;"><div id="pc-lbl-a" style="font-weight:bold; font-size:0.85rem; margin-bottom:4px;"></div><img id="pc-img-a" style="width:100%; border-radius:10px; visibility:hidden;"><div id="pc-msg-a" style="font-size:0.8rem; color:var(--text-dim);"></div></div>
+        <div style="flex:1; min-width:0; text-align:center;"><div id="pc-lbl-b" style="font-weight:bold; font-size:0.85rem; margin-bottom:4px;"></div><img id="pc-img-b" style="width:100%; border-radius:10px; visibility:hidden;"><div id="pc-msg-b" style="font-size:0.8rem; color:var(--text-dim);"></div></div>
+      </div>
     </div>
   </div>
 
@@ -1362,7 +1426,7 @@
         </label>
       </div>
       <button class="btn btn-secondary" style="margin-bottom:10px; font-size:0.9rem;" onclick="openMergeBilbo()">Unir ejercicio Bilbo con el normal</button>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.85</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.86</p>
     </div>
   </div>
 
@@ -4079,11 +4143,325 @@
     function switchMeasurementsModalTab(tab) {
       document.getElementById('mw-tab-reg').classList.toggle('hidden', tab !== 'reg');
       document.getElementById('mw-tab-evo').classList.toggle('hidden', tab !== 'evo');
+      document.getElementById('mw-tab-fot').classList.toggle('hidden', tab !== 'fot');
       document.getElementById('btn-mwtab-reg').classList.toggle('active', tab === 'reg');
       document.getElementById('btn-mwtab-evo').classList.toggle('active', tab === 'evo');
+      document.getElementById('btn-mwtab-fot').classList.toggle('active', tab === 'fot');
       document.getElementById('mw-date-row').style.display = tab === 'reg' ? 'flex' : 'none';
-      if (tab === 'reg') regOnDate(); else renderEvo();
+      if (tab === 'reg') regOnDate(); else if (tab === 'evo') renderEvo(); else renderPhotosTab();
     }
+    // ===== V4.86: FOTOS DE PROGRESO =====
+    // Metadatos pequeños en db.photos (viajan con la copia de seguridad normal):
+    //   { id, date:'AAAA-MM-DD', tag:'Frente'|'Lado'|'Espalda'|'', cl:'ok'|'pend'|'no', size, w, h }
+    //   cl = estado en la nube: 'ok' subida, 'pend' por subir, 'no' solo en el móvil.
+    // Las imágenes (versión reducida ~1600 px + miniatura) van en IndexedDB "migymapp_photos" (solo en el móvil)
+    // y, si se elige, en un bucket PRIVADO de Supabase a través de la Edge Function "photos" (misma clave secreta).
+    const PHOTO_TAGS = ['', 'Frente', 'Lado', 'Espalda'];
+    let photoPending = [], photoSyncBusy = false, photoUrls = {}, photoViewId = null;
+    const PH_ICON = {
+      cam: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>',
+      img: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>',
+      cmp: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="18" rx="1"></rect><rect x="14" y="3" width="7" height="18" rx="1"></rect></svg>',
+      cloud: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path></svg>'
+    };
+
+    // --- IndexedDB ---
+    function photoIdb() {
+      return new Promise((res, rej) => {
+        if (!window.indexedDB) return rej(new Error('sin IndexedDB'));
+        const r = indexedDB.open('migymapp_photos', 1);
+        r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains('photos')) r.result.createObjectStore('photos', { keyPath: 'id' }); };
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
+      });
+    }
+    async function photoIdbDo(mode, fn) {
+      const idb = await photoIdb();
+      return new Promise((res, rej) => {
+        const tx = idb.transaction('photos', mode);
+        const rq = fn(tx.objectStore('photos'));
+        tx.oncomplete = () => { idb.close(); res(rq && rq.result); };
+        tx.onerror = tx.onabort = () => { idb.close(); rej(tx.error); };
+      });
+    }
+    const photoIdbPut = rec => photoIdbDo('readwrite', s => s.put(rec));
+    const photoIdbGet = id => photoIdbDo('readonly', s => s.get(id));
+    const photoIdbDel = id => photoIdbDo('readwrite', s => s.delete(id));
+
+    // --- Imagen: reducir ---
+    async function photoDecode(blob) {
+      if (window.createImageBitmap) {
+        try { return await createImageBitmap(blob, { imageOrientation: 'from-image' }); } catch (e) {}
+      }
+      return await new Promise((res, rej) => {
+        const u = URL.createObjectURL(blob), im = new Image();
+        im.onload = () => { URL.revokeObjectURL(u); res(im); };
+        im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('imagen no válida')); };
+        im.src = u;
+      });
+    }
+    function photoToBlob(src, maxSide, q) {
+      const sw = src.width || src.naturalWidth, sh = src.height || src.naturalHeight;
+      const k = Math.min(1, maxSide / Math.max(sw, sh));
+      const w = Math.max(1, Math.round(sw * k)), h = Math.max(1, Math.round(sh * k));
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(src, 0, 0, w, h);
+      return new Promise((res, rej) => c.toBlob(b => b ? res({ blob: b, w, h }) : rej(new Error('no se pudo reducir')), 'image/jpeg', q));
+    }
+    async function photoBuild(blob) {
+      const src = await photoDecode(blob);
+      let med = null;
+      for (const q of [0.82, 0.72, 0.62]) {
+        med = await photoToBlob(src, 1600, q);
+        if (med.blob.size <= 600 * 1024) break;
+      }
+      const th = await photoToBlob(src, 360, 0.7);
+      if (src.close) try { src.close(); } catch (e) {}
+      return { med, thumb: th.blob };
+    }
+    function photoNewId() { return 'p' + Date.now().toString(36) + cloudRandomHex(4); }
+    function photoList() { if (!Array.isArray(db.photos)) db.photos = []; return db.photos; }
+
+    // --- Nube (Edge Function "photos") ---
+    async function photoCloud(op, id, body) {
+      const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 60000);
+      try {
+        const res = await fetch(CLOUD_URL + '/functions/v1/photos?op=' + op + (id ? '&id=' + encodeURIComponent(id) : ''), {
+          method: body ? 'POST' : 'GET', signal: ctrl.signal, body: body || undefined,
+          headers: { 'apikey': CLOUD_ANON, 'x-sync-key': cloudGetKey(), 'Content-Type': body ? 'image/jpeg' : 'application/json' }
+        });
+        if (!res.ok) { const e = new Error('HTTP ' + res.status); e.status = res.status; throw e; }
+        return res;
+      } finally { clearTimeout(t); }
+    }
+    async function photoSync() {
+      if (photoSyncBusy || !navigator.onLine || !db) return;
+      photoSyncBusy = true;
+      let changed = false;
+      try {
+        // borrados pendientes
+        if (Array.isArray(db.photosDel) && db.photosDel.length) {
+          for (const id of db.photosDel.slice()) {
+            try { await photoCloud('del', id); db.photosDel = db.photosDel.filter(x => x !== id); changed = true; } catch (e) {}
+          }
+        }
+        for (const p of photoList()) {
+          if (p.cl !== 'pend') continue;
+          let rec = null; try { rec = await photoIdbGet(p.id); } catch (e) {}
+          if (!rec || !rec.med) continue;
+          try { await photoCloud('put', p.id, rec.med); p.cl = 'ok'; changed = true; }
+          catch (e) { if (e.status === 507) { showToast('Almacenamiento de fotos en la nube lleno'); break; } }
+        }
+      } finally {
+        photoSyncBusy = false;
+        if (changed) { saveDB(); photoRenderIfOpen(); }
+      }
+    }
+    async function photoEnsureLocal(p) {
+      let rec = null; try { rec = await photoIdbGet(p.id); } catch (e) {}
+      if (rec && rec.med) return rec;
+      if (p.cl !== 'ok' || !navigator.onLine) return null;
+      try {
+        const blob = await (await photoCloud('get', p.id)).blob();
+        const b = await photoBuild(blob);
+        rec = { id: p.id, med: blob, thumb: b.thumb };
+        await photoIdbPut(rec);
+        return rec;
+      } catch (e) { return null; }
+    }
+    async function photoUrl(p, kind) {
+      const k = p.id + kind;
+      if (photoUrls[k]) return photoUrls[k];
+      const rec = await photoEnsureLocal(p);
+      if (!rec) return null;
+      return (photoUrls[k] = URL.createObjectURL(kind === 't' ? rec.thumb : rec.med));
+    }
+    function photoRenderIfOpen() { const m = document.getElementById('mw-tab-fot'); if (m && !m.classList.contains('hidden')) renderPhotosTab(); }
+
+    // --- Añadir ---
+    function photoPick(kind) {
+      const el = document.getElementById(kind === 'cam' ? 'photo-in-cam' : 'photo-in-gal');
+      el.value = ''; el.click();
+    }
+    function photoPicked(inp, fromCam) {
+      const files = Array.from(inp.files || []).filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic)$/i.test(f.name));
+      if (!files.length) return;
+      files.forEach(f => {
+        const d = fromCam ? new Date() : new Date(f.lastModified || Date.now());
+        photoPending.push({ file: f, keep: true, date: todayISO(d), tag: '', cam: fromCam, url: URL.createObjectURL(f) });
+      });
+      if (fromCam) document.getElementById('photo-opt-orig').checked = true;
+      openModal('modal-photo-add');
+      renderPhotoAdd();
+    }
+    function renderPhotoAdd() {
+      const box = document.getElementById('photo-add-list');
+      box.innerHTML = photoPending.map((it, i) => `
+        <div style="display:flex; gap:10px; align-items:center; padding:8px; margin-bottom:8px; background:var(--surface-1); border:1px solid var(--card-border); border-radius:12px; ${it.keep ? '' : 'opacity:0.55;'}">
+          <img src="${it.url}" style="width:64px; height:84px; object-fit:cover; border-radius:8px; flex-shrink:0;">
+          <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:6px;">
+            <label style="display:flex; align-items:center; gap:8px; font-size:0.9rem; font-weight:bold; margin:0;"><input type="checkbox" ${it.keep ? 'checked' : ''} onchange="photoPending[${i}].keep=this.checked; renderPhotoAdd()" style="width:20px; height:20px; margin:0;"> Guardar en la app</label>
+            <div style="display:flex; gap:6px;">
+              <input type="date" value="${it.date}" onchange="photoPending[${i}].date=this.value" style="flex:1; min-width:0; margin:0; padding:6px; font-size:0.85rem;">
+              <select onchange="photoPending[${i}].tag=this.value" style="flex:1; min-width:0; margin:0; padding:6px; font-size:0.85rem;">${PHOTO_TAGS.map(t => `<option value="${t}" ${t === it.tag ? 'selected' : ''}>${t || 'Sin etiqueta'}</option>`).join('')}</select>
+            </div>
+          </div>
+        </div>`).join('');
+      const n = photoPending.filter(x => x.keep).length;
+      document.getElementById('photo-add-save').textContent = n ? 'Guardar ' + n + (n === 1 ? ' foto' : ' fotos') : 'Terminar';
+    }
+    function photoAddCancel() {
+      photoPending.forEach(it => URL.revokeObjectURL(it.url)); photoPending = [];
+      closeModal('modal-photo-add');
+    }
+    function photoSaveOriginal(file, date, i) {
+      const ext = (/png/.test(file.type) ? 'png' : /webp/.test(file.type) ? 'webp' : /heic/.test(file.type) ? 'heic' : 'jpg');
+      const now = new Date(), hm = String(now.getHours()).padStart(2, '0') + String(now.getMinutes()).padStart(2, '0');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(file); a.download = 'MiGymApp_' + date + '_' + hm + '_' + (i + 1) + '.' + ext;
+      document.body.appendChild(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+    }
+    async function photoAddSave() {
+      const btn = document.getElementById('photo-add-save');
+      if (btn.disabled) return;
+      btn.disabled = true;
+      const wantCloud = document.getElementById('photo-opt-cloud').checked;
+      const wantOrig = document.getElementById('photo-opt-orig').checked;
+      let saved = 0, failed = 0;
+      try {
+        for (let i = 0; i < photoPending.length; i++) {
+          const it = photoPending[i];
+          btn.textContent = 'Procesando ' + (i + 1) + '/' + photoPending.length + '…';
+          if (wantOrig) { try { photoSaveOriginal(it.file, it.date, i); await new Promise(r => setTimeout(r, 350)); } catch (e) {} }
+          if (!it.keep) continue;
+          try {
+            const b = await photoBuild(it.file);
+            const id = photoNewId();
+            await photoIdbPut({ id, med: b.med.blob, thumb: b.thumb });
+            photoList().push({ id, date: it.date || todayISO(), tag: it.tag || '', cl: wantCloud ? 'pend' : 'no', size: b.med.blob.size, w: b.med.w, h: b.med.h });
+            saved++;
+          } catch (e) { failed++; }
+        }
+        if (saved) saveDB();
+      } finally {
+        btn.disabled = false;
+        photoAddCancel();
+      }
+      if (saved) showToast(saved + (saved === 1 ? ' foto guardada' : ' fotos guardadas'));
+      if (failed) showToast('No se pudieron guardar ' + failed);
+      renderPhotosTab();
+      if (saved && wantCloud) photoSync();
+    }
+
+    // --- Pestaña Fotos ---
+    async function renderPhotosTab() {
+      const box = document.getElementById('fot-grid'); if (!box) return;
+      Object.keys(photoUrls).forEach(k => { URL.revokeObjectURL(photoUrls[k]); delete photoUrls[k]; });
+      const list = photoList().slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      const bytes = list.reduce((s, p) => s + (p.size || 0), 0);
+      document.getElementById('fot-info').textContent = list.length
+        ? list.length + (list.length === 1 ? ' foto' : ' fotos') + ' · ' + (bytes / 1048576).toFixed(1) + ' MB'
+        : 'Aún no hay fotos. Haz una o elígela de la galería.';
+      document.getElementById('fot-compare-btn').style.display = list.length >= 2 ? '' : 'none';
+      let html = '', last = null;
+      list.forEach(p => {
+        if (p.date !== last) { if (last !== null) html += '</div>'; html += `<div style="font-weight:bold; font-size:0.85rem; color:var(--text-dim); margin:12px 0 6px;">${formatDate(p.date)}</div><div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px;">`; last = p.date; }
+        html += `<div onclick="openPhotoView('${p.id}')" style="position:relative; aspect-ratio:3/4; background:var(--surface-1); border:1px solid var(--card-border); border-radius:10px; overflow:hidden; cursor:pointer;">
+          <img data-pid="${p.id}" style="width:100%; height:100%; object-fit:cover; display:none;">
+          <span data-ph="${p.id}" style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:0.7rem; color:var(--text-dim); text-align:center; padding:4px;">…</span>
+          ${p.tag ? `<span style="position:absolute; left:4px; bottom:4px; font-size:0.65rem; font-weight:bold; background:rgba(0,0,0,0.65); padding:2px 6px; border-radius:6px;">${p.tag}</span>` : ''}
+          ${p.cl === 'ok' ? `<span style="position:absolute; right:4px; top:4px; color:var(--green); background:rgba(0,0,0,0.55); border-radius:6px; padding:2px 4px; display:flex;">${PH_ICON.cloud}</span>` : ''}
+        </div>`;
+      });
+      if (last !== null) html += '</div>';
+      box.innerHTML = html;
+      for (const p of list) {
+        const u = await photoUrl(p, 't');
+        const im = box.querySelector(`img[data-pid="${p.id}"]`), ph = box.querySelector(`span[data-ph="${p.id}"]`);
+        if (!im || !ph) return;
+        if (u) { im.src = u; im.style.display = ''; ph.style.display = 'none'; } else ph.textContent = 'No disponible';
+      }
+    }
+
+    // --- Ver una foto ---
+    async function openPhotoView(id) {
+      const p = photoList().find(x => x.id === id); if (!p) return;
+      photoViewId = id;
+      document.getElementById('pv-date').value = p.date;
+      document.getElementById('pv-tag').innerHTML = PHOTO_TAGS.map(t => `<option value="${t}" ${t === p.tag ? 'selected' : ''}>${t || 'Sin etiqueta'}</option>`).join('');
+      document.getElementById('pv-img').style.visibility = 'hidden';
+      document.getElementById('pv-msg').textContent = 'Cargando…';
+      updatePhotoViewCloud();
+      openModal('modal-photo-view');
+      const u = await photoUrl(p, 'm');
+      if (photoViewId !== id) return;
+      const im = document.getElementById('pv-img');
+      if (u) { im.src = u; im.style.visibility = 'visible'; document.getElementById('pv-msg').textContent = ''; }
+      else document.getElementById('pv-msg').textContent = 'Esta foto no está disponible en el móvil' + (p.cl === 'ok' ? ' (conéctate para bajarla de la nube).' : '.');
+    }
+    function updatePhotoViewCloud() {
+      const p = photoList().find(x => x.id === photoViewId); if (!p) return;
+      const st = { ok: 'En la nube', pend: 'Pendiente de subir', no: 'Solo en el móvil' }[p.cl] || '';
+      document.getElementById('pv-cloud-state').textContent = st;
+      document.getElementById('pv-cloud-btn').textContent = p.cl === 'no' ? 'Subir a la nube' : 'Quitar de la nube';
+    }
+    function photoViewEdit() {
+      const p = photoList().find(x => x.id === photoViewId); if (!p) return;
+      const d = document.getElementById('pv-date').value;
+      if (d) p.date = d;
+      p.tag = document.getElementById('pv-tag').value;
+      saveDB(); renderPhotosTab();
+    }
+    async function photoViewCloudToggle() {
+      const p = photoList().find(x => x.id === photoViewId); if (!p) return;
+      if (p.cl === 'no') { p.cl = 'pend'; saveDB(); updatePhotoViewCloud(); photoSync().then(updatePhotoViewCloud); }
+      else {
+        const was = p.cl; p.cl = 'no';
+        if (was === 'ok') {
+          try { await photoCloud('del', p.id); } catch (e) { if (!Array.isArray(db.photosDel)) db.photosDel = []; db.photosDel.push(p.id); }
+        }
+        saveDB(); updatePhotoViewCloud();
+      }
+      renderPhotosTab();
+    }
+    async function photoViewDelete() {
+      const p = photoList().find(x => x.id === photoViewId); if (!p) return;
+      if (!confirm('¿Eliminar esta foto de la app' + (p.cl !== 'no' ? ' y de la nube' : '') + '? No se puede deshacer.')) return;
+      db.photos = photoList().filter(x => x.id !== p.id);
+      try { await photoIdbDel(p.id); } catch (e) {}
+      if (p.cl !== 'no') {
+        try { await photoCloud('del', p.id); } catch (e) { if (!Array.isArray(db.photosDel)) db.photosDel = []; db.photosDel.push(p.id); }
+      }
+      saveDB(); photoViewId = null; closeModal('modal-photo-view'); renderPhotosTab();
+    }
+
+    // --- Comparar dos fechas ---
+    function openPhotoCompare() {
+      const list = photoList().slice().sort((a, b) => a.date.localeCompare(b.date));
+      if (list.length < 2) return;
+      const newest = list[list.length - 1];
+      const older = list.find(p => p.tag === newest.tag && p.id !== newest.id) || list[0];
+      const opts = sel => list.map(p => `<option value="${p.id}" ${p.id === sel ? 'selected' : ''}>${formatDate(p.date)}${p.tag ? ' · ' + p.tag : ''}</option>`).join('');
+      document.getElementById('pc-a').innerHTML = opts(older.id);
+      document.getElementById('pc-b').innerHTML = opts(newest.id);
+      openModal('modal-photo-compare');
+      renderPhotoCompare();
+    }
+    async function renderPhotoCompare() {
+      for (const s of ['a', 'b']) {
+        const p = photoList().find(x => x.id === document.getElementById('pc-' + s).value);
+        const im = document.getElementById('pc-img-' + s), msg = document.getElementById('pc-msg-' + s);
+        im.style.visibility = 'hidden'; msg.textContent = '…';
+        document.getElementById('pc-lbl-' + s).textContent = p ? formatDate(p.date) : '';
+        if (!p) continue;
+        const u = await photoUrl(p, 'm');
+        if (u) { im.src = u; im.style.visibility = 'visible'; msg.textContent = ''; } else msg.textContent = 'No disponible';
+      }
+    }
+    window.addEventListener('online', () => setTimeout(photoSync, 2000));
+    setTimeout(photoSync, 8000);
+
     function openMeasurementsModal() {
       resetMwDate();
       switchMeasurementsModalTab('reg');
