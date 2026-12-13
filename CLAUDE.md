@@ -43,3 +43,4 @@ Ver `docs/ARQUITECTURA.md`. Para buscar: `grep -n "function nombre" index.html`.
 
 - Fotos de progreso (V4.86): las imágenes NO van en `db` ni en la copia JSON; IndexedDB local + bucket privado vía Edge Function `photos`. Detalles en `docs/NUBE.md`. Al cambiar la función, redesplegar `docs/edge/photos.ts` con `verify_jwt=false`.
 - Pasos (V4.87): llegan de la app puente por la Edge Function `steps` (`docs/edge/steps.ts`, `verify_jwt=false`); no van en `db`. Detalles en `docs/NUBE.md`.
+- Reporte IA (V4.89): texto para pegar en una IA; ver docs/DATOS.md. Si se añaden datos nuevos (nutrición, etc.), incluirlos en buildReport().

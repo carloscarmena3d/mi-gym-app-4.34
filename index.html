@@ -11,7 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b132b'/%3E%3Cpath d='M20 35h12v30H20zM68 35h12v30H68z' fill='%232ec4b6'/%3E%3Cpath d='M32 42h36v16H32z' fill='%23ff6b35'/%3E%3Cpath d='M14 42h6v16h-6zM80 42h6v16h-6z' fill='%23ffd166'/%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b132b'/%3E%3Cpath d='M20 35h12v30H20zM68 35h12v30H68z' fill='%232ec4b6'/%3E%3Cpath d='M32 42h36v16H32z' fill='%23ff6b35'/%3E%3Cpath d='M14 42h6v16h-6zM80 42h6v16h-6z' fill='%23ffd166'/%3E%3C/svg%3E">
   
-  <title>Mi Gym App V4.88</title>
+  <title>Mi Gym App V4.89</title>
   <style>
     :root {
       --bg-color: #0b132b;    /* Azul oscuro profundo */
@@ -592,6 +592,10 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"></path><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"></path><path d="M16 17h4"></path><path d="M4 13h4"></path></svg>
         <span>Pasos</span>
       </div>
+      <div class="tool-btn" onclick="openReport()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="14" y2="17"></line></svg>
+        <span>Reporte IA</span>
+      </div>
       <div class="tool-btn" onclick="openModal('modal-rm')">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="16" y1="14" x2="16" y2="18"></line><line x1="16" y1="10" x2="16" y2="10.01"></line><line x1="12" y1="10" x2="12" y2="10.01"></line><line x1="8" y1="10" x2="8" y2="10.01"></line><line x1="12" y1="14" x2="12" y2="14.01"></line><line x1="8" y1="14" x2="8" y2="14.01"></line><line x1="12" y1="18" x2="12" y2="18.01"></line><line x1="8" y1="18" x2="8" y2="18.01"></line></svg>
         <span>Calculadora RM</span>
@@ -1047,6 +1051,35 @@
     </div>
   </div>
 
+  <!-- V4.89: REPORTE PARA LA IA -->
+  <div id="modal-report" class="modal-overlay hidden">
+    <div class="modal-box" style="max-height:92vh; overflow-y:auto;">
+      <button class="modal-close" aria-label="Cerrar" onclick="closeModal('modal-report')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      <h2>Reporte para la IA</h2>
+      <p style="text-align:center; font-size:0.8rem; color:var(--text-dim); margin:0 0 10px;">Crea un texto con tus datos para pegarlo en Gemini u otra IA.</p>
+      <div style="font-size:0.8rem; color:var(--text-dim); margin-bottom:6px;">Periodo</div>
+      <div id="rp-periods" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+      <div id="rp-custom" class="hidden" style="display:flex; gap:8px; margin-top:8px;">
+        <input type="date" id="rp-from" onchange="rpCustom()" style="flex:1; min-width:0; margin:0;">
+        <input type="date" id="rp-to" onchange="rpCustom()" style="flex:1; min-width:0; margin:0;">
+      </div>
+      <div id="rp-range" style="font-size:0.8rem; color:var(--text-dim); margin:8px 0;"></div>
+      <div style="font-size:0.8rem; color:var(--text-dim); margin:8px 0 6px;">¿Cuánto has cumplido el plan de nutrición? (1 = nada, 5 = todo)</div>
+      <div id="rp-nut" style="display:flex; gap:6px;"></div>
+      <label style="display:flex; align-items:center; gap:10px; font-size:0.88rem; margin:12px 0 0;"><input type="checkbox" id="rp-prog" style="width:20px; height:20px; margin:0; flex-shrink:0;"> Incluir progresión y comparativas con el periodo anterior</label>
+      <button class="btn btn-ok" id="rp-gen" onclick="rpGenerate()" style="margin-top:12px;">Generar reporte</button>
+      <div id="rp-out" class="hidden" style="margin-top:12px;">
+        <textarea id="rp-text" readonly style="width:100%; height:200px; font-size:0.78rem; line-height:1.35; background:var(--surface-1); color:var(--text); border:1px solid var(--card-border); border-radius:12px; padding:10px; box-sizing:border-box;"></textarea>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <button class="btn btn-secondary btn-small" style="flex:1; margin:0;" onclick="rpCopy()">Copiar</button>
+          <button class="btn btn-secondary btn-small" style="flex:1; margin:0;" onclick="rpDownload()">Descargar .txt</button>
+          <button class="btn btn-secondary btn-small" style="flex:1; margin:0;" onclick="rpShare()">Compartir</button>
+        </div>
+        <div style="font-size:0.75rem; color:var(--text-dim); text-align:center; margin-top:8px;">Al copiar, descargar o compartir se recuerda este reporte para «Desde el último reporte».</div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL EDITAR / ELIMINAR PESO CORPORAL -->
   <div id="modal-edit-bw" class="modal-overlay hidden">
     <div class="modal-box">
@@ -1474,7 +1507,7 @@
         </label>
       </div>
       <button class="btn btn-secondary" style="margin-bottom:10px; font-size:0.9rem;" onclick="openMergeBilbo()">Unir ejercicio Bilbo con el normal</button>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.88</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.89</p>
     </div>
   </div>
 
@@ -4616,6 +4649,186 @@
       else warn.classList.add('hidden');
       const upd = stepsData.length ? stepsData.reduce((a, b) => (a.at || '') > (b.at || '') ? a : b).at : null;
       document.getElementById('steps-status').textContent = upd ? 'Último dato recibido: ' + cloudFmt(upd) : '';
+    }
+
+    // ===== V4.89: REPORTE PARA LA IA (Gemini) =====
+    // Genera un texto con peso, medidas, entrenos, pasos, fase y nutrición de un periodo para pegar en una IA.
+    // Solo lee datos; lo único que guarda es db.lastReport = {from, to, at, nutrition} para «desde el último reporte».
+    let rp = { period: 7, from: '', to: '', nutrition: null, progression: true, text: '', marked: false };
+    function rpDayAdd(iso, n) { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return todayISO(d); }
+    function rpDays(a, b) { return Math.round((Date.parse(b + 'T12:00:00') - Date.parse(a + 'T12:00:00')) / 86400000) + 1; }
+    function rpDate(v) { const n = normalizeDate(v); return typeof n === 'string' ? n.slice(0, 10) : ''; }
+    function rpIn(v, a, b) { const d = rpDate(v); return d >= a && d <= b; }
+    function rpNum(n) { return (Math.round(n * 10) / 10).toLocaleString('es-ES'); }
+    function rpSg(n) { return (n > 0 ? '+' : n < 0 ? '−' : '') + rpNum(Math.abs(n)); }
+    function rpDow(iso) { return new Date(iso + 'T12:00:00').toLocaleDateString('es-ES', { weekday: 'short' }); }
+    function rpAvg(a) { return a.length ? a.reduce((x, y) => x + y, 0) / a.length : null; }
+    function rpRange() {
+      const t = todayISO();
+      if (rp.period === 'last') { const lr = db.lastReport; return lr && lr.to ? { from: rpDayAdd(lr.to, 1), to: t } : null; }
+      if (rp.period === 'custom') return rp.from && rp.to && rp.from <= rp.to ? { from: rp.from, to: rp.to } : null;
+      return { from: rpDayAdd(t, -(rp.period - 1)), to: t };
+    }
+    function openReport() {
+      const t = todayISO();
+      if (!rp.from) { rp.from = rpDayAdd(t, -13); rp.to = t; }
+      rp.text = ''; rp.marked = false;
+      document.getElementById('rp-out').classList.add('hidden');
+      openModal('modal-report'); renderReportOpts();
+    }
+    function rpSetPeriod(p) { rp.period = p; rp.progression = (p === 'last' || p === 'custom') ? rp.progression : p >= 14; renderReportOpts(); }
+    function renderReportOpts() {
+      const ps = [[7, 'Última semana'], [14, '2 semanas'], [30, 'Último mes'], ['last', 'Desde el último reporte'], ['custom', 'Fechas a mano']];
+      document.getElementById('rp-periods').innerHTML = ps.map(p => `<button class="chart-tab-btn ${rp.period === p[0] ? 'active' : ''}" onclick="rpSetPeriod(${typeof p[0] === 'string' ? "'" + p[0] + "'" : p[0]})" style="flex:1 1 45%; padding:9px 4px; font-size:0.85rem;">${p[1]}</button>`).join('');
+      document.getElementById('rp-custom').classList.toggle('hidden', rp.period !== 'custom');
+      document.getElementById('rp-from').value = rp.from; document.getElementById('rp-to').value = rp.to;
+      const r = rpRange(), info = document.getElementById('rp-range');
+      if (!r) info.textContent = rp.period === 'last' ? 'Aún no has creado ningún reporte: elige otro periodo.' : 'Revisa las fechas.';
+      else if (r.from > r.to) info.textContent = 'No hay días nuevos desde el último reporte.';
+      else info.textContent = 'Del ' + formatDate(r.from) + ' al ' + formatDate(r.to) + ' (' + rpDays(r.from, r.to) + ' días)' + (rp.period === 'last' && db.lastReport ? ' · último reporte: ' + formatDate(db.lastReport.at || db.lastReport.to) : '');
+      document.getElementById('rp-nut').innerHTML = [1, 2, 3, 4, 5].map(n => `<button class="chart-tab-btn ${rp.nutrition === n ? 'active' : ''}" onclick="rp.nutrition=${rp.nutrition === n ? 'null' : n}; renderReportOpts()" style="flex:1; padding:10px 0;">${n}</button>`).join('');
+      document.getElementById('rp-prog').checked = rp.progression;
+    }
+    function rpCustom() { rp.from = document.getElementById('rp-from').value; rp.to = document.getElementById('rp-to').value; renderReportOpts(); }
+    function rpMeasureLines(a, b, cmp) {
+      const ms = (db.bodyMeasurements || []).filter(m => m && rpDate(m.date)).slice().sort((x, y) => rpDate(x.date).localeCompare(rpDate(y.date)));
+      const out = [];
+      ALL_MEASURE_FIELDS.forEach(f => {
+        const inR = ms.filter(m => rpIn(m.date, a, b) && parseFloat(m[f.key]) > 0);
+        if (!inR.length) return;
+        const last = inR[inR.length - 1];
+        let first = inR[0];
+        if (inR.length === 1) { const bef = ms.filter(m => rpDate(m.date) < a && parseFloat(m[f.key]) > 0); if (bef.length) first = bef[bef.length - 1]; }
+        const v1 = parseFloat(first[f.key]), v2 = parseFloat(last[f.key]);
+        out.push(first === last ? `- ${f.label}: ${rpNum(v2)} cm (${formatDate(last.date)})` : `- ${f.label}: ${rpNum(v1)} (${formatDate(first.date)}) → ${rpNum(v2)} cm (${formatDate(last.date)}), cambio ${rpSg(v2 - v1)} cm`);
+      });
+      return out;
+    }
+    function buildReport() {
+      const r = rpRange(), a = r.from, b = r.to, n = rpDays(a, b), cmp = rp.progression;
+      const pb = rpDayAdd(a, -1), pa = rpDayAdd(a, -n);
+      const L = [];
+      L.push('# Reporte de entrenamiento (MiGymApp)');
+      L.push('Periodo: del ' + formatDate(a) + ' al ' + formatDate(b) + ' (' + n + ' días). Generado el ' + formatDate(todayISO()) + '.');
+      const prof = [];
+      if (db.sex) prof.push(db.sex === 'f' || db.sex === 'mujer' ? 'mujer' : db.sex === 'm' || db.sex === 'hombre' ? 'hombre' : String(db.sex));
+      if (db.heightCm) prof.push(db.heightCm + ' cm de altura');
+      if (prof.length) L.push('Perfil: ' + prof.join(', ') + '.');
+      L.push('');
+      // fase
+      const ph = getPhaseForDate(b);
+      L.push('## Fase y nutrición');
+      if (ph) L.push('- Fase actual: ' + PHASE_INFO[ph.type].label + ' desde ' + formatDate(ph.start) + ' (' + rpDays(ph.start, b) + ' días).');
+      else L.push('- Fase: sin definir.');
+      getPhases().filter(p => p.start >= a && p.start <= b && (!ph || p.start !== ph.start)).forEach(p => L.push('- Cambio de fase a ' + PHASE_INFO[p.type].label + ' el ' + formatDate(p.start) + '.'));
+      L.push('- Cumplimiento del plan nutricional esta etapa (1 = nada, 5 = 100 %): ' + (rp.nutrition ? rp.nutrition + ' de 5' : 'no indicado') + '.');
+      const dcs = Object.keys(db.dailyChecks || {}).filter(d => d >= a && d <= b);
+      if (dcs.length) {
+        const parts = DC_ROWS.map(row => { const v = dcs.map(d => Number(db.dailyChecks[d][row.key])).filter(x => x > 0); return v.length ? row.label + ' ' + rpNum(rpAvg(v)) + '/' + row.n : null; }).filter(Boolean);
+        if (parts.length) L.push('- Chequeo diario (media sobre ' + dcs.length + ' días con registro): ' + parts.join(', ') + '.');
+      }
+      L.push('');
+      // peso
+      L.push('## Peso corporal');
+      const bw = (db.bodyWeight || []).filter(x => x && rpDate(x.date) && parseFloat(x.weight) > 0).sort((x, y) => rpDate(x.date).localeCompare(rpDate(y.date)));
+      const wIn = bw.filter(x => rpIn(x.date, a, b));
+      if (wIn.length) {
+        const f = wIn[0], l = wIn[wIn.length - 1], av = rpAvg(wIn.map(x => parseFloat(x.weight)));
+        L.push('- ' + wIn.length + ' registros. Primero: ' + rpNum(f.weight) + ' kg (' + formatDate(f.date) + '). Último: ' + rpNum(l.weight) + ' kg (' + formatDate(l.date) + '). Cambio: ' + rpSg(l.weight - f.weight) + ' kg. Media: ' + rpNum(av) + ' kg.');
+        const bef = bw.filter(x => rpDate(x.date) < a);
+        if (cmp && bef.length) { const pv = bw.filter(x => rpIn(x.date, pa, pb)); L.push('- Antes del periodo: último peso ' + rpNum(bef[bef.length - 1].weight) + ' kg (' + formatDate(bef[bef.length - 1].date) + ')' + (pv.length ? '; media del periodo anterior ' + rpNum(rpAvg(pv.map(x => parseFloat(x.weight)))) + ' kg (' + rpSg(av - rpAvg(pv.map(x => parseFloat(x.weight)))) + ' kg).' : '.')); }
+      } else L.push('- Sin registros de peso en el periodo' + (bw.length ? '. Último conocido: ' + rpNum(bw[bw.length - 1].weight) + ' kg (' + formatDate(bw[bw.length - 1].date) + ').' : '.'));
+      L.push('');
+      // medidas
+      L.push('## Medidas');
+      const ml = rpMeasureLines(a, b, cmp);
+      if (ml.length) ml.forEach(x => L.push(x)); else L.push('- Sin medidas registradas en el periodo.');
+      L.push('');
+      // entrenos
+      L.push('## Entrenamientos');
+      const wk = (db.workouts || []).filter(w => w && rpIn(w.date, a, b)).sort((x, y) => rpDate(x.date).localeCompare(rpDate(y.date)));
+      const vol = wk.reduce((s, w) => s + (Number(w.volume) || 0), 0), sets = wk.reduce((s, w) => s + (Number(w.sets) || 0), 0), mins = wk.reduce((s, w) => s + (Number(w.minutes) || 0), 0);
+      L.push('- Sesiones: ' + wk.length + ' (' + rpNum(wk.length * 7 / n) + ' por semana). Series totales: ' + sets + '. Volumen total: ' + Math.round(vol).toLocaleString('es-ES') + ' kg' + (wk.length ? '. Duración media: ' + Math.round(mins / wk.length) + ' min.' : '.'));
+      wk.forEach(w => L.push('  - ' + formatDate(w.date) + ' (' + rpDow(rpDate(w.date)) + '): ' + (w.name || 'Entrenamiento') + ', ' + (w.sets || 0) + ' series, ' + Math.round(w.volume || 0).toLocaleString('es-ES') + ' kg' + (w.minutes ? ', ' + w.minutes + ' min' : '')));
+      if (cmp) {
+        const pw = (db.workouts || []).filter(w => w && rpIn(w.date, pa, pb)), pv = pw.reduce((s, w) => s + (Number(w.volume) || 0), 0);
+        L.push('- Periodo anterior equivalente (' + formatDate(pa) + ' a ' + formatDate(pb) + '): ' + pw.length + ' sesiones y ' + Math.round(pv).toLocaleString('es-ES') + ' kg de volumen' + (pv > 0 ? ' (el periodo actual es ' + rpSg((vol - pv) * 100 / pv) + ' % en volumen).' : '.'));
+      }
+      // intensidad y ejercicios
+      const exs = [];
+      Object.keys(db.history || {}).forEach(name => {
+        const all = (db.history[name] || []).filter(h => h && !h.sb);
+        const cur = all.filter(h => rpIn(h.date, a, b));
+        if (!cur.length) return;
+        exs.push({ name, cur, prev: all.filter(h => rpDate(h.date) < a) });
+      });
+      const allCur = exs.reduce((arr, e) => arr.concat(e.cur), []);
+      const rirs = allCur.map(h => parseFloat(h.rir)).filter(x => !isNaN(x)), rpes = allCur.map(h => parseFloat(h.rpe)).filter(x => !isNaN(x));
+      const sbN = Object.keys(db.history || {}).reduce((s, k) => s + (db.history[k] || []).filter(h => h && h.sb && rpIn(h.date, a, b)).length, 0);
+      L.push('- Intensidad: ' + allCur.length + ' series normales registradas' + (rirs.length ? ', RIR medio ' + rpNum(rpAvg(rirs)) + ' (' + rirs.length + ' series con RIR)' : '') + (rpes.length ? ', RPE medio ' + rpNum(rpAvg(rpes)) + ' (' + rpes.length + ' series con RPE)' : '') + (sbN ? '. Series Método Bilbo (SB): ' + sbN : '') + '.');
+      L.push('');
+      L.push('## Ejercicios del periodo' + (cmp ? ' (con progresión frente a lo anterior)' : ''));
+      exs.sort((x, y) => y.cur.length - x.cur.length).slice(0, 40).forEach(e => {
+        const best = (arr) => arr.reduce((m, h) => { const w = setTotalW(h), rps = parseFloat(h.reps) || 0, e1 = w > 0 ? get1RMd(w, rps) : 0; return !m || (w > 0 ? e1 > m.e1 : rps > m.rps) ? { w, rps, e1 } : m; }, null);
+        const bc = best(e.cur);
+        let line = '- ' + e.name + ': ' + e.cur.length + (e.cur.length === 1 ? ' serie' : ' series') + ', mejor serie ' + (bc.w > 0 ? rpNum(bc.w) + ' kg x ' + bc.rps + ' (1RM est. ' + rpNum(bc.e1) + ' kg)' : bc.rps + ' repeticiones (peso corporal)');
+        if (cmp) {
+          if (e.prev.length) {
+            const bp = best(e.prev);
+            if (bc.w > 0 && bp.w > 0) line += '; antes del periodo: ' + rpNum(bp.e1) + ' kg de 1RM est. → ' + rpSg(bc.e1 - bp.e1) + ' kg (' + rpSg((bc.e1 - bp.e1) * 100 / bp.e1) + ' %)';
+            else if (bc.w === 0 && bp.w === 0) line += '; antes: ' + bp.rps + ' reps → ' + rpSg(bc.rps - bp.rps);
+          } else line += '; ejercicio nuevo (sin historial anterior)';
+        }
+        L.push(line);
+      });
+      if (!exs.length) L.push('- Sin series registradas en el periodo.');
+      L.push('');
+      // pasos
+      L.push('## Pasos');
+      stepsLoadCache();
+      const sd = (stepsData || []).filter(x => x.day >= a && x.day <= b), goal = stepsGoal();
+      if (sd.length) {
+        const vals = sd.map(x => x.steps), av = rpAvg(vals), hit = vals.filter(v => v >= goal).length;
+        const mx = sd.reduce((m, x) => x.steps > m.steps ? x : m), mn = sd.reduce((m, x) => x.steps < m.steps ? x : m);
+        L.push('- Días con datos: ' + sd.length + ' de ' + n + '. Media: ' + Math.round(av).toLocaleString('es-ES') + ' pasos/día. Total: ' + vals.reduce((x, y) => x + y, 0).toLocaleString('es-ES') + '. Objetivo diario: ' + goal.toLocaleString('es-ES') + ' (cumplido ' + hit + ' días).');
+        L.push('- Mejor día: ' + formatDate(mx.day) + ' (' + mx.steps.toLocaleString('es-ES') + '). Peor día: ' + formatDate(mn.day) + ' (' + mn.steps.toLocaleString('es-ES') + ').' + (b === todayISO() ? ' El día de hoy puede estar incompleto.' : ''));
+        if (cmp) { const pv = (stepsData || []).filter(x => x.day >= pa && x.day <= pb).map(x => x.steps); if (pv.length) L.push('- Periodo anterior: media ' + Math.round(rpAvg(pv)).toLocaleString('es-ES') + ' pasos/día (' + rpSg(Math.round(av - rpAvg(pv))) + ' pasos/día).'); }
+      } else L.push('- Sin datos de pasos en el periodo.');
+      L.push('');
+      L.push('## Petición');
+      L.push('Eres mi entrenador personal. Analiza estos datos' + (cmp ? ' (incluida la progresión frente al periodo anterior)' : ' (son solo los datos nuevos desde el último reporte; ya tienes el histórico anterior)') + ' y dime: cómo voy con el entrenamiento, si hay ejercicios estancados y cómo variarlos, si el movimiento diario (pasos) es adecuado, y si debería ajustar calorías o la fase (' + (ph ? PHASE_INFO[ph.type].label : 'sin fase') + ') según peso, medidas y nutrición. Sé concreto y prioriza 3 cambios para la próxima etapa.');
+      return L.join('\n');
+    }
+    async function rpGenerate() {
+      const r = rpRange();
+      if (!r || r.from > r.to) { showToast('Elige un periodo con días'); return; }
+      const btn = document.getElementById('rp-gen'); btn.disabled = true; btn.textContent = 'Preparando…';
+      try { await stepsRefresh(false); } catch (e) {}
+      try {
+        rp.progression = document.getElementById('rp-prog').checked;
+        rp.text = buildReport(); rp.marked = false; rp.range = r;
+        document.getElementById('rp-text').value = rp.text;
+        document.getElementById('rp-out').classList.remove('hidden');
+        document.getElementById('rp-text').scrollIntoView({ block: 'nearest' });
+      } catch (e) { showToast('No se pudo crear el reporte'); }
+      btn.disabled = false; btn.textContent = 'Generar reporte';
+    }
+    function rpMark() {
+      if (rp.marked || !rp.range) return;
+      rp.marked = true; db.lastReport = { from: rp.range.from, to: rp.range.to, at: todayISO(), nutrition: rp.nutrition }; saveDB(); renderReportOpts();
+    }
+    async function rpCopy() {
+      try { await navigator.clipboard.writeText(rp.text); showToast('Reporte copiado'); rpMark(); }
+      catch (e) { const t = document.getElementById('rp-text'); t.select(); showToast('Selecciona y copia el texto'); }
+    }
+    function rpDownload() {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rp.text], { type: 'text/plain;charset=utf-8' }));
+      a.download = 'MiGymApp_reporte_' + todayISO() + '.txt'; document.body.appendChild(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); rpMark(); showToast('Reporte descargado');
+    }
+    async function rpShare() {
+      if (!navigator.share) { rpCopy(); return; }
+      try { await navigator.share({ title: 'Reporte MiGymApp', text: rp.text }); rpMark(); } catch (e) {}
     }
 
     function openMeasurementsModal() {
