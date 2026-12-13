@@ -43,3 +43,4 @@ El plan gratuito pausa el proyecto tras ~7 días sin actividad en la base de dat
 - Lectura: `GET /functions/v1/steps?days=N` con la misma cabecera. La app guarda una caché local en `localStorage.gym_steps_cache` (**no** va en `db` ni en la copia JSON).
 - Si llevan ≥2 días sin llegar datos, la pantalla Pasos avisa (suele ser el ahorro de batería de HyperOS: autoinicio y «sin restricciones» para la app puente).
 - Objetos Supabase: tabla `steps_daily`, funciones `steps_upsert` y `steps_list` (solo rol de servicio). Ver `docs/supabase.sql`.
+- V4.88: la pantalla Pasos tiene objetivo diario (`db.stepsGoal`), barra de progreso de hoy y gráfica con vistas 7/30/90 días, medias semanales (lunes a domingo, últimas 26) y mensuales (últimos 12), con línea de objetivo. La app lee hasta 400 días.
