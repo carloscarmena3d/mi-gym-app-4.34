@@ -35,3 +35,11 @@ El plan gratuito pausa el proyecto tras ~7 días sin actividad en la base de dat
 - **Restaurar una copia**: `db.photos` vuelve con la copia; las imágenes que no estén en el móvil y estén en la nube (`cl:'ok'`) se bajan solas al abrir la pestaña Fotos. Si no están en ninguno de los dos sitios se muestra «No disponible».
 - **Original**: una PWA no puede escribir en una carpeta elegida ni en la galería. Al añadir se ofrece descargar el original sin tocar (`MiGymApp_AAAA-MM-DD_HHMM_n.jpg`, carpeta Descargas de Android), también de las fotos que no se guardan en la app.
 - Para crear todo desde cero: ver `docs/supabase.sql` (bucket + función) y desplegar `docs/edge/photos.ts` con `verify_jwt=false`.
+
+## Pasos (V4.87)
+- Flujo: el móvil cuenta los pasos (Android 14+: Health Connect viene en el sistema) → app puente gratuita **Life Dashboard Companion** (F-Droid, MIT) los envía cada ≥15 min por webhook → Edge Function `steps` (`docs/edge/steps.ts`, `verify_jwt=false`) → tabla privada `steps_daily` → la app los lee y los muestra en el botón **Pasos**.
+- Autenticación: cabecera `x-sync-key` con la misma clave secreta de sincronización (se configura en «Webhook Headers» de la app puente; solo vive en el móvil). El servidor guarda únicamente el hash SHA-256 como `key_hash`. No hay secretos en el repositorio.
+- La app puente envía `daily_totals: [{date, steps, ...}]` (ayer y hoy, calculado por Health Connect sin duplicar fuentes). La función valida fechas/valores y guarda con `greatest(...)`, así un envío atrasado no baja el total del día. Cuota: 5000 días por clave. Otros tipos de datos se aceptan sin guardar nada.
+- Lectura: `GET /functions/v1/steps?days=N` con la misma cabecera. La app guarda una caché local en `localStorage.gym_steps_cache` (**no** va en `db` ni en la copia JSON).
+- Si llevan ≥2 días sin llegar datos, la pantalla Pasos avisa (suele ser el ahorro de batería de HyperOS: autoinicio y «sin restricciones» para la app puente).
+- Objetos Supabase: tabla `steps_daily`, funciones `steps_upsert` y `steps_list` (solo rol de servicio). Ver `docs/supabase.sql`.

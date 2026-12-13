@@ -42,3 +42,4 @@ Ver `docs/ARQUITECTURA.md`. Para buscar: `grep -n "function nombre" index.html`.
 - Tras publicar, GitHub Pages tarda 1-2 min; en el móvil hay que cerrar la app del todo y abrirla con internet. Ver `docs/VERSIONES_Y_PRUEBAS.md`.
 
 - Fotos de progreso (V4.86): las imágenes NO van en `db` ni en la copia JSON; IndexedDB local + bucket privado vía Edge Function `photos`. Detalles en `docs/NUBE.md`. Al cambiar la función, redesplegar `docs/edge/photos.ts` con `verify_jwt=false`.
+- Pasos (V4.87): llegan de la app puente por la Edge Function `steps` (`docs/edge/steps.ts`, `verify_jwt=false`); no van en `db`. Detalles en `docs/NUBE.md`.

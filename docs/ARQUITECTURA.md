@@ -33,3 +33,5 @@ Principales: `modal-data` (Respaldos), `modal-cloud-versions`, `modal-stats`, `m
 
 ## Service worker (`sw.js`)
 Red primero con `cache: 'no-cache'`; si no hay conexión, usa la caché. Solo intercepta GET del mismo origen (las llamadas a Supabase no pasan por él). Precarga `./`, `index.html`, `manifest.json`, iconos. Cambia el nombre `CACHE` en cada versión para limpiar la anterior.
+
+- Pasos (V4.87): botón «Pasos» en la rejilla de herramientas junto a Evolución; modal `modal-steps`, funciones `steps*`/`openSteps`/`renderSteps`. Pensado para moverse a una sección propia cuando la app se reestructure (Gimnasio / Evolución / Pasos / Nutrición).
