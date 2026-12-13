@@ -43,3 +43,4 @@
 
 ## Pasos (V4.87)
 - Los pasos **no** están en `db`. Viven en Supabase (`steps_daily`) y la app solo guarda una caché en `localStorage.gym_steps_cache` (`{at, days:[{day, steps, at}]}`), que se puede borrar sin perder nada.
+- `db.stepsGoal` (número, por defecto 10000 si falta): objetivo diario de pasos (V4.88). Sí va en la copia de seguridad. Colores: verde ≥100 %, naranja ≥70 %, rojo por debajo.

@@ -11,7 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b132b'/%3E%3Cpath d='M20 35h12v30H20zM68 35h12v30H68z' fill='%232ec4b6'/%3E%3Cpath d='M32 42h36v16H32z' fill='%23ff6b35'/%3E%3Cpath d='M14 42h6v16h-6zM80 42h6v16h-6z' fill='%23ffd166'/%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b132b'/%3E%3Cpath d='M20 35h12v30H20zM68 35h12v30H68z' fill='%232ec4b6'/%3E%3Cpath d='M32 42h36v16H32z' fill='%23ff6b35'/%3E%3Cpath d='M14 42h6v16h-6zM80 42h6v16h-6z' fill='%23ffd166'/%3E%3C/svg%3E">
   
-  <title>Mi Gym App V4.87</title>
+  <title>Mi Gym App V4.88</title>
   <style>
     :root {
       --bg-color: #0b132b;    /* Azul oscuro profundo */
@@ -1011,8 +1011,17 @@
       <div style="flex:1; overflow-y:auto; min-height:0; padding-right:2px;">
         <div id="steps-warn" class="hidden" style="background:var(--surface-1); border:1px solid var(--yellow); color:var(--yellow); border-radius:12px; padding:10px; font-size:0.85rem; margin-bottom:10px;"></div>
         <div id="steps-sum" style="display:flex; gap:8px; margin-bottom:10px;"></div>
-        <div id="steps-ranges" style="display:flex; gap:6px; margin-bottom:8px;"></div>
+        <div style="background:var(--surface-1); border:1px solid var(--card-border); border-radius:12px; padding:10px; margin-bottom:10px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+            <span style="font-size:0.8rem; color:var(--text-dim);">Objetivo diario</span>
+            <input type="number" id="steps-goal" inputmode="numeric" min="1000" max="100000" step="500" onchange="stepsSetGoal(this.value)" style="width:110px; margin:0; padding:6px 8px; text-align:right; font-size:0.95rem;">
+          </div>
+          <div style="height:12px; background:var(--card-border); border-radius:8px; overflow:hidden;"><div id="steps-bar" style="height:100%; width:0; border-radius:8px; transition:width .3s;"></div></div>
+          <div id="steps-bar-txt" style="font-size:0.78rem; color:var(--text-dim); margin-top:6px; text-align:center;"></div>
+        </div>
+        <div id="steps-ranges" style="display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap;"></div>
         <div id="steps-chart" style="background:var(--surface-1); border:1px solid var(--card-border); border-radius:12px; padding:8px 6px 4px;"></div>
+        <div id="steps-best" style="font-size:0.78rem; color:var(--text-dim); text-align:center; margin-top:6px;"></div>
         <div id="steps-status" style="font-size:0.78rem; color:var(--text-dim); text-align:center; margin:8px 0;"></div>
         <div id="steps-list"></div>
         <button class="btn btn-secondary" onclick="document.getElementById('steps-setup').classList.toggle('hidden')" style="margin-top:10px;">Conectar con el móvil</button>
@@ -1465,7 +1474,7 @@
         </label>
       </div>
       <button class="btn btn-secondary" style="margin-bottom:10px; font-size:0.9rem;" onclick="openMergeBilbo()">Unir ejercicio Bilbo con el normal</button>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.87</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.88</p>
     </div>
   </div>
 
@@ -4504,7 +4513,7 @@
     // ===== V4.87: PASOS (desde el móvil vía Health Connect -> app puente -> Supabase) =====
     // Los pasos NO están en db ni en la copia JSON: la app puente los envía a la Edge Function "steps"
     // (clave en la cabecera x-sync-key) y aquí solo se leen y se guardan en caché local (gym_steps_cache).
-    let stepsData = [], stepsRange = 30, stepsLoading = false;
+    let stepsData = [], stepsRange = 30, stepsMode = 'd', stepsLoading = false;
     function stepsLoadCache() { try { const c = JSON.parse(localStorage.getItem('gym_steps_cache') || 'null'); if (c && Array.isArray(c.days)) { stepsData = c.days; return c.at; } } catch (e) {} return null; }
     function stepsEndpoint() { return CLOUD_URL + '/functions/v1/steps'; }
     async function stepsCopy(what) {
@@ -4529,7 +4538,14 @@
       stepsLoading = false;
       renderSteps();
     }
-    function stepsSetRange(n) { stepsRange = n; renderSteps(); }
+    function stepsGoal() { const g = db && Number(db.stepsGoal); return g >= 1000 ? g : 10000; }
+    function stepsSetGoal(v) {
+      const g = Math.round(Number(v));
+      if (!(g >= 1000 && g <= 100000)) { showToast('Pon un objetivo entre 1.000 y 100.000'); renderSteps(); return; }
+      db.stepsGoal = g; saveDB(); renderSteps();
+    }
+    function stepsColor(v, goal) { const r = v / goal; return r >= 1 ? 'var(--green)' : r >= 0.7 ? 'var(--accent)' : 'var(--red)'; }
+    function stepsSetRange(m, n) { stepsMode = m; stepsRange = n; renderSteps(); }
     function openSteps() {
       stepsLoadCache();
       openModal('modal-steps');
@@ -4544,25 +4560,52 @@
       const fmt = n => n == null ? '—' : n.toLocaleString('es-ES');
       const box = (lbl, val) => `<div style="flex:1; background:var(--surface-1); border:1px solid var(--card-border); border-radius:12px; padding:8px; text-align:center;"><div style="font-size:0.7rem; color:var(--text-dim);">${lbl}</div><div style="font-size:1.15rem; font-weight:bold; color:var(--accent);">${fmt(val)}</div></div>`;
       document.getElementById('steps-sum').innerHTML = box('Hoy', byDay[today]) + box('Media 7 días', avg(7)) + box('Media 30 días', avg(30));
-      document.getElementById('steps-ranges').innerHTML = [7, 30, 90].map(n => `<button class="chart-tab-btn ${stepsRange === n ? 'active' : ''}" onclick="stepsSetRange(${n})" style="flex:1;">${n} días</button>`).join('');
-      // gráfica de barras
-      const W = 320, H = 130, pl = 4, pb = 18, n = stepsRange;
-      const vals = []; for (let i = n - 1; i >= 0; i--) { const dt = dayOff(i); vals.push({ d: dt, s: byDay[dt] }); }
-      const mx = Math.max(1000, ...vals.map(v => v.s || 0));
-      const bw = (W - pl * 2) / n;
+      const goal = stepsGoal();
+      const gi = document.getElementById('steps-goal'); if (gi && document.activeElement !== gi) gi.value = goal;
+      const td = byDay[today] || 0, pct = Math.min(100, Math.round(td * 100 / goal)), col = stepsColor(td, goal);
+      const bar = document.getElementById('steps-bar'); bar.style.width = pct + '%'; bar.style.background = col;
+      document.getElementById('steps-bar-txt').textContent = byDay[today] == null ? 'Aún no hay pasos de hoy' : (td >= goal ? 'Objetivo cumplido: ' + fmt(td) + ' de ' + fmt(goal) : fmt(td) + ' de ' + fmt(goal) + ' · faltan ' + fmt(goal - td));
+      const modes = [['d', 7, '7 d'], ['d', 30, '30 d'], ['d', 90, '90 d'], ['w', 26, 'Semanas'], ['m', 12, 'Meses']];
+      document.getElementById('steps-ranges').innerHTML = modes.map(m => `<button class="chart-tab-btn ${stepsMode === m[0] && stepsRange === m[1] ? 'active' : ''}" onclick="stepsSetRange('${m[0]}', ${m[1]})" style="flex:1; min-width:0; padding:8px 2px; font-size:0.8rem;">${m[2]}</button>`).join('');
+      // series: días, medias semanales (lunes a domingo) o medias mensuales
+      const vals = [];
+      if (stepsMode === 'd') {
+        for (let i = stepsRange - 1; i >= 0; i--) { const dt = dayOff(i); vals.push({ d: dt, s: byDay[dt], lbl: formatDate(dt) }); }
+      } else if (stepsMode === 'w') {
+        const mon = new Date(); mon.setHours(12, 0, 0, 0); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
+        for (let k = stepsRange - 1; k >= 0; k--) {
+          const st = new Date(mon); st.setDate(st.getDate() - 7 * k);
+          const arr = []; for (let j = 0; j < 7; j++) { const d = new Date(st); d.setDate(d.getDate() + j); const v = byDay[todayISO(d)]; if (v != null) arr.push(v); }
+          vals.push({ d: todayISO(st), s: arr.length ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length) : undefined, lbl: 'Semana del ' + formatDate(todayISO(st)) });
+        }
+      } else {
+        const now = new Date();
+        for (let k = stepsRange - 1; k >= 0; k--) {
+          const m0 = new Date(now.getFullYear(), now.getMonth() - k, 1), ym = todayISO(m0).slice(0, 7);
+          const arr = stepsData.filter(x => x.day.startsWith(ym)).map(x => x.steps);
+          vals.push({ d: ym + '-01', s: arr.length ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length) : undefined, lbl: m0.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }) });
+        }
+      }
+      const W = 320, H = 130, pl = 4, pb = 18, n = vals.length;
+      const mx = Math.max(1000, goal * 1.05, ...vals.map(v => v.s || 0));
+      const bw = (W - pl * 2) / n, ch = H - pb - 14;
       let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;">`;
-      svg += `<text x="${pl}" y="10" fill="var(--text-dim)" font-size="9">${fmt(mx)}</text>`;
+      const gy = H - pb - ch * goal / mx;
+      svg += `<line x1="${pl}" x2="${W - pl}" y1="${gy.toFixed(1)}" y2="${gy.toFixed(1)}" stroke="var(--green)" stroke-width="1" stroke-dasharray="4 3" opacity="0.8"></line><text x="${W - pl}" y="${(gy - 3).toFixed(1)}" fill="var(--green)" font-size="9" text-anchor="end">Objetivo ${fmt(goal)}</text>`;
       vals.forEach((v, i) => {
         if (v.s == null) return;
-        const h = Math.max(1, (H - pb - 14) * v.s / mx), x = pl + i * bw;
-        svg += `<rect x="${(x + bw * 0.12).toFixed(1)}" y="${(H - pb - h).toFixed(1)}" width="${(bw * 0.76).toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="var(--accent)"${v.d === today ? ' opacity="0.65"' : ''}></rect>`;
+        const h = Math.max(1, ch * v.s / mx), x = pl + i * bw;
+        svg += `<rect x="${(x + bw * 0.12).toFixed(1)}" y="${(H - pb - h).toFixed(1)}" width="${(bw * 0.76).toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="${stepsColor(v.s, goal)}"${stepsMode === 'd' && v.d === today ? ' opacity="0.65"' : ''}></rect>`;
       });
-      const lbl = i => { const p = vals[i].d.split('-'); return p[2] + '/' + p[1]; };
-      svg += `<text x="${pl}" y="${H - 4}" fill="var(--text-dim)" font-size="9">${lbl(0)}</text><text x="${W - pl}" y="${H - 4}" fill="var(--text-dim)" font-size="9" text-anchor="end">${lbl(n - 1)}</text></svg>`;
+      const fl = v => { const p = v.d.split('-'); return stepsMode === 'm' ? p[1] + '/' + p[0].slice(2) : p[2] + '/' + p[1]; };
+      svg += `<text x="${pl}" y="${H - 4}" fill="var(--text-dim)" font-size="9">${fl(vals[0])}</text><text x="${W - pl}" y="${H - 4}" fill="var(--text-dim)" font-size="9" text-anchor="end">${fl(vals[n - 1])}</text></svg>`;
       document.getElementById('steps-chart').innerHTML = svg;
+      const withData = vals.filter(v => v.s != null);
+      const best = withData.length && stepsMode !== 'd' ? withData.reduce((a, b) => b.s > a.s ? b : a) : null;
+      document.getElementById('steps-best').textContent = best ? 'Mejor ' + (stepsMode === 'w' ? 'semana' : 'mes') + ': ' + best.lbl + ' · media ' + fmt(best.s) + ' pasos/día' : (stepsMode === 'd' ? 'Verde: objetivo cumplido · naranja: cerca · rojo: lejos' : '');
       // lista (últimos 14 días con datos)
       const rows = stepsData.slice().sort((a, b) => b.day.localeCompare(a.day)).slice(0, 14);
-      document.getElementById('steps-list').innerHTML = rows.map(r => `<div style="display:flex; justify-content:space-between; padding:7px 4px; border-bottom:1px solid var(--card-border); font-size:0.9rem;"><span>${formatDate(r.day)}</span><b>${fmt(r.steps)}</b></div>`).join('');
+      document.getElementById('steps-list').innerHTML = rows.map(r => `<div style="display:flex; justify-content:space-between; padding:7px 4px; border-bottom:1px solid var(--card-border); font-size:0.9rem;"><span>${formatDate(r.day)}</span><b style="color:${stepsColor(r.steps, goal)};">${fmt(r.steps)}</b></div>`).join('');
       // estado y aviso
       const last = stepsData.length ? stepsData.reduce((a, b) => a.day > b.day ? a : b).day : null;
       const warn = document.getElementById('steps-warn');
