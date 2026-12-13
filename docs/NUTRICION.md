@@ -20,5 +20,13 @@ Los macros de comidas y del día se calculan siempre al momento a partir de `foo
 
 ## Fases
 1. (V4.92) Objetivos, alimentos, comidas base y día.
-2. Búsqueda online y código de barras (Open Food Facts).
+2. (V4.93) Búsqueda online y código de barras (Open Food Facts).
 3. Cuadrar macros con un extra (pizza, etc.).
+
+## Búsqueda y código de barras (V4.93)
+- Botón «Buscar / escanear» en la pestaña Alimentos y en el selector. Modal `modal-nutri-off`, funciones `nuOff*`/`nuScan*`.
+- **Open Food Facts** (gratis, sin cuenta ni clave; base ODbL, atribuir): búsqueda `world.openfoodfacts.org/cgi/search.pl` y producto `api/v2/product/{código}`. Normas: búsqueda **solo al pulsar el botón** (nada de buscar mientras se escribe; límite ~10/min, la app espera 4 s entre búsquedas) y producto ~15/min. Pide User-Agent propio, pero el navegador no deja cambiarlo; se envía `app_name=MiGymApp` (genérico, sin datos personales).
+- Cámara: `BarcodeDetector` (Chrome en Android) con EAN-13/8 y UPC; si no existe o se niega el permiso, se puede escribir el número.
+- Al elegir un resultado se abre el editor de alimento con los datos para revisarlos; se guarda con `bc` (código). Si el código ya está guardado, abre ese alimento.
+- Solo productos envasados; los genéricos (pollo, arroz…) se crean a mano o se buscan por nombre. No se usan USDA (pide clave) ni bases de pago.
+- No probado con la red real desde el entorno del asistente (host bloqueado): probado con respuestas simuladas.
