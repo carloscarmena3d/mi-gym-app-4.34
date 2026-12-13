@@ -11,7 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b132b'/%3E%3Cpath d='M20 35h12v30H20zM68 35h12v30H68z' fill='%232ec4b6'/%3E%3Cpath d='M32 42h36v16H32z' fill='%23ff6b35'/%3E%3Cpath d='M14 42h6v16h-6zM80 42h6v16h-6z' fill='%23ffd166'/%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b132b'/%3E%3Cpath d='M20 35h12v30H20zM68 35h12v30H68z' fill='%232ec4b6'/%3E%3Cpath d='M32 42h36v16H32z' fill='%23ff6b35'/%3E%3Cpath d='M14 42h6v16h-6zM80 42h6v16h-6z' fill='%23ffd166'/%3E%3C/svg%3E">
   
-  <title>Mi Gym App V4.78</title>
+  <title>Mi Gym App V4.79</title>
   <style>
     :root {
       --bg-color: #0b132b;    /* Azul oscuro profundo */
@@ -987,10 +987,10 @@
       <p id="last-backup-info" style="text-align:center; font-size:0.85rem; color:var(--text-dim); margin:0 0 14px;"></p>
       <p id="cloud-backup-info" style="text-align:center; font-size:0.85rem; color:var(--text-dim); margin:0 0 14px;"></p>
       <div style="display:flex; flex-direction:column; gap:10px;">
-        <button class="btn" style="background:var(--accent); color:#ffffff; font-weight:bold;" onclick="cloudBackupNow(true)">☁️ Guardar en la nube ahora</button>
-        <button class="btn" style="background:var(--card-border);" onclick="openCloudVersions()">☁️ Restaurar desde la nube</button>
-        <button class="btn" style="background:var(--card-border); font-size:0.85rem;" onclick="cloudCopyKey()">🔑 Copiar mi clave de sincronización</button>
-        <button class="btn" style="background:var(--card-border); font-size:0.85rem;" onclick="cloudChangeKey()">🔑 Usar otra clave (otro móvil)</button>
+        <button class="btn" style="background:var(--accent); color:#ffffff; font-weight:bold; display:flex; align-items:center; justify-content:center;" onclick="cloudBackupNow(true)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-right:6px; flex-shrink:0;"><polyline points="16 16 12 12 8 16"></polyline><line x1="12" y1="12" x2="12" y2="21"></line><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"></path></svg><span>Guardar en la nube ahora</span></button>
+        <button class="btn" style="background:var(--card-border); display:flex; align-items:center; justify-content:center;" onclick="openCloudVersions()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-right:6px; flex-shrink:0;"><polyline points="8 17 12 21 16 17"></polyline><line x1="12" y1="12" x2="12" y2="21"></line><path d="M20.88 18.09A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.29"></path></svg><span>Restaurar desde la nube</span></button>
+        <button class="btn" style="background:var(--card-border); font-size:0.85rem; display:flex; align-items:center; justify-content:center;" onclick="cloudCopyKey()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-right:6px; flex-shrink:0;"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.78 7.78 5.5 5.5 0 0 1 7.78-7.78zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg><span>Copiar mi clave de sincronización</span></button>
+        <button class="btn" style="background:var(--card-border); font-size:0.85rem; display:flex; align-items:center; justify-content:center;" onclick="cloudChangeKey()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-right:6px; flex-shrink:0;"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.78 7.78 5.5 5.5 0 0 1 7.78-7.78zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg><span>Usar otra clave (otro móvil)</span></button>
         <button class="btn" style="background:var(--card-border); display:flex; align-items:center; justify-content:center;" onclick="exportBackup()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-right:6px;"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg><span>Exportar</span></button>
         <button class="btn" style="background:var(--card-border); display:flex; align-items:center; justify-content:center;" onclick="document.getElementById('import-file').click()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-right:6px;"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="8 10 12 14 16 10"></polyline><line x1="12" y1="2" x2="12" y2="14"></line></svg><span>Importar</span></button>
         <input type="file" id="import-file" style="display:none" accept=".json,application/json,text/plain" onchange="importBackup(event)">
@@ -1293,7 +1293,7 @@
           <input type="checkbox" id="chk-amoled-mode" onchange="toggleAmoledModeSetting(this.checked)" style="width:20px; height:20px; accent-color:var(--green); cursor:pointer;">
         </label>
       </div>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.78</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.79</p>
     </div>
   </div>
 
@@ -3138,7 +3138,7 @@
         if (!rows || !rows.length) { box.innerHTML = '<p style="text-align:center;color:var(--text-dim);">Aún no hay copias en la nube.</p>'; return; }
         box.innerHTML = rows.map((r, i) =>
           '<button class="btn" style="background:var(--card-border); margin-bottom:8px; text-align:left;" onclick="cloudRestore(' + Number(r.id) + ')">' +
-          (i === 0 ? '⭐ ' : '') + cloudFmt(r.created_at) + ' · ' + Math.round((r.size_bytes || 0) / 1024) + ' KB</button>').join('');
+          (i === 0 ? 'Más reciente · ' : '') + cloudFmt(r.created_at) + ' · ' + Math.round((r.size_bytes || 0) / 1024) + ' KB</button>').join('');
       } catch (e) { box.innerHTML = '<p style="text-align:center;color:var(--text-dim);">No se pudo conectar con la nube.</p>'; }
     }
 
@@ -8643,8 +8643,8 @@ function openEditHistorySetModal(type, idx) {
       const ce = document.getElementById('cloud-backup-info');
       if (ce) {
         const m = cloud.meta || {};
-        ce.innerText = m.lastOk ? ('☁️ Última copia en la nube: ' + cloudFmt(m.lastOk) + (m.lastError ? ' (último intento fallido: ' + m.lastError + ')' : ''))
-          : ('☁️ Copia en la nube: pendiente' + (m.lastError ? ' (' + m.lastError + ')' : ''));
+        ce.innerText = m.lastOk ? ('Última copia en la nube: ' + cloudFmt(m.lastOk) + (m.lastError ? ' (último intento fallido: ' + m.lastError + ')' : ''))
+          : ('Copia en la nube: pendiente' + (m.lastError ? ' (' + m.lastError + ')' : ''));
       }
       const t = db.settings && db.settings.lastBackupDone;
       if (!t) { el.innerText = 'Aún no has hecho ningún respaldo'; return; }
