@@ -985,13 +985,27 @@
       <button class="modal-close" aria-label="Cerrar" onclick="closeModal('modal-data')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
       <h2>Respaldos</h2>
       <p id="last-backup-info" style="text-align:center; font-size:0.85rem; color:var(--text-dim); margin:0 0 14px;"></p>
+      <p id="cloud-backup-info" style="text-align:center; font-size:0.85rem; color:var(--text-dim); margin:0 0 14px;"></p>
       <div style="display:flex; flex-direction:column; gap:10px;">
+        <button class="btn" style="background:var(--accent); color:#ffffff; font-weight:bold;" onclick="cloudBackupNow(true)">☁️ Guardar en la nube ahora</button>
+        <button class="btn" style="background:var(--card-border);" onclick="openCloudVersions()">☁️ Restaurar desde la nube</button>
+        <button class="btn" style="background:var(--card-border); font-size:0.85rem;" onclick="cloudCopyKey()">🔑 Copiar mi clave de sincronización</button>
+        <button class="btn" style="background:var(--card-border); font-size:0.85rem;" onclick="cloudChangeKey()">🔑 Usar otra clave (otro móvil)</button>
         <button class="btn" style="background:var(--card-border); display:flex; align-items:center; justify-content:center;" onclick="exportBackup()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-right:6px;"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg><span>Exportar</span></button>
         <button class="btn" style="background:var(--card-border); display:flex; align-items:center; justify-content:center;" onclick="document.getElementById('import-file').click()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-right:6px;"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="8 10 12 14 16 10"></polyline><line x1="12" y1="2" x2="12" y2="14"></line></svg><span>Importar</span></button>
         <input type="file" id="import-file" style="display:none" accept=".json,application/json,text/plain" onchange="importBackup(event)">
       </div>
 
       
+    </div>
+  </div>
+
+  <div id="modal-cloud-versions" class="modal-overlay hidden">
+    <div class="modal-box">
+      <button class="modal-close" aria-label="Cerrar" onclick="closeModal('modal-cloud-versions')">✕</button>
+      <h2>Copias en la nube</h2>
+      <p style="text-align:center; font-size:0.8rem; color:var(--text-dim); margin:0 0 12px;">Se guardan las últimas 40 versiones. Toca una para restaurarla.</p>
+      <div id="cloud-versions-list" style="max-height:55vh; overflow-y:auto;"></div>
     </div>
   </div>
 
@@ -2594,7 +2608,7 @@
       return "General";
     }
 
-    function saveDB() { try { localStorage.setItem('gym_db', JSON.stringify(db)); } catch(e) { if (!window.__saveErrShown) { window.__saveErrShown = true; customAlert('No se pudo guardar: el almacenamiento del móvil está lleno. Exporta un respaldo.'); } } }
+    function saveDB() { try { localStorage.setItem('gym_db', JSON.stringify(db)); try { if (typeof cloudScheduleBackup === 'function') cloudScheduleBackup(); } catch (e2) {} } catch(e) { if (!window.__saveErrShown) { window.__saveErrShown = true; customAlert('No se pudo guardar: el almacenamiento del móvil está lleno. Exporta un respaldo.'); } } }
     function saveSession() { if (session) localStorage.setItem('gym_session', JSON.stringify(session)); else { localStorage.removeItem('gym_session'); localStorage.removeItem('gym_rest_timer'); } }
 
     function forceResetAllData() {
@@ -2930,6 +2944,7 @@
       if (!db || !db.routines || db.routines.length === 0) return;
       if (!db.settings) db.settings = {};
       const now = Date.now(), DAY = 86400000;
+      if (cloud.meta && cloud.meta.lastOk && now - cloud.meta.lastOk < 7 * DAY) return; // la copia en la nube ya cubre el respaldo
       if (!db.settings.lastBackup) { db.settings.lastBackup = now; saveDB(); return; }
       if (now - db.settings.lastBackup < 7 * DAY) return;
       if (db.settings.lastBackupAsk && now - db.settings.lastBackupAsk < DAY) return;
@@ -3012,11 +3027,173 @@
         try { imported = JSON.parse(e.target.result); } catch (err) {}
         if (!imported || !imported.routines) { customAlert("El archivo no es un respaldo válido."); return; }
         customConfirm("Se reemplazarán todos tus datos actuales por los del respaldo. ¿Continuar?", function() {
-          db = imported; saveDB(); initApp(); closeModal('modal-data');
+          applyRestoredDB(imported); closeModal('modal-data');
           customAlert("Restaurado con éxito.");
         });
       };
       reader.readAsText(file);
+    }
+
+    // ===== Copia automática en la nube (Supabase) =====
+    // Los datos se guardan siempre en el móvil; además se sube una copia completa a Supabase de forma
+    // automática. La tabla no es accesible directamente: solo se puede leer/escribir con una clave
+    // secreta que se genera en este móvil (no está en el repositorio). Se guardan las últimas 40 versiones.
+    const CLOUD_URL = 'https://uzsqluwrysqtcebifodp.supabase.co';
+    const CLOUD_ANON = 'sb_publishable_RqTCDfNyzG5LziRhRZaFOw_HGVdBlA2';
+    const cloud = { timer: null, busy: false, ready: false, meta: {} };
+
+    function cloudLoadMeta() {
+      try { cloud.meta = JSON.parse(localStorage.getItem('gym_cloud_meta') || 'null') || {}; } catch (e) { cloud.meta = {}; }
+      if (typeof cloud.meta !== 'object') cloud.meta = {};
+      if (!cloud.meta.deviceId) { cloud.meta.deviceId = cloudRandomHex(8); cloudSaveMeta(); }
+    }
+    function cloudSaveMeta() { try { localStorage.setItem('gym_cloud_meta', JSON.stringify(cloud.meta)); } catch (e) {} }
+    function cloudRandomHex(bytes) {
+      const a = new Uint8Array(bytes);
+      (window.crypto || window.msCrypto).getRandomValues(a);
+      return Array.from(a, b => b.toString(16).padStart(2, '0')).join('');
+    }
+    function cloudGetKey() {
+      let k = null; try { k = localStorage.getItem('gym_sync_key'); } catch (e) {}
+      if (!k || k.length < 32) { k = cloudRandomHex(32); try { localStorage.setItem('gym_sync_key', k); } catch (e) {} }
+      return k;
+    }
+    function cloudHash(s) {
+      let h = 5381;
+      for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+      return s.length + ':' + h;
+    }
+    async function cloudRpc(fn, body) {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 25000);
+      try {
+        const res = await fetch(CLOUD_URL + '/rest/v1/rpc/' + fn, {
+          method: 'POST', signal: ctrl.signal,
+          headers: { 'apikey': CLOUD_ANON, 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return await res.json();
+      } finally { clearTimeout(t); }
+    }
+    function cloudFmt(iso) {
+      try { return new Date(iso).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; }
+    }
+    function cloudHasData() { return !!(db && Array.isArray(db.routines) && db.routines.length > 0); }
+
+    function cloudScheduleBackup() {
+      if (!cloud.ready) return;
+      clearTimeout(cloud.timer);
+      cloud.timer = setTimeout(() => cloudBackupNow(false), 15000);
+    }
+
+    async function cloudBackupNow(manual) {
+      if (!cloudHasData() || cloud.busy) return;
+      if (!manual && !cloud.ready) return;
+      let json; try { json = JSON.stringify(db); } catch (e) { return; }
+      const h = cloudHash(json);
+      if (!manual && h === cloud.meta.lastHash) return;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) { cloud.meta.lastError = 'Sin conexión'; cloudSaveMeta(); updateBackupInfo(); return; }
+      cloud.busy = true;
+      try {
+        const ts = await cloudRpc('save_backup', { p_key: cloudGetKey(), p_data: JSON.parse(json), p_device: 'dev-' + cloud.meta.deviceId });
+        cloud.meta.lastOk = Date.now(); cloud.meta.lastHash = h; cloud.meta.lastServerTs = ts; cloud.meta.lastError = null;
+        cloudSaveMeta();
+        if (manual) customAlert('Copia guardada en la nube.');
+      } catch (e) {
+        cloud.meta.lastError = (e && e.message) || 'Error';
+        cloudSaveMeta();
+        if (manual) customAlert('No se pudo guardar en la nube (' + cloud.meta.lastError + '). Tus datos siguen guardados en el móvil.');
+      } finally { cloud.busy = false; updateBackupInfo(); }
+    }
+
+    // Sustituye los datos locales por los recibidos. Antes se guarda una copia local de seguridad.
+    function applyRestoredDB(data) {
+      try { localStorage.setItem('gym_db_pre_restore', JSON.stringify(db)); } catch (e) {}
+      db = data; saveDB();
+      try { migrateRoutinesStructure(); } catch (e) { console.log('migrate', e); }
+      initApp();
+      try { cloud.meta.lastHash = cloudHash(JSON.stringify(db)); cloudSaveMeta(); } catch (e) {}
+    }
+
+    async function cloudRestore(id) {
+      try {
+        const rows = await cloudRpc('get_backup', { p_key: cloudGetKey(), p_id: id || null });
+        const r = Array.isArray(rows) ? rows[0] : null;
+        if (!r || !r.data || !Array.isArray(r.data.routines)) { customAlert('No hay ninguna copia válida en la nube.'); return; }
+        customConfirm('Se reemplazarán los datos de este móvil por la copia del ' + cloudFmt(r.created_at) + '. (Se guarda antes una copia local de seguridad.) ¿Continuar?', function() {
+          applyRestoredDB(r.data);
+          closeModal('modal-cloud-versions'); closeModal('modal-data');
+          customAlert('Restaurado desde la nube.');
+        });
+      } catch (e) { customAlert('No se pudo leer la nube (' + ((e && e.message) || 'error') + ').'); }
+    }
+
+    async function openCloudVersions() {
+      const box = document.getElementById('cloud-versions-list'); if (!box) return;
+      box.innerHTML = '<p style="text-align:center;color:var(--text-dim);">Cargando…</p>';
+      openModal('modal-cloud-versions');
+      try {
+        const rows = await cloudRpc('list_backups', { p_key: cloudGetKey() });
+        if (!rows || !rows.length) { box.innerHTML = '<p style="text-align:center;color:var(--text-dim);">Aún no hay copias en la nube.</p>'; return; }
+        box.innerHTML = rows.map((r, i) =>
+          '<button class="btn" style="background:var(--card-border); margin-bottom:8px; text-align:left;" onclick="cloudRestore(' + Number(r.id) + ')">' +
+          (i === 0 ? '⭐ ' : '') + cloudFmt(r.created_at) + ' · ' + Math.round((r.size_bytes || 0) / 1024) + ' KB</button>').join('');
+      } catch (e) { box.innerHTML = '<p style="text-align:center;color:var(--text-dim);">No se pudo conectar con la nube.</p>'; }
+    }
+
+    function cloudCopyKey() {
+      const k = cloudGetKey();
+      const done = () => customAlert('Clave copiada. Guárdala en un sitio seguro: con ella puedes recuperar tus copias en otro móvil.');
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(k).then(done, () => customPrompt('Tu clave de sincronización', k, function() {}));
+      else customPrompt('Tu clave de sincronización', k, function() {});
+    }
+    function cloudChangeKey() {
+      customPrompt('Pega aquí tu clave de sincronización (reemplaza la de este móvil)', '', function(v) {
+        v = (v || '').trim();
+        if (v.length < 32) { customAlert('La clave no es válida.'); return; }
+        try { localStorage.setItem('gym_sync_key', v); } catch (e) {}
+        cloud.meta.lastHash = null; cloud.meta.lastOk = null; cloud.meta.lastServerTs = null; cloudSaveMeta();
+        cloud.ready = false;
+        cloudStartupCheck().then(updateBackupInfo);
+      });
+    }
+
+    // Al arrancar: nunca se sobrescribe nada sin avisar. Si en la nube hay una copia más nueva
+    // (de otro dispositivo) o este móvil nunca se ha sincronizado y ya hay copia, se pregunta.
+    async function cloudStartupCheck() {
+      cloudLoadMeta();
+      try {
+        const rows = await cloudRpc('list_backups', { p_key: cloudGetKey() });
+        const latest = Array.isArray(rows) && rows.length ? rows[0] : null;
+        if (!latest) { cloud.ready = true; cloudBackupNow(false); return; }
+        const lastTs = cloud.meta.lastServerTs ? Date.parse(cloud.meta.lastServerTs) : 0;
+        const foreign = latest.device !== 'dev-' + cloud.meta.deviceId;
+        const newer = !cloud.meta.lastOk ? true : (Date.parse(latest.created_at) > lastTs + 1000 && foreign);
+        if (newer && foreign) {
+          customConfirm('Hay una copia en la nube del ' + cloudFmt(latest.created_at) + ' hecha desde otro dispositivo. ¿Restaurarla en este móvil? (Si cancelas, se conservan los datos de este móvil y la copia antigua sigue disponible en Respaldos.)', function() {
+            cloudRestore(latest.id).finally(() => { cloud.ready = true; });
+          });
+          // Si cancela, se queda lo local y se continúa.
+          const cancelBtn = document.getElementById('custom-confirm-cancel-btn');
+          const prev = cancelBtn.onclick;
+          cancelBtn.onclick = function() { if (prev) prev(); cloud.meta.lastOk = Date.now(); cloud.meta.lastServerTs = latest.created_at; cloudSaveMeta(); cloud.ready = true; cloudBackupNow(false); };
+          return;
+        }
+        cloud.ready = true; cloudBackupNow(false);
+      } catch (e) {
+        // Sin conexión o error: se sigue trabajando en local y se reintentará más tarde.
+        cloud.meta.lastError = (e && e.message) || 'Error'; cloudSaveMeta();
+        cloud.ready = !!cloud.meta.lastOk; // si nunca se sincronizó, no se sube hasta comprobar la nube
+      }
+    }
+
+    function cloudInit() {
+      cloudLoadMeta();
+      cloudStartupCheck().then(updateBackupInfo);
+      document.addEventListener('visibilitychange', function() { if (document.visibilityState === 'hidden') { clearTimeout(cloud.timer); cloudBackupNow(false); } });
+      window.addEventListener('online', function() { if (!cloud.ready) cloudStartupCheck(); else cloudBackupNow(false); });
+      setInterval(function() { if (!cloud.ready) cloudStartupCheck(); else cloudBackupNow(false); }, 10 * 60 * 1000);
     }
 
     function checkProgression(logs, targetSets, targetMax) {
@@ -8463,6 +8640,12 @@ function openEditHistorySetModal(type, idx) {
     // ===== Respaldo =====
     function updateBackupInfo() {
       const el = document.getElementById('last-backup-info'); if (!el) return;
+      const ce = document.getElementById('cloud-backup-info');
+      if (ce) {
+        const m = cloud.meta || {};
+        ce.innerText = m.lastOk ? ('☁️ Última copia en la nube: ' + cloudFmt(m.lastOk) + (m.lastError ? ' (último intento fallido: ' + m.lastError + ')' : ''))
+          : ('☁️ Copia en la nube: pendiente' + (m.lastError ? ' (' + m.lastError + ')' : ''));
+      }
       const t = db.settings && db.settings.lastBackupDone;
       if (!t) { el.innerText = 'Aún no has hecho ningún respaldo'; return; }
       const days = Math.floor((Date.now() - t) / 86400000);
@@ -9583,6 +9766,7 @@ function openEditHistorySetModal(type, idx) {
     try { initApp(); } catch (e) { console.log('initApp', e); }
     try { restoreRestTimer(); } catch (e) { console.log('restoreRestTimer', e); }
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+    try { cloudInit(); } catch (e) { console.log('cloudInit', e); }
     setTimeout(checkBackupReminder, 1500);
     setTimeout(function() { if (window.__dbRecoveryNotice) customAlert('No se pudieron leer tus datos guardados. Se ha conservado una copia interna de seguridad. Si tienes un respaldo exportado, impórtalo desde Respaldos.'); }, 900);
     setInterval(function() { try { syncMiniTimer(); } catch (e) {} }, 500);
