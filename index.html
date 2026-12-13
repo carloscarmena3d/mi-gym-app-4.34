@@ -11,7 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b132b'/%3E%3Cpath d='M20 35h12v30H20zM68 35h12v30H68z' fill='%232ec4b6'/%3E%3Cpath d='M32 42h36v16H32z' fill='%23ff6b35'/%3E%3Cpath d='M14 42h6v16h-6zM80 42h6v16h-6z' fill='%23ffd166'/%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b132b'/%3E%3Cpath d='M20 35h12v30H20zM68 35h12v30H68z' fill='%232ec4b6'/%3E%3Cpath d='M32 42h36v16H32z' fill='%23ff6b35'/%3E%3Cpath d='M14 42h6v16h-6zM80 42h6v16h-6z' fill='%23ffd166'/%3E%3C/svg%3E">
   
-  <title>Mi Gym App V4.89</title>
+  <title>Mi Gym App V4.90</title>
   <style>
     :root {
       --bg-color: #0b132b;    /* Azul oscuro profundo */
@@ -1007,47 +1007,71 @@
     </div>
   </div>
 
-  <!-- V4.87: PASOS -->
+  <!-- V4.87: PASOS (rediseñado en V4.90: pestañas Resumen / Estadísticas y ajustes) -->
   <div id="modal-steps" class="modal-overlay hidden">
     <div class="modal-box" style="max-height:90vh; display:flex; flex-direction:column;">
       <button class="modal-close" aria-label="Cerrar" onclick="closeModal('modal-steps')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
-      <h2>Pasos</h2>
-      <div style="flex:1; overflow-y:auto; min-height:0; padding-right:2px;">
-        <div id="steps-warn" class="hidden" style="background:var(--surface-1); border:1px solid var(--yellow); color:var(--yellow); border-radius:12px; padding:10px; font-size:0.85rem; margin-bottom:10px;"></div>
-        <div id="steps-sum" style="display:flex; gap:8px; margin-bottom:10px;"></div>
-        <div style="background:var(--surface-1); border:1px solid var(--card-border); border-radius:12px; padding:10px; margin-bottom:10px;">
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
-            <span style="font-size:0.8rem; color:var(--text-dim);">Objetivo diario</span>
-            <input type="number" id="steps-goal" inputmode="numeric" min="1000" max="100000" step="500" onchange="stepsSetGoal(this.value)" style="width:110px; margin:0; padding:6px 8px; text-align:right; font-size:0.95rem;">
-          </div>
-          <div style="height:12px; background:var(--card-border); border-radius:8px; overflow:hidden;"><div id="steps-bar" style="height:100%; width:0; border-radius:8px; transition:width .3s;"></div></div>
-          <div id="steps-bar-txt" style="font-size:0.78rem; color:var(--text-dim); margin-top:6px; text-align:center;"></div>
+      <button class="modal-close" aria-label="Ajustes de pasos" onclick="openStepsCfg()" style="right:48px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
+      <h2 style="padding-right:84px;">Pasos</h2>
+      <div class="chart-tab-bar" style="margin-top:6px;">
+        <button class="chart-tab-btn active" id="btn-sttab-res" onclick="stepsTab('res')">Resumen</button>
+        <button class="chart-tab-btn" id="btn-sttab-est" onclick="stepsTab('est')">Estadísticas</button>
+      </div>
+      <div id="steps-warn" class="hidden" style="background:var(--surface-1); border:1px solid var(--yellow); color:var(--yellow); border-radius:12px; padding:10px; font-size:0.85rem; margin-top:10px;"></div>
+
+      <div id="st-tab-res" style="flex:1; overflow-y:auto; min-height:0; margin-top:10px; padding-right:2px;">
+        <div style="background:var(--surface-1); border:1px solid var(--card-border); border-radius:14px; padding:12px 8px 10px; text-align:center;">
+          <div id="steps-ring"></div>
+          <div id="steps-ring-txt" style="font-size:0.85rem; color:var(--text-dim); margin-top:2px;"></div>
         </div>
-        <div id="steps-ranges" style="display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap;"></div>
+        <div id="steps-sum" style="display:flex; gap:8px; margin-top:10px;"></div>
+        <div style="font-size:0.8rem; color:var(--text-dim); margin:12px 2px 6px;">Últimos 7 días</div>
+        <div id="steps-week" style="background:var(--surface-1); border:1px solid var(--card-border); border-radius:12px; padding:8px 6px 4px;"></div>
+      </div>
+
+      <div id="st-tab-est" class="hidden" style="flex:1; overflow-y:auto; min-height:0; margin-top:10px; padding-right:2px;">
+        <div id="steps-ranges" style="display:flex; gap:6px; margin-bottom:8px;"></div>
         <div id="steps-chart" style="background:var(--surface-1); border:1px solid var(--card-border); border-radius:12px; padding:8px 6px 4px;"></div>
         <div id="steps-best" style="font-size:0.78rem; color:var(--text-dim); text-align:center; margin-top:6px;"></div>
-        <div id="steps-status" style="font-size:0.78rem; color:var(--text-dim); text-align:center; margin:8px 0;"></div>
+        <div id="steps-stats" style="display:flex; gap:8px; margin-top:10px;"></div>
+        <div style="font-size:0.8rem; color:var(--text-dim); margin:12px 2px 4px;">Últimos días</div>
         <div id="steps-list"></div>
-        <button class="btn btn-secondary" onclick="document.getElementById('steps-setup').classList.toggle('hidden')" style="margin-top:10px;">Conectar con el móvil</button>
-        <div id="steps-setup" class="hidden" style="background:var(--surface-1); border:1px solid var(--card-border); border-radius:12px; padding:12px; font-size:0.85rem; line-height:1.45; margin-top:8px;">
-          <div style="font-weight:bold; margin-bottom:6px;">Pasos para conectar (una sola vez)</div>
-          <ol style="margin:0 0 8px 18px; padding:0;">
-            <li>Instala la app gratuita «Life Dashboard Companion» (F-Droid) y dale permiso para leer <b>Pasos</b> en Health Connect.</li>
-            <li>En la app, añade un <b>Webhook</b> y pega esta dirección:</li>
-          </ol>
-          <button class="btn btn-secondary btn-small" onclick="stepsCopy('url')" style="margin:0 0 8px;">Copiar dirección</button>
-          <ol start="3" style="margin:0 0 8px 18px; padding:0;">
-            <li>En «Webhook Headers» añade una cabecera llamada <b>x-sync-key</b> con tu clave secreta:</li>
-          </ol>
-          <button class="btn btn-secondary btn-small" onclick="stepsCopy('key')" style="margin:0 0 8px;">Copiar clave</button>
-          <ol start="4" style="margin:0 0 4px 18px; padding:0;">
-            <li>Activa solo «Pasos», elige enviar cada 15 minutos o más y pulsa «Enviar ahora» para probar.</li>
-            <li>Deja la app con inicio automático y batería «sin restricciones».</li>
-          </ol>
-          <div style="color:var(--text-dim);">La clave es secreta: no la compartas. Solo se guarda en este móvil.</div>
-        </div>
       </div>
-      <button class="btn btn-secondary" onclick="stepsRefresh(true)" style="margin-top:10px; flex-shrink:0;">Actualizar</button>
+      <div id="steps-status" style="font-size:0.75rem; color:var(--text-dim); text-align:center; margin-top:8px; flex-shrink:0;"></div>
+      <button class="btn btn-secondary" onclick="stepsRefresh(true)" style="margin-top:6px; flex-shrink:0;">Actualizar</button>
+    </div>
+  </div>
+
+  <div id="modal-steps-cfg" class="modal-overlay hidden">
+    <div class="modal-box" style="max-height:90vh; overflow-y:auto;">
+      <button class="modal-close" aria-label="Cerrar" onclick="closeModal('modal-steps-cfg')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      <h2>Ajustes de pasos</h2>
+      <div style="font-size:0.8rem; color:var(--text-dim); text-align:center; margin-bottom:8px;">Objetivo diario</div>
+      <div style="display:flex; align-items:center; justify-content:center; gap:12px;">
+        <button class="btn btn-secondary btn-small" onclick="stepsGoalStep(-500)" style="margin:0; width:46px; height:46px; font-size:1.3rem;">−</button>
+        <input type="number" id="steps-goal" inputmode="numeric" min="1000" max="100000" step="500" onchange="stepsSetGoal(this.value)" style="width:120px; margin:0; text-align:center; font-size:1.3rem; font-weight:bold;">
+        <button class="btn btn-secondary btn-small" onclick="stepsGoalStep(500)" style="margin:0; width:46px; height:46px; font-size:1.3rem;">+</button>
+      </div>
+      <div id="steps-goal-chips" style="display:flex; gap:6px; margin-top:10px;"></div>
+      <div style="font-size:0.78rem; color:var(--text-dim); margin-top:10px; text-align:center;">Verde: objetivo cumplido · naranja: llegas al 70 % · rojo: por debajo.</div>
+      <button class="btn btn-secondary" onclick="document.getElementById('steps-setup').classList.toggle('hidden')" style="margin-top:14px;">Conectar con el móvil</button>
+      <div id="steps-setup" class="hidden" style="background:var(--surface-1); border:1px solid var(--card-border); border-radius:12px; padding:12px; font-size:0.85rem; line-height:1.45; margin-top:8px;">
+        <div style="font-weight:bold; margin-bottom:6px;">Pasos para conectar (una sola vez)</div>
+        <ol style="margin:0 0 8px 18px; padding:0;">
+          <li>Instala la app gratuita «Life Dashboard Companion» (F-Droid) y dale permiso para leer <b>Pasos</b> en Health Connect.</li>
+          <li>En la app, añade un <b>Webhook</b> y pega esta dirección:</li>
+        </ol>
+        <button class="btn btn-secondary btn-small" onclick="stepsCopy('url')" style="margin:0 0 8px;">Copiar dirección</button>
+        <ol start="3" style="margin:0 0 8px 18px; padding:0;">
+          <li>En «Encabezados» añade uno llamado <b>x-sync-key</b> con tu clave secreta:</li>
+        </ol>
+        <button class="btn btn-secondary btn-small" onclick="stepsCopy('key')" style="margin:0 0 8px;">Copiar clave</button>
+        <ol start="4" style="margin:0 0 4px 18px; padding:0;">
+          <li>Activa solo «Pasos», elige cada cuánto enviar y pulsa «Enviar ahora» para probar.</li>
+          <li>Deja la app con inicio automático y batería «sin restricciones».</li>
+        </ol>
+        <div style="color:var(--text-dim);">La clave es secreta: no la compartas. Solo se guarda en este móvil.</div>
+      </div>
     </div>
   </div>
 
@@ -1507,7 +1531,7 @@
         </label>
       </div>
       <button class="btn btn-secondary" style="margin-bottom:10px; font-size:0.9rem;" onclick="openMergeBilbo()">Unir ejercicio Bilbo con el normal</button>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.89</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.90</p>
     </div>
   </div>
 
@@ -4546,7 +4570,7 @@
     // ===== V4.87: PASOS (desde el móvil vía Health Connect -> app puente -> Supabase) =====
     // Los pasos NO están en db ni en la copia JSON: la app puente los envía a la Edge Function "steps"
     // (clave en la cabecera x-sync-key) y aquí solo se leen y se guardan en caché local (gym_steps_cache).
-    let stepsData = [], stepsRange = 30, stepsMode = 'd', stepsLoading = false;
+    let stepsData = [], stepsRange = 30, stepsMode = 'd', stepsLoading = false, stepsTabName = 'res';
     function stepsLoadCache() { try { const c = JSON.parse(localStorage.getItem('gym_steps_cache') || 'null'); if (c && Array.isArray(c.days)) { stepsData = c.days; return c.at; } } catch (e) {} return null; }
     function stepsEndpoint() { return CLOUD_URL + '/functions/v1/steps'; }
     async function stepsCopy(what) {
@@ -4577,30 +4601,64 @@
       if (!(g >= 1000 && g <= 100000)) { showToast('Pon un objetivo entre 1.000 y 100.000'); renderSteps(); return; }
       db.stepsGoal = g; saveDB(); renderSteps();
     }
+    function stepsGoalStep(d) { stepsSetGoal(stepsGoal() + d); }
     function stepsColor(v, goal) { const r = v / goal; return r >= 1 ? 'var(--green)' : r >= 0.7 ? 'var(--accent)' : 'var(--red)'; }
     function stepsSetRange(m, n) { stepsMode = m; stepsRange = n; renderSteps(); }
+    function stepsTab(t) {
+      stepsTabName = t;
+      document.getElementById('st-tab-res').classList.toggle('hidden', t !== 'res');
+      document.getElementById('st-tab-est').classList.toggle('hidden', t !== 'est');
+      document.getElementById('btn-sttab-res').classList.toggle('active', t === 'res');
+      document.getElementById('btn-sttab-est').classList.toggle('active', t === 'est');
+      renderSteps();
+    }
+    function openStepsCfg() { openModal('modal-steps-cfg'); renderSteps(); }
     function openSteps() {
       stepsLoadCache();
       openModal('modal-steps');
-      renderSteps();
+      stepsTab('res');
       stepsRefresh(false);
     }
     function renderSteps() {
+      if (!document.getElementById('steps-ring')) return;
       const byDay = {}; stepsData.forEach(d => byDay[d.day] = d.steps);
-      const today = todayISO();
+      const today = todayISO(), goal = stepsGoal();
       const dayOff = n => { const d = new Date(); d.setDate(d.getDate() - n); return todayISO(d); };
+      const fmt = n => n == null ? '—' : String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
       const avg = n => { const v = []; for (let i = 0; i < n; i++) { const s = byDay[dayOff(i)]; if (s != null) v.push(s); } return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null; };
-      const fmt = n => n == null ? '—' : n.toLocaleString('es-ES');
-      const box = (lbl, val) => `<div style="flex:1; background:var(--surface-1); border:1px solid var(--card-border); border-radius:12px; padding:8px; text-align:center;"><div style="font-size:0.7rem; color:var(--text-dim);">${lbl}</div><div style="font-size:1.15rem; font-weight:bold; color:var(--accent);">${fmt(val)}</div></div>`;
-      document.getElementById('steps-sum').innerHTML = box('Hoy', byDay[today]) + box('Media 7 días', avg(7)) + box('Media 30 días', avg(30));
-      const goal = stepsGoal();
+      const card = (lbl, val, col) => `<div style="flex:1; background:var(--surface-1); border:1px solid var(--card-border); border-radius:12px; padding:8px 4px; text-align:center;"><div style="font-size:0.68rem; color:var(--text-dim);">${lbl}</div><div style="font-size:1.1rem; font-weight:bold; color:${col || 'var(--accent)'};">${val}</div></div>`;
+      // ajustes
       const gi = document.getElementById('steps-goal'); if (gi && document.activeElement !== gi) gi.value = goal;
-      const td = byDay[today] || 0, pct = Math.min(100, Math.round(td * 100 / goal)), col = stepsColor(td, goal);
-      const bar = document.getElementById('steps-bar'); bar.style.width = pct + '%'; bar.style.background = col;
-      document.getElementById('steps-bar-txt').textContent = byDay[today] == null ? 'Aún no hay pasos de hoy' : (td >= goal ? 'Objetivo cumplido: ' + fmt(td) + ' de ' + fmt(goal) : fmt(td) + ' de ' + fmt(goal) + ' · faltan ' + fmt(goal - td));
-      const modes = [['d', 7, '7 d'], ['d', 30, '30 d'], ['d', 90, '90 d'], ['w', 26, 'Semanas'], ['m', 12, 'Meses']];
+      const gc = document.getElementById('steps-goal-chips');
+      if (gc) gc.innerHTML = [6000, 8000, 10000, 12000].map(g => `<button class="chart-tab-btn ${goal === g ? 'active' : ''}" onclick="stepsSetGoal(${g})" style="flex:1; padding:8px 0;">${fmt(g)}</button>`).join('');
+      // anillo de hoy
+      const td = byDay[today] || 0, col = stepsColor(td, goal), pct = Math.min(1, td / goal), R = 62, C = 2 * Math.PI * R;
+      document.getElementById('steps-ring').innerHTML = `<svg viewBox="0 0 160 160" width="170" height="170" style="display:block; margin:0 auto;"><circle cx="80" cy="80" r="${R}" fill="none" stroke="var(--card-border)" stroke-width="12"></circle><circle cx="80" cy="80" r="${R}" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(C * pct).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 80 80)"></circle><text x="80" y="78" text-anchor="middle" fill="var(--text)" font-size="28" font-weight="bold">${fmt(byDay[today] == null ? 0 : td)}</text><text x="80" y="98" text-anchor="middle" fill="var(--text-dim)" font-size="11">de ${fmt(goal)} pasos</text></svg>`;
+      document.getElementById('steps-ring-txt').textContent = byDay[today] == null ? 'Aún no han llegado los pasos de hoy' : (td >= goal ? '¡Objetivo cumplido!' : 'Te faltan ' + fmt(goal - td) + ' pasos');
+      // racha: días seguidos cumpliendo el objetivo (hoy cuenta si ya lo cumple)
+      let streak = 0; for (let i = byDay[today] >= goal ? 0 : 1; i < 400; i++) { const s = byDay[dayOff(i)]; if (s != null && s >= goal) streak++; else break; }
+      let hit7 = 0; for (let i = 0; i < 7; i++) if ((byDay[dayOff(i)] || 0) >= goal) hit7++;
+      document.getElementById('steps-sum').innerHTML = card('Media 7 días', fmt(avg(7))) + card('Cumplidos (7 días)', hit7 + '/7', hit7 >= 5 ? 'var(--green)' : hit7 >= 3 ? 'var(--accent)' : 'var(--red)') + card('Racha', streak + (streak === 1 ? ' día' : ' días'), streak ? 'var(--green)' : 'var(--text-dim)');
+      // últimos 7 días
+      const W = 320, H = 150, pb = 22, pt = 18, ch = H - pb - pt, bw = W / 7;
+      const w7 = []; for (let i = 6; i >= 0; i--) { const dt = dayOff(i); w7.push({ d: dt, s: byDay[dt] }); }
+      const mx7 = Math.max(goal * 1.1, ...w7.map(v => v.s || 0));
+      let sv = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;">`;
+      const gy = pt + ch - ch * goal / mx7;
+      sv += `<line x1="0" x2="${W}" y1="${gy.toFixed(1)}" y2="${gy.toFixed(1)}" stroke="var(--green)" stroke-width="1" stroke-dasharray="4 3" opacity="0.7"></line>`;
+      w7.forEach((v, i) => {
+        const x = i * bw, cx = x + bw / 2, dl = new Date(v.d + 'T12:00:00').toLocaleDateString('es-ES', { weekday: 'short' }).replace('.', '');
+        if (v.s != null) {
+          const h = Math.max(2, ch * v.s / mx7);
+          sv += `<rect x="${(x + bw * 0.18).toFixed(1)}" y="${(pt + ch - h).toFixed(1)}" width="${(bw * 0.64).toFixed(1)}" height="${h.toFixed(1)}" rx="4" fill="${stepsColor(v.s, goal)}"${v.d === today ? ' opacity="0.7"' : ''}></rect><text x="${cx.toFixed(1)}" y="${(pt + ch - h - 4).toFixed(1)}" text-anchor="middle" fill="var(--text)" font-size="9.5" font-weight="bold">${v.s >= 10000 ? (v.s / 1000).toFixed(1).replace('.', ',') + 'k' : fmt(v.s)}</text>`;
+        } else sv += `<text x="${cx.toFixed(1)}" y="${pt + ch - 4}" text-anchor="middle" fill="var(--text-dim)" font-size="10">—</text>`;
+        sv += `<text x="${cx.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="${v.d === today ? 'var(--accent)' : 'var(--text-dim)'}" font-size="10" ${v.d === today ? 'font-weight="bold"' : ''}>${v.d === today ? 'hoy' : dl}</text>`;
+      });
+      document.getElementById('steps-week').innerHTML = sv + '</svg>';
+      // estadísticas
+      const modes = [['d', 30, '30 d'], ['d', 90, '90 d'], ['w', 26, 'Semanas'], ['m', 12, 'Meses']];
       document.getElementById('steps-ranges').innerHTML = modes.map(m => `<button class="chart-tab-btn ${stepsMode === m[0] && stepsRange === m[1] ? 'active' : ''}" onclick="stepsSetRange('${m[0]}', ${m[1]})" style="flex:1; min-width:0; padding:8px 2px; font-size:0.8rem;">${m[2]}</button>`).join('');
-      // series: días, medias semanales (lunes a domingo) o medias mensuales
+      if (!modes.some(m => m[0] === stepsMode && m[1] === stepsRange)) { stepsMode = 'd'; stepsRange = 30; }
       const vals = [];
       if (stepsMode === 'd') {
         for (let i = stepsRange - 1; i >= 0; i--) { const dt = dayOff(i); vals.push({ d: dt, s: byDay[dt], lbl: formatDate(dt) }); }
@@ -4619,32 +4677,32 @@
           vals.push({ d: ym + '-01', s: arr.length ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length) : undefined, lbl: m0.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }) });
         }
       }
-      const W = 320, H = 130, pl = 4, pb = 18, n = vals.length;
+      const CW = 320, CH = 130, pl = 4, cpb = 18, n = vals.length;
       const mx = Math.max(1000, goal * 1.05, ...vals.map(v => v.s || 0));
-      const bw = (W - pl * 2) / n, ch = H - pb - 14;
-      let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;">`;
-      const gy = H - pb - ch * goal / mx;
-      svg += `<line x1="${pl}" x2="${W - pl}" y1="${gy.toFixed(1)}" y2="${gy.toFixed(1)}" stroke="var(--green)" stroke-width="1" stroke-dasharray="4 3" opacity="0.8"></line><text x="${W - pl}" y="${(gy - 3).toFixed(1)}" fill="var(--green)" font-size="9" text-anchor="end">Objetivo ${fmt(goal)}</text>`;
+      const bw2 = (CW - pl * 2) / n, ch2 = CH - cpb - 14;
+      let svg = `<svg viewBox="0 0 ${CW} ${CH}" width="100%" style="display:block;">`;
+      const gy2 = CH - cpb - ch2 * goal / mx;
+      svg += `<line x1="${pl}" x2="${CW - pl}" y1="${gy2.toFixed(1)}" y2="${gy2.toFixed(1)}" stroke="var(--green)" stroke-width="1" stroke-dasharray="4 3" opacity="0.8"></line><text x="${CW - pl}" y="${(gy2 - 3).toFixed(1)}" fill="var(--green)" font-size="9" text-anchor="end">Objetivo ${fmt(goal)}</text>`;
       vals.forEach((v, i) => {
         if (v.s == null) return;
-        const h = Math.max(1, ch * v.s / mx), x = pl + i * bw;
-        svg += `<rect x="${(x + bw * 0.12).toFixed(1)}" y="${(H - pb - h).toFixed(1)}" width="${(bw * 0.76).toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="${stepsColor(v.s, goal)}"${stepsMode === 'd' && v.d === today ? ' opacity="0.65"' : ''}></rect>`;
+        const h = Math.max(1, ch2 * v.s / mx), x = pl + i * bw2;
+        svg += `<rect x="${(x + bw2 * 0.12).toFixed(1)}" y="${(CH - cpb - h).toFixed(1)}" width="${(bw2 * 0.76).toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="${stepsColor(v.s, goal)}"${stepsMode === 'd' && v.d === today ? ' opacity="0.65"' : ''}></rect>`;
       });
       const fl = v => { const p = v.d.split('-'); return stepsMode === 'm' ? p[1] + '/' + p[0].slice(2) : p[2] + '/' + p[1]; };
-      svg += `<text x="${pl}" y="${H - 4}" fill="var(--text-dim)" font-size="9">${fl(vals[0])}</text><text x="${W - pl}" y="${H - 4}" fill="var(--text-dim)" font-size="9" text-anchor="end">${fl(vals[n - 1])}</text></svg>`;
+      svg += `<text x="${pl}" y="${CH - 4}" fill="var(--text-dim)" font-size="9">${fl(vals[0])}</text><text x="${CW - pl}" y="${CH - 4}" fill="var(--text-dim)" font-size="9" text-anchor="end">${fl(vals[n - 1])}</text></svg>`;
       document.getElementById('steps-chart').innerHTML = svg;
       const withData = vals.filter(v => v.s != null);
-      const best = withData.length && stepsMode !== 'd' ? withData.reduce((a, b) => b.s > a.s ? b : a) : null;
-      document.getElementById('steps-best').textContent = best ? 'Mejor ' + (stepsMode === 'w' ? 'semana' : 'mes') + ': ' + best.lbl + ' · media ' + fmt(best.s) + ' pasos/día' : (stepsMode === 'd' ? 'Verde: objetivo cumplido · naranja: cerca · rojo: lejos' : '');
-      // lista (últimos 14 días con datos)
+      const best = withData.length ? withData.reduce((a, b) => b.s > a.s ? b : a) : null;
+      document.getElementById('steps-best').textContent = best ? 'Mejor ' + (stepsMode === 'w' ? 'semana' : stepsMode === 'm' ? 'mes' : 'día') + ': ' + best.lbl + ' · ' + fmt(best.s) + (stepsMode === 'd' ? ' pasos' : ' pasos/día de media') : '';
+      const pv = withData.map(v => v.s), pavg = pv.length ? Math.round(pv.reduce((a, b) => a + b, 0) / pv.length) : null, phit = pv.filter(v => v >= goal).length;
+      document.getElementById('steps-stats').innerHTML = card('Media', fmt(pavg)) + card('Cumplen objetivo', pv.length ? Math.round(phit * 100 / pv.length) + ' %' : '—', 'var(--green)') + card('Mejor', fmt(best ? best.s : null));
       const rows = stepsData.slice().sort((a, b) => b.day.localeCompare(a.day)).slice(0, 14);
       document.getElementById('steps-list').innerHTML = rows.map(r => `<div style="display:flex; justify-content:space-between; padding:7px 4px; border-bottom:1px solid var(--card-border); font-size:0.9rem;"><span>${formatDate(r.day)}</span><b style="color:${stepsColor(r.steps, goal)};">${fmt(r.steps)}</b></div>`).join('');
       // estado y aviso
       const last = stepsData.length ? stepsData.reduce((a, b) => a.day > b.day ? a : b).day : null;
       const warn = document.getElementById('steps-warn');
-      let age = null;
-      if (last) age = Math.round((Date.parse(today) - Date.parse(last)) / 86400000);
-      if (!last) { warn.textContent = 'Aún no ha llegado ningún dato. Pulsa «Conectar con el móvil» para configurarlo.'; warn.classList.remove('hidden'); }
+      const age = last ? Math.round((Date.parse(today) - Date.parse(last)) / 86400000) : null;
+      if (!last) { warn.textContent = 'Aún no ha llegado ningún dato. Pulsa el icono de ajustes (arriba a la derecha) y «Conectar con el móvil».'; warn.classList.remove('hidden'); }
       else if (age >= 2) { warn.textContent = 'Hace ' + age + ' días que no llegan pasos. Abre la app puente en el móvil y pulsa «Enviar ahora»; revisa también que tenga la batería sin restricciones.'; warn.classList.remove('hidden'); }
       else warn.classList.add('hidden');
       const upd = stepsData.length ? stepsData.reduce((a, b) => (a.at || '') > (b.at || '') ? a : b).at : null;
