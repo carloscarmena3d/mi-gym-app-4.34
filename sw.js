@@ -1,6 +1,6 @@
-// MiGymApp - Service Worker (v4.88)
+// MiGymApp - Service Worker (v4.89)
 // Estrategia: red primero (siempre la versión más nueva) y caché como respaldo sin conexión.
-const CACHE = 'migymapp-v4.88';
+const CACHE = 'migymapp-v4.89';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {

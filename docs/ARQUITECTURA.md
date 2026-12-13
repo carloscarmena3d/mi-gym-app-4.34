@@ -35,3 +35,4 @@ Principales: `modal-data` (Respaldos), `modal-cloud-versions`, `modal-stats`, `m
 Red primero con `cache: 'no-cache'`; si no hay conexión, usa la caché. Solo intercepta GET del mismo origen (las llamadas a Supabase no pasan por él). Precarga `./`, `index.html`, `manifest.json`, iconos. Cambia el nombre `CACHE` en cada versión para limpiar la anterior.
 
 - Pasos (V4.87): botón «Pasos» en la rejilla de herramientas junto a Evolución; modal `modal-steps`, funciones `steps*`/`openSteps`/`renderSteps`. Pensado para moverse a una sección propia cuando la app se reestructure (Gimnasio / Evolución / Pasos / Nutrición).
+- Reporte para la IA (V4.89): botón «Reporte IA» en la rejilla; modal `modal-report`; funciones `rp*`/`buildReport`. Periodos: 7/14/30 días, desde el último reporte o fechas a mano; opción de incluir progresión y comparativas con el periodo anterior de igual longitud (marcada por defecto si ≥14 días). Salida: copiar, .txt o compartir.
