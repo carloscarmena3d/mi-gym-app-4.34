@@ -1,0 +1,22 @@
+name: tmp photos test
+on: push
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          U=https://uzsqluwrysqtcebifodp.supabase.co/functions/v1/photos
+          A=sb_publishable_RqTCDfNyzG5LziRhRZaFOw_HGVdBlA2
+          K=$(head -c 32 /dev/urandom | xxd -p -c 64)
+          head -c 20000 /dev/urandom > body.bin; printf '\xff\xd8' | cat - body.bin > p.jpg
+          id=testfoto$RANDOM
+          echo "bad key:"; curl -s -o /dev/null -w "%{http_code}\n" -H "apikey: $A" -H "x-sync-key: short" "$U?op=list"
+          echo "not jpeg:"; curl -s -w " %{http_code}\n" -X POST -H "apikey: $A" -H "x-sync-key: $K" --data-binary @body.bin "$U?op=put&id=$id"
+          echo "put:"; curl -s -w " %{http_code}\n" -X POST -H "apikey: $A" -H "x-sync-key: $K" -H "Content-Type: image/jpeg" --data-binary @p.jpg "$U?op=put&id=$id"
+          echo "list:"; curl -s -H "apikey: $A" -H "x-sync-key: $K" "$U?op=list"; echo
+          echo "list other key:"; curl -s -H "apikey: $A" -H "x-sync-key: $(head -c 32 /dev/urandom | xxd -p -c 64)" "$U?op=list"; echo
+          echo "get:"; curl -s -H "apikey: $A" -H "x-sync-key: $K" "$U?op=get&id=$id" -o g.jpg -w "%{http_code} %{content_type}\n"; cmp g.jpg p.jpg && echo SAME
+          echo "get other key:"; curl -s -o /dev/null -w "%{http_code}\n" -H "apikey: $A" -H "x-sync-key: $(head -c 32 /dev/urandom | xxd -p -c 64)" "$U?op=get&id=$id"
+          echo "preflight:"; curl -s -i -X OPTIONS -H "Origin: https://x.github.io" "$U?op=list" | head -5
+          echo "del:"; curl -s -H "apikey: $A" -H "x-sync-key: $K" "$U?op=del&id=$id"; echo
+          echo "list after:"; curl -s -H "apikey: $A" -H "x-sync-key: $K" "$U?op=list"; echo
