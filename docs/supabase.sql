@@ -57,3 +57,14 @@ revoke all on function public.get_backup(text, bigint) from public;
 grant execute on function public.save_backup(text, jsonb, text) to anon, authenticated;
 grant execute on function public.list_backups(text) to anon, authenticated;
 grant execute on function public.get_backup(text, bigint) to anon, authenticated;
+
+-- Migración keepalive_function: lectura inocua para evitar la pausa por inactividad (la llama un workflow cada 2 días)
+create or replace function public.keepalive()
+returns timestamptz
+language plpgsql security definer set search_path = public as $$
+begin
+  perform 1 from public.backups limit 1;
+  return now();
+end $$;
+revoke all on function public.keepalive() from public;
+grant execute on function public.keepalive() to anon, authenticated;

@@ -1,0 +1,30 @@
+# Evita que Supabase pause el proyecto MiGymApp por inactividad (plan gratuito: pausa tras 7 días sin actividad).
+# Cada 2 días hace una lectura inocua de la base de datos (función keepalive). No toca datos ni la app.
+name: Supabase keepalive
+
+on:
+  schedule:
+    - cron: '17 6 */2 * *'   # cada 2 días (a las 06:17 UTC)
+  workflow_dispatch: {}       # también se puede lanzar a mano desde la pestaña Actions
+
+permissions: {}
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping a la base de datos de Supabase
+        run: |
+          # La clave "publicable" es pública por diseño (ya está en index.html); no es un secreto.
+          URL="https://uzsqluwrysqtcebifodp.supabase.co/rest/v1/rpc/keepalive"
+          KEY="sb_publishable_RqTCDfNyzG5LziRhRZaFOw_HGVdBlA2"
+          for i in 1 2 3; do
+            code=$(curl -s -o /tmp/out.txt -w '%{http_code}' -X POST "$URL" \
+              -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}')
+            echo "Intento $i: HTTP $code"; cat /tmp/out.txt; echo
+            if [ "$code" = "200" ]; then exit 0; fi
+            sleep 20
+          done
+          echo "Supabase no respondió bien tras 3 intentos" >&2
+          exit 1

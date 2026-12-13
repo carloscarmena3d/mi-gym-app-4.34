@@ -17,3 +17,10 @@ Proyecto Supabase **MiGymApp** (ref `uzsqluwrysqtcebifodp`, región eu-west-3). 
 - Si se cambia el formato de `db`, la copia sigue siendo válida (es JSON libre), pero una restauración debe pasar por `applyRestoredDB` para migrar.
 - No poner la clave de sincronización en el repo, en commits ni en mensajes.
 - El host de Supabase puede no estar permitido en el entorno de desarrollo del asistente: probar con un servidor simulado (ver `VERSIONES_Y_PRUEBAS.md`).
+
+## Evitar que Supabase pause el proyecto (keepalive)
+El plan gratuito pausa el proyecto tras ~7 días sin actividad en la base de datos (las llamadas a la API y entrar en el panel cuentan). Para no depender de que Carlos abra la app (vacaciones, etc.):
+- `.github/workflows/supabase-keepalive.yml` (GitHub Actions) se ejecuta **cada 2 días** (cron `17 6 */2 * *`) y llama a la función `public.keepalive()` de Supabase, que hace una lectura inocua de `backups` y devuelve la hora. No modifica nada. Se puede lanzar a mano en GitHub > Actions > "Supabase keepalive" > Run workflow.
+- Usa la clave publicable (pública, ya está en `index.html`); no hay secretos. La función está en `docs/supabase.sql`.
+- **Aviso**: GitHub desactiva los workflows programados si el repositorio pasa **60 días sin actividad**. Carlos usa el repo a menudo, pero si un día deja de hacerlo, hay que reactivarlo en la pestaña Actions (o hacer cualquier commit).
+- Si el proyecto llegara a pausarse, se restaura desde el panel de Supabase (los datos se conservan unos meses) y además cada móvil tiene su copia local.
