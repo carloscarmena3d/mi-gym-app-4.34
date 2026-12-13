@@ -24,3 +24,14 @@ El plan gratuito pausa el proyecto tras ~7 días sin actividad en la base de dat
 - Usa la clave publicable (pública, ya está en `index.html`); no hay secretos. La función está en `docs/supabase.sql`.
 - **Aviso**: GitHub desactiva los workflows programados si el repositorio pasa **60 días sin actividad**. Carlos usa el repo a menudo, pero si un día deja de hacerlo, hay que reactivarlo en la pestaña Actions (o hacer cualquier commit).
 - Si el proyecto llegara a pausarse, se restaura desde el panel de Supabase (los datos se conservan unos meses) y además cada móvil tiene su copia local.
+
+## Fotos de progreso (V4.86)
+- Las fotos **no van dentro de la copia JSON**. En `db.photos` solo se guardan los datos pequeños de cada foto (viajan con la copia normal); las imágenes se guardan aparte.
+- **En el móvil**: IndexedDB `migymapp_photos`, almacén `photos`, registros `{id, med, thumb}` (`med` = JPEG ~1600 px de lado, 300-600 KB; `thumb` = miniatura ~360 px).
+- **En la nube (opcional por foto)**: bucket **privado** `progress-photos` de Supabase (sin políticas: nadie entra directamente). Se accede solo por la Edge Function `photos` (`docs/edge/photos.ts`, `verify_jwt=false`), con la misma clave secreta de sincronización en la cabecera `x-sync-key`. La carpeta de cada usuario es el hash SHA-256 de la clave, así que sin la clave no se pueden listar ni bajar sus fotos.
+- Operaciones: `?op=put&id=` (POST JPEG ≤ 3 MB), `get`, `list`, `del`. Cuotas: 800 MB por clave y 900 MB en total (plan gratis = 1 GB); la función SQL `photos_total_bytes(prefix)` solo la puede ejecutar el rol de servicio.
+- Debilidad aceptada (igual que en las copias): quien tuviera la clave pública `anon` podría subir fotos con una clave inventada, limitado por las cuotas. No hay datos ajenos accesibles.
+- Estado por foto en `db.photos[].cl`: `ok` (subida), `pend` (por subir; se reintenta al abrir la app, al volver la conexión y tras añadir), `no` (solo móvil). Borrados que fallan sin conexión se guardan en `db.photosDel` y se reintentan.
+- **Restaurar una copia**: `db.photos` vuelve con la copia; las imágenes que no estén en el móvil y estén en la nube (`cl:'ok'`) se bajan solas al abrir la pestaña Fotos. Si no están en ninguno de los dos sitios se muestra «No disponible».
+- **Original**: una PWA no puede escribir en una carpeta elegida ni en la galería. Al añadir se ofrece descargar el original sin tocar (`MiGymApp_AAAA-MM-DD_HHMM_n.jpg`, carpeta Descargas de Android), también de las fotos que no se guardan en la app.
+- Para crear todo desde cero: ver `docs/supabase.sql` (bucket + función) y desplegar `docs/edge/photos.ts` con `verify_jwt=false`.
