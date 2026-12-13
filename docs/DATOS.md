@@ -40,3 +40,6 @@
 - `db.photos = [{ id, date:'AAAA-MM-DD', tag:'Frente'|'Lado'|'Espalda'|'', cl:'ok'|'pend'|'no', size, w, h }]` (se crea al usarla; no hace falta migración).
 - `db.photosDel = [id]` borrados en la nube pendientes de reintentar.
 - Las imágenes **no** están en `db`: IndexedDB `migymapp_photos` (ver `docs/NUBE.md`). Al borrar una foto hay que borrar también su registro en IndexedDB y en la nube.
+
+## Pasos (V4.87)
+- Los pasos **no** están en `db`. Viven en Supabase (`steps_daily`) y la app solo guarda una caché en `localStorage.gym_steps_cache` (`{at, days:[{day, steps, at}]}`), que se puede borrar sin perder nada.

@@ -11,7 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b132b'/%3E%3Cpath d='M20 35h12v30H20zM68 35h12v30H68z' fill='%232ec4b6'/%3E%3Cpath d='M32 42h36v16H32z' fill='%23ff6b35'/%3E%3Cpath d='M14 42h6v16h-6zM80 42h6v16h-6z' fill='%23ffd166'/%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b132b'/%3E%3Cpath d='M20 35h12v30H20zM68 35h12v30H68z' fill='%232ec4b6'/%3E%3Cpath d='M32 42h36v16H32z' fill='%23ff6b35'/%3E%3Cpath d='M14 42h6v16h-6zM80 42h6v16h-6z' fill='%23ffd166'/%3E%3C/svg%3E">
   
-  <title>Mi Gym App V4.86</title>
+  <title>Mi Gym App V4.87</title>
   <style>
     :root {
       --bg-color: #0b132b;    /* Azul oscuro profundo */
@@ -588,6 +588,10 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z"></path><path d="M12 12l3-3"></path><path d="M12 7v1"></path></svg>
         <span>Evolución</span>
       </div>
+      <div class="tool-btn" onclick="openSteps()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"></path><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"></path><path d="M16 17h4"></path><path d="M4 13h4"></path></svg>
+        <span>Pasos</span>
+      </div>
       <div class="tool-btn" onclick="openModal('modal-rm')">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="16" y1="14" x2="16" y2="18"></line><line x1="16" y1="10" x2="16" y2="10.01"></line><line x1="12" y1="10" x2="12" y2="10.01"></line><line x1="8" y1="10" x2="8" y2="10.01"></line><line x1="12" y1="14" x2="12" y2="14.01"></line><line x1="8" y1="14" x2="8" y2="14.01"></line><line x1="12" y1="18" x2="12" y2="18.01"></line><line x1="8" y1="18" x2="8" y2="18.01"></line></svg>
         <span>Calculadora RM</span>
@@ -996,6 +1000,41 @@
         <div style="flex:1; min-width:0; text-align:center;"><div id="pc-lbl-a" style="font-weight:bold; font-size:0.85rem; margin-bottom:4px;"></div><img id="pc-img-a" style="width:100%; border-radius:10px; visibility:hidden;"><div id="pc-msg-a" style="font-size:0.8rem; color:var(--text-dim);"></div></div>
         <div style="flex:1; min-width:0; text-align:center;"><div id="pc-lbl-b" style="font-weight:bold; font-size:0.85rem; margin-bottom:4px;"></div><img id="pc-img-b" style="width:100%; border-radius:10px; visibility:hidden;"><div id="pc-msg-b" style="font-size:0.8rem; color:var(--text-dim);"></div></div>
       </div>
+    </div>
+  </div>
+
+  <!-- V4.87: PASOS -->
+  <div id="modal-steps" class="modal-overlay hidden">
+    <div class="modal-box" style="max-height:90vh; display:flex; flex-direction:column;">
+      <button class="modal-close" aria-label="Cerrar" onclick="closeModal('modal-steps')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      <h2>Pasos</h2>
+      <div style="flex:1; overflow-y:auto; min-height:0; padding-right:2px;">
+        <div id="steps-warn" class="hidden" style="background:var(--surface-1); border:1px solid var(--yellow); color:var(--yellow); border-radius:12px; padding:10px; font-size:0.85rem; margin-bottom:10px;"></div>
+        <div id="steps-sum" style="display:flex; gap:8px; margin-bottom:10px;"></div>
+        <div id="steps-ranges" style="display:flex; gap:6px; margin-bottom:8px;"></div>
+        <div id="steps-chart" style="background:var(--surface-1); border:1px solid var(--card-border); border-radius:12px; padding:8px 6px 4px;"></div>
+        <div id="steps-status" style="font-size:0.78rem; color:var(--text-dim); text-align:center; margin:8px 0;"></div>
+        <div id="steps-list"></div>
+        <button class="btn btn-secondary" onclick="document.getElementById('steps-setup').classList.toggle('hidden')" style="margin-top:10px;">Conectar con el móvil</button>
+        <div id="steps-setup" class="hidden" style="background:var(--surface-1); border:1px solid var(--card-border); border-radius:12px; padding:12px; font-size:0.85rem; line-height:1.45; margin-top:8px;">
+          <div style="font-weight:bold; margin-bottom:6px;">Pasos para conectar (una sola vez)</div>
+          <ol style="margin:0 0 8px 18px; padding:0;">
+            <li>Instala la app gratuita «Life Dashboard Companion» (F-Droid) y dale permiso para leer <b>Pasos</b> en Health Connect.</li>
+            <li>En la app, añade un <b>Webhook</b> y pega esta dirección:</li>
+          </ol>
+          <button class="btn btn-secondary btn-small" onclick="stepsCopy('url')" style="margin:0 0 8px;">Copiar dirección</button>
+          <ol start="3" style="margin:0 0 8px 18px; padding:0;">
+            <li>En «Webhook Headers» añade una cabecera llamada <b>x-sync-key</b> con tu clave secreta:</li>
+          </ol>
+          <button class="btn btn-secondary btn-small" onclick="stepsCopy('key')" style="margin:0 0 8px;">Copiar clave</button>
+          <ol start="4" style="margin:0 0 4px 18px; padding:0;">
+            <li>Activa solo «Pasos», elige enviar cada 15 minutos o más y pulsa «Enviar ahora» para probar.</li>
+            <li>Deja la app con inicio automático y batería «sin restricciones».</li>
+          </ol>
+          <div style="color:var(--text-dim);">La clave es secreta: no la compartas. Solo se guarda en este móvil.</div>
+        </div>
+      </div>
+      <button class="btn btn-secondary" onclick="stepsRefresh(true)" style="margin-top:10px; flex-shrink:0;">Actualizar</button>
     </div>
   </div>
 
@@ -1426,7 +1465,7 @@
         </label>
       </div>
       <button class="btn btn-secondary" style="margin-bottom:10px; font-size:0.9rem;" onclick="openMergeBilbo()">Unir ejercicio Bilbo con el normal</button>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.86</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.87</p>
     </div>
   </div>
 
@@ -4461,6 +4500,80 @@
     }
     window.addEventListener('online', () => setTimeout(photoSync, 2000));
     setTimeout(photoSync, 8000);
+
+    // ===== V4.87: PASOS (desde el móvil vía Health Connect -> app puente -> Supabase) =====
+    // Los pasos NO están en db ni en la copia JSON: la app puente los envía a la Edge Function "steps"
+    // (clave en la cabecera x-sync-key) y aquí solo se leen y se guardan en caché local (gym_steps_cache).
+    let stepsData = [], stepsRange = 30, stepsLoading = false;
+    function stepsLoadCache() { try { const c = JSON.parse(localStorage.getItem('gym_steps_cache') || 'null'); if (c && Array.isArray(c.days)) { stepsData = c.days; return c.at; } } catch (e) {} return null; }
+    function stepsEndpoint() { return CLOUD_URL + '/functions/v1/steps'; }
+    async function stepsCopy(what) {
+      const txt = what === 'url' ? stepsEndpoint() : cloudGetKey();
+      try { await navigator.clipboard.writeText(txt); showToast(what === 'url' ? 'Dirección copiada' : 'Clave copiada'); }
+      catch (e) { showToast('No se pudo copiar'); }
+    }
+    async function stepsRefresh(manual) {
+      if (stepsLoading) return;
+      stepsLoading = true;
+      try {
+        const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 20000);
+        try {
+          const res = await fetch(stepsEndpoint() + '?days=400', { signal: ctrl.signal, headers: { 'apikey': CLOUD_ANON, 'x-sync-key': cloudGetKey() } });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const j = await res.json();
+          stepsData = (j.days || []).map(d => ({ day: d.day, steps: d.steps, at: d.updated_at }));
+          try { localStorage.setItem('gym_steps_cache', JSON.stringify({ at: new Date().toISOString(), days: stepsData })); } catch (e) {}
+          if (manual) showToast('Pasos actualizados');
+        } finally { clearTimeout(t); }
+      } catch (e) { if (manual) showToast('Sin conexión: se muestran los últimos datos'); }
+      stepsLoading = false;
+      renderSteps();
+    }
+    function stepsSetRange(n) { stepsRange = n; renderSteps(); }
+    function openSteps() {
+      stepsLoadCache();
+      openModal('modal-steps');
+      renderSteps();
+      stepsRefresh(false);
+    }
+    function renderSteps() {
+      const byDay = {}; stepsData.forEach(d => byDay[d.day] = d.steps);
+      const today = todayISO();
+      const dayOff = n => { const d = new Date(); d.setDate(d.getDate() - n); return todayISO(d); };
+      const avg = n => { const v = []; for (let i = 0; i < n; i++) { const s = byDay[dayOff(i)]; if (s != null) v.push(s); } return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null; };
+      const fmt = n => n == null ? '—' : n.toLocaleString('es-ES');
+      const box = (lbl, val) => `<div style="flex:1; background:var(--surface-1); border:1px solid var(--card-border); border-radius:12px; padding:8px; text-align:center;"><div style="font-size:0.7rem; color:var(--text-dim);">${lbl}</div><div style="font-size:1.15rem; font-weight:bold; color:var(--accent);">${fmt(val)}</div></div>`;
+      document.getElementById('steps-sum').innerHTML = box('Hoy', byDay[today]) + box('Media 7 días', avg(7)) + box('Media 30 días', avg(30));
+      document.getElementById('steps-ranges').innerHTML = [7, 30, 90].map(n => `<button class="chart-tab-btn ${stepsRange === n ? 'active' : ''}" onclick="stepsSetRange(${n})" style="flex:1;">${n} días</button>`).join('');
+      // gráfica de barras
+      const W = 320, H = 130, pl = 4, pb = 18, n = stepsRange;
+      const vals = []; for (let i = n - 1; i >= 0; i--) { const dt = dayOff(i); vals.push({ d: dt, s: byDay[dt] }); }
+      const mx = Math.max(1000, ...vals.map(v => v.s || 0));
+      const bw = (W - pl * 2) / n;
+      let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;">`;
+      svg += `<text x="${pl}" y="10" fill="var(--text-dim)" font-size="9">${fmt(mx)}</text>`;
+      vals.forEach((v, i) => {
+        if (v.s == null) return;
+        const h = Math.max(1, (H - pb - 14) * v.s / mx), x = pl + i * bw;
+        svg += `<rect x="${(x + bw * 0.12).toFixed(1)}" y="${(H - pb - h).toFixed(1)}" width="${(bw * 0.76).toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="var(--accent)"${v.d === today ? ' opacity="0.65"' : ''}></rect>`;
+      });
+      const lbl = i => { const p = vals[i].d.split('-'); return p[2] + '/' + p[1]; };
+      svg += `<text x="${pl}" y="${H - 4}" fill="var(--text-dim)" font-size="9">${lbl(0)}</text><text x="${W - pl}" y="${H - 4}" fill="var(--text-dim)" font-size="9" text-anchor="end">${lbl(n - 1)}</text></svg>`;
+      document.getElementById('steps-chart').innerHTML = svg;
+      // lista (últimos 14 días con datos)
+      const rows = stepsData.slice().sort((a, b) => b.day.localeCompare(a.day)).slice(0, 14);
+      document.getElementById('steps-list').innerHTML = rows.map(r => `<div style="display:flex; justify-content:space-between; padding:7px 4px; border-bottom:1px solid var(--card-border); font-size:0.9rem;"><span>${formatDate(r.day)}</span><b>${fmt(r.steps)}</b></div>`).join('');
+      // estado y aviso
+      const last = stepsData.length ? stepsData.reduce((a, b) => a.day > b.day ? a : b).day : null;
+      const warn = document.getElementById('steps-warn');
+      let age = null;
+      if (last) age = Math.round((Date.parse(today) - Date.parse(last)) / 86400000);
+      if (!last) { warn.textContent = 'Aún no ha llegado ningún dato. Pulsa «Conectar con el móvil» para configurarlo.'; warn.classList.remove('hidden'); }
+      else if (age >= 2) { warn.textContent = 'Hace ' + age + ' días que no llegan pasos. Abre la app puente en el móvil y pulsa «Enviar ahora»; revisa también que tenga la batería sin restricciones.'; warn.classList.remove('hidden'); }
+      else warn.classList.add('hidden');
+      const upd = stepsData.length ? stepsData.reduce((a, b) => (a.at || '') > (b.at || '') ? a : b).at : null;
+      document.getElementById('steps-status').textContent = upd ? 'Último dato recibido: ' + cloudFmt(upd) : '';
+    }
 
     function openMeasurementsModal() {
       resetMwDate();

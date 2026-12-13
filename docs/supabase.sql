@@ -81,3 +81,41 @@ returns bigint language sql security definer set search_path = '' as $$
 $$;
 revoke all on function public.photos_total_bytes(text) from public, anon, authenticated;
 grant execute on function public.photos_total_bytes(text) to service_role;
+
+-- Migración steps_daily (V4.87): pasos diarios. Solo la Edge Function "steps" (docs/edge/steps.ts) accede, con la clave de servicio.
+create table if not exists public.steps_daily (
+  key_hash text not null,
+  day date not null,
+  steps integer not null check (steps >= 0 and steps <= 200000),
+  updated_at timestamptz not null default now(),
+  primary key (key_hash, day)
+);
+alter table public.steps_daily enable row level security;
+revoke all on public.steps_daily from anon, authenticated;
+
+create or replace function public.steps_upsert(p_key text, p_rows jsonb)
+returns integer language plpgsql security definer set search_path = public as $$
+declare n integer := 0; r jsonb;
+begin
+  if (select count(*) from public.steps_daily where key_hash = p_key) > 5000 then return -1; end if;
+  for r in select * from jsonb_array_elements(p_rows) loop
+    insert into public.steps_daily (key_hash, day, steps)
+    values (p_key, (r->>'date')::date, (r->>'steps')::integer)
+    on conflict (key_hash, day) do update
+      set steps = greatest(public.steps_daily.steps, excluded.steps), updated_at = now();
+    n := n + 1;
+  end loop;
+  return n;
+end $$;
+
+create or replace function public.steps_list(p_key text, p_days integer default 365)
+returns table (day date, steps integer, updated_at timestamptz)
+language sql security definer set search_path = public as $$
+  select day, steps, updated_at from public.steps_daily
+  where key_hash = p_key and day >= current_date - least(greatest(p_days, 1), 1500)
+  order by day;
+$$;
+revoke all on function public.steps_upsert(text, jsonb) from public, anon, authenticated;
+revoke all on function public.steps_list(text, integer) from public, anon, authenticated;
+grant execute on function public.steps_upsert(text, jsonb) to service_role;
+grant execute on function public.steps_list(text, integer) to service_role;
