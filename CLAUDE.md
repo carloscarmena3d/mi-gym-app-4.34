@@ -40,3 +40,5 @@ Ver `docs/ARQUITECTURA.md`. Para buscar: `grep -n "function nombre" index.html`.
 ## Flujo de trabajo con Carlos
 - Carlos autorizó que se mergeen sin preguntarle los PR que hagan lo que pidió; los cambios de **datos o de Supabase** se explican antes. Si la plataforma bloquea un merge, pedírselo con una tarjeta de decisión y explicar qué hace.
 - Tras publicar, GitHub Pages tarda 1-2 min; en el móvil hay que cerrar la app del todo y abrirla con internet. Ver `docs/VERSIONES_Y_PRUEBAS.md`.
+
+- Fotos de progreso (V4.86): las imágenes NO van en `db` ni en la copia JSON; IndexedDB local + bucket privado vía Edge Function `photos`. Detalles en `docs/NUBE.md`. Al cambiar la función, redesplegar `docs/edge/photos.ts` con `verify_jwt=false`.

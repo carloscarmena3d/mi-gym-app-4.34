@@ -17,7 +17,7 @@ Principales: `modal-data` (Respaldos), `modal-cloud-versions`, `modal-stats`, `m
 - Navegación: `showView`, `openModal`, `closeModal`, bloque `popstate`/`histDepth` (final del script).
 - Respaldos: `exportBackup`, `importBackup`, `applyRestoredDB`, `checkBackupReminder`, `updateBackupInfo`, `openBackupModal`.
 - **Nube (Supabase)**: bloque `Copia automática en la nube` (`cloud*`). Ver `NUBE.md`.
-- Ajustes, Fase (V4.60), Estado de hoy / chequeo diario (V4.62), Calendario (V4.65), Peso y medidas (V4.69-V4.70), RM estimado (V4.73), Medidas corporales.
+- Ajustes, Fase (V4.60), Estado de hoy / chequeo diario (V4.62), Calendario (V4.65), Peso y medidas (V4.69-V4.70; desde V4.86 se llama «Evolución» con pestañas Registrar / Gráficas / Fotos; funciones `photo*`, modales `modal-photo-add/view/compare`), RM estimado (V4.73), Medidas corporales.
 - Rutinas: `renderRoutines`, gestor de rutinas, editor de rutina y días (arrastrar para reordenar), editor de series individuales, superseries (`supersetWith`).
 - Entrenamiento: sesión (`session`), registro de series, temporizador de descanso, isométricos, avisos en vivo, subida de peso (doble progresión), tendencias.
 - Historial y calendario: `renderHistory`, historial general, análisis de sesiones pasadas.

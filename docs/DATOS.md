@@ -35,3 +35,8 @@
 - RM sugerido (`bilboRmSuggest`): serie de 1 rep de los últimos 6 meses; si no, el estimado de las series ≤10 reps de los últimos 90 días; ambos se muestran como opciones.
 - Fusión (`doMergeBilbo`): copia el historial de un ejercicio "Bilbo" al normal (la serie nº X pasa a SB), guarda `gym_db_pre_merge`, no borra el origen y no se puede repetir (`mergedFrom`).
 - Claves internas de copia: `gym_db_pre_sort`, `gym_db_pre_merge`.
+
+## Fotos de progreso (V4.86)
+- `db.photos = [{ id, date:'AAAA-MM-DD', tag:'Frente'|'Lado'|'Espalda'|'', cl:'ok'|'pend'|'no', size, w, h }]` (se crea al usarla; no hace falta migración).
+- `db.photosDel = [id]` borrados en la nube pendientes de reintentar.
+- Las imágenes **no** están en `db`: IndexedDB `migymapp_photos` (ver `docs/NUBE.md`). Al borrar una foto hay que borrar también su registro en IndexedDB y en la nube.

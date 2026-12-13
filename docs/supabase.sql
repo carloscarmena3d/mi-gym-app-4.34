@@ -68,3 +68,16 @@ begin
 end $$;
 revoke all on function public.keepalive() from public;
 grant execute on function public.keepalive() to anon, authenticated;
+
+-- Migración progress_photos_bucket (V4.86): bucket privado para fotos de progreso. Sin políticas: solo la Edge Function "photos" (docs/edge/photos.ts) accede con la clave de servicio.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('progress-photos', 'progress-photos', false, 3000000, array['image/jpeg'])
+on conflict (id) do nothing;
+
+create or replace function public.photos_total_bytes(prefix text default null)
+returns bigint language sql security definer set search_path = '' as $$
+  select coalesce(sum((metadata->>'size')::bigint), 0) from storage.objects
+  where bucket_id = 'progress-photos' and (prefix is null or name like prefix || '/%');
+$$;
+revoke all on function public.photos_total_bytes(text) from public, anon, authenticated;
+grant execute on function public.photos_total_bytes(text) to service_role;
