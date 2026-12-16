@@ -28,3 +28,9 @@ No hay build ni tests automáticos. Hay Playwright disponible en el entorno del 
 - [ ] Iconos SVG de trazo, colores con variables, textos en español.
 - [ ] Sin errores de consola en la prueba.
 - [ ] Cambios en `db` con migración y documentados en `docs/DATOS.md`.
+
+## Versión de prueba del diseño nuevo (`beta/`)
+- Carpeta `beta/` = copia de `index.html` con el diseño nuevo (fondo animado, Inicio, menú inferior, tarjetas de cristal). Se abre en `…/mi-gym-app-4.34/beta/` y se instala aparte ("MiGym Beta").
+- Aislada de la app real: un script al principio de `beta/index.html` antepone `beta_` a todas las claves de `localStorage` y a las bases de IndexedDB; la primera vez copia los datos reales. La nube no arranca (`cloudInit` comentado) y se bloquean las escrituras a Supabase.
+- Ajustes del fondo en `gym_fx` (fuera de `db`). En Ajustes hay "Volver a copiar mis datos reales".
+- La app real (`index.html`, `sw.js`) no se toca. Cuando Carlos dé el visto bueno, pasar el diseño a la app real (sin el bloque de aislamiento ni la etiqueta PRUEBA) y subir versión.
