@@ -2,7 +2,8 @@
 // verify_jwt = false: la autenticación es la clave de sincronización (cabecera x-sync-key).
 // La clave de Google va en el secreto GEMINI_API_KEY de Supabase (nunca en el código).
 const KEY = Deno.env.get('GEMINI_API_KEY') || '';
-const MODEL = Deno.env.get('GEMINI_MODEL') || 'gemini-flash-latest';
+// Modelos en orden: si uno está saturado o no existe, se prueba el siguiente.
+const MODELS = (Deno.env.get('GEMINI_MODELS') || 'gemini-3.5-flash-lite,gemini-flash-lite-latest,gemini-3.5-flash').split(',');
 const MAX_BYTES = 2_500_000;
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -12,10 +13,14 @@ const CORS = {
 const json = (o: unknown, s = 200) =>
   new Response(JSON.stringify(o), { status: s, headers: { ...CORS, 'Content-Type': 'application/json' } });
 
-const PROMPT = 'Esta imagen es la etiqueta o tabla de información nutricional de un alimento. ' +
-  'Extrae los valores POR 100 g (o por 100 ml). Si la tabla solo tiene valores por ración, conviértelos a 100 g usando el peso de la ración indicado. ' +
-  'kcal = energía en kilocalorías (si solo aparece kJ, divide entre 4,184). protein = proteínas, carbs = hidratos de carbono (totales), fat = grasas (totales), en gramos. ' +
-  'name = nombre del producto si se ve en la imagen, si no cadena vacía. Si un valor no se ve, usa null. No inventes datos.';
+const PROMPT = 'Esta imagen es la etiqueta o tabla de información nutricional de un alimento envasado. ' +
+  'Las tablas suelen tener varias columnas: una por 100 g (o 100 ml, a veces escrita "ø/100 g", "por 100 g", "100 g"), y otras por ración, ' +
+  'por porción, por X g, preparado con leche, %IR/%VRN, etc. Usa SOLO la columna de 100 g / 100 ml del producto tal cual (no la preparada). ' +
+  'Si NO existe columna de 100 g, toma la de ración y conviértela a 100 g con el peso de la ración que indique la etiqueta. ' +
+  'kcal = energía en kilocalorías (si solo hay kJ, divide entre 4,184). protein = proteínas, carbs = hidratos de carbono totales ' +
+  '(no los azúcares ni la fibra), fat = grasas totales (no las saturadas), en gramos. La coma es separador decimal (4,7 = 4.7). ' +
+  'name = nombre o tipo del producto solo si aparece claramente en la imagen (nunca "Información nutricional"); si no, cadena vacía. ' +
+  'Si un valor no se ve, usa null. No inventes datos.';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
@@ -36,15 +41,22 @@ Deno.serve(async (req) => {
         responseSchema: { type: 'OBJECT', properties: { name: { type: 'STRING' }, kcal: num, protein: num, carbs: num, fat: num }, required: ['name', 'kcal', 'protein', 'carbs', 'fat'] },
       },
     };
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': KEY }, body: JSON.stringify(body),
-    });
-    if (!r.ok) return json({ error: 'ia', status: r.status }, 502);
-    const j = await r.json();
-    const txt = j?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-    let o; try { o = JSON.parse(txt); } catch (_) { return json({ error: 'lectura' }, 422); }
+    let o: Record<string, unknown> | null = null, last = 0;
+    for (const m of MODELS) {
+      const gc = { ...body.generationConfig, ...(m.includes('lite') ? { thinkingConfig: { thinkingLevel: 'minimal' } } : { thinkingConfig: { thinkingLevel: 'low' } }) };
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m.trim()}:generateContent`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': KEY },
+        body: JSON.stringify({ ...body, generationConfig: gc }),
+      });
+      if (!r.ok) { last = r.status; console.log('gemini', m, r.status, (await r.text()).slice(0, 300)); continue; }
+      const j = await r.json();
+      const parts = j?.candidates?.[0]?.content?.parts || [];
+      const txt = parts.filter((p: { thought?: boolean; text?: string }) => !p.thought && p.text).map((p: { text: string }) => p.text).join('');
+      try { o = JSON.parse(txt); break; } catch (_) { console.log('gemini', m, 'json', txt.slice(0, 200)); }
+    }
+    if (!o) return json({ error: 'ia', status: last }, 502);
     const n = (v: unknown) => (typeof v === 'number' && isFinite(v) && v >= 0 && v < 1000 ? Math.round(v * 10) / 10 : null);
-    return json({ ok: true, name: String(o.name || '').slice(0, 80), kcal: n(o.kcal), p: n(o.protein), c: n(o.carbs), f: n(o.fat) });
+    return json({ ok: true, name: String((o as any).name || '').slice(0, 80), kcal: n(o.kcal), p: n(o.protein), c: n(o.carbs), f: n(o.fat) });
   } catch (e) {
     return json({ error: String(e) }, 500);
   }
