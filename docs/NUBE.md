@@ -45,3 +45,12 @@ El plan gratuito pausa el proyecto tras ~7 días sin actividad en la base de dat
 - Objetos Supabase: tabla `steps_daily`, funciones `steps_upsert` y `steps_list` (solo rol de servicio). Ver `docs/supabase.sql`.
 - V4.88: la pantalla Pasos tiene objetivo diario (`db.stepsGoal`), barra de progreso de hoy y gráfica con vistas 7/30/90 días, medias semanales (lunes a domingo, últimas 26) y mensuales (últimos 12), con línea de objetivo. La app lee hasta 400 días.
 - V4.90: rediseño de la pantalla Pasos: pestañas **Resumen** (anillo de hoy con color según objetivo, media 7 días, cumplidos y racha, barras de los últimos 7 días) y **Estadísticas** (30/90 días, semanas, meses, media, % de días que cumplen, mejor, lista). El objetivo diario y las instrucciones para conectar la app puente están en el icono de ajustes (modal `modal-steps-cfg`).
+
+
+## Avisos para beber agua (Beta, 18 dic 2026)
+- Edge Function `waterpush` (`docs/edge/waterpush.ts`, `verify_jwt=false`, autenticación con `x-sync-key`, se guarda solo su hash).
+- Tablas privadas (RLS sin políticas, solo la función con la clave de servicio): `push_conf` (claves VAPID generadas por la propia función la primera vez y `cron_token`) y `water_push` (suscripción push, cada cuántos minutos, horario, zona horaria, lo bebido hoy y la meta).
+- Reloj: tarea `waterpush-tick` de pg_cron cada 5 min, que llama a `?op=tick` con pg_net y la cabecera `x-cron` leída de `push_conf`.
+- No avisa fuera del horario, si ya se cumplió la meta del día, ni si se apuntó agua hace menos del intervalo. Si el móvil anula la suscripción (404/410), se borra la fila.
+- El service worker muestra el aviso (evento `push`) y al tocarlo abre Nutrición › Día.
+- Ninguna clave secreta está en el repositorio.
