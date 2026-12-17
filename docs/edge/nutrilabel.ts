@@ -13,13 +13,17 @@ const CORS = {
 const json = (o: unknown, s = 200) =>
   new Response(JSON.stringify(o), { status: s, headers: { ...CORS, 'Content-Type': 'application/json' } });
 
+const GROUPS = ['fruta', 'verdura', 'hortaliza', 'carne_roja', 'carne_blanca', 'pescado', 'huevo', 'lacteo', 'cereal', 'legumbre', 'fruto_seco', 'grasa', 'suplemento', 'dulce', 'bebida', 'salsa', 'otro'];
 const PROMPT = 'Esta imagen es la etiqueta o tabla de información nutricional de un alimento envasado. ' +
   'Las tablas suelen tener varias columnas: una por 100 g (o 100 ml, a veces escrita "ø/100 g", "por 100 g", "100 g"), y otras por ración, ' +
   'por porción, por X g, preparado con leche, %IR/%VRN, etc. Usa SOLO la columna de 100 g / 100 ml del producto tal cual (no la preparada). ' +
   'Si NO existe columna de 100 g, toma la de ración y conviértela a 100 g con el peso de la ración que indique la etiqueta. ' +
   'kcal = energía en kilocalorías (si solo hay kJ, divide entre 4,184). protein = proteínas, carbs = hidratos de carbono totales ' +
   '(no los azúcares ni la fibra), fat = grasas totales (no las saturadas), en gramos. La coma es separador decimal (4,7 = 4.7). ' +
-  'name = nombre o tipo del producto solo si aparece claramente en la imagen (nunca "Información nutricional"); si no, cadena vacía. ' +
+  'saturated = grasas saturadas, sugars = azúcares, fiber = fibra alimentaria, salt = sal (g por 100 g; null si no aparecen). ' +
+  'name = nombre o tipo del producto (sin la marca) solo si aparece claramente en la imagen (nunca "Información nutricional"); si no, cadena vacía. ' +
+  'brand = marca si se ve (p. ej. Hacendado, Milbona); si no, cadena vacía. ' +
+  'group = grupo de alimento más adecuado según el nombre y los valores: ' + GROUPS.join(', ') + '. ' +
   'Si un valor no se ve, usa null. No inventes datos.';
 
 Deno.serve(async (req) => {
@@ -38,7 +42,7 @@ Deno.serve(async (req) => {
       contents: [{ parts: [{ text: PROMPT }, { inline_data: { mime_type: 'image/jpeg', data: btoa(bin) } }] }],
       generationConfig: {
         temperature: 0, responseMimeType: 'application/json',
-        responseSchema: { type: 'OBJECT', properties: { name: { type: 'STRING' }, kcal: num, protein: num, carbs: num, fat: num }, required: ['name', 'kcal', 'protein', 'carbs', 'fat'] },
+        responseSchema: { type: 'OBJECT', properties: { name: { type: 'STRING' }, brand: { type: 'STRING' }, group: { type: 'STRING', enum: GROUPS }, kcal: num, protein: num, carbs: num, fat: num, saturated: num, sugars: num, fiber: num, salt: num }, required: ['name', 'brand', 'group', 'kcal', 'protein', 'carbs', 'fat', 'saturated', 'sugars', 'fiber', 'salt'] },
       },
     };
     let o: Record<string, unknown> | null = null, last = 0;
@@ -56,7 +60,9 @@ Deno.serve(async (req) => {
     }
     if (!o) return json({ error: 'ia', status: last }, 502);
     const n = (v: unknown) => (typeof v === 'number' && isFinite(v) && v >= 0 && v < 1000 ? Math.round(v * 10) / 10 : null);
-    return json({ ok: true, name: String((o as any).name || '').slice(0, 80), kcal: n(o.kcal), p: n(o.protein), c: n(o.carbs), f: n(o.fat) });
+    const a = o as Record<string, unknown>;
+    return json({ ok: true, name: String(a.name || '').slice(0, 80), brand: String(a.brand || '').slice(0, 60), group: GROUPS.includes(String(a.group)) ? a.group : 'otro',
+      kcal: n(a.kcal), p: n(a.protein), c: n(a.carbs), f: n(a.fat), sat: n(a.saturated), sug: n(a.sugars), fib: n(a.fiber), salt: n(a.salt) });
   } catch (e) {
     return json({ error: String(e) }, 500);
   }
