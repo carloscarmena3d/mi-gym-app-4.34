@@ -1,11 +1,11 @@
 # Versiones, publicación y pruebas
 
 ## Subir de versión (hacer las 4 cosas juntas)
-Versión actual: **V4.94**. Al cambiar a V4.xx:
-1. `<title>Mi Gym App V4.xx</title>` en `index.html`.
-2. Texto `MiGymApp V4.xx` en Ajustes (`modal-app-settings`).
-3. `const CACHE = 'migymapp-v4.xx'` en `sw.js`.
-4. Comentario de cabecera `(v4.xx)` en `sw.js`.
+Versión actual: **V5.00**. Al cambiar a V5.xx:
+1. `<title>Mi Gym App V5.xx</title>` en `index.html`.
+2. Texto `MiGymApp V5.xx` en Ajustes (`modal-app-settings`).
+3. `const CACHE = 'migymapp-v5.xx'` en `sw.js`.
+4. Comentario de cabecera `(v5.xx)` en `sw.js`.
 Comprobar con `grep -n "4\.85" index.html sw.js` (cambiando el número) que no queda ninguna versión vieja.
 
 ## Publicación
@@ -29,8 +29,8 @@ No hay build ni tests automáticos. Hay Playwright disponible en el entorno del 
 - [ ] Sin errores de consola en la prueba.
 - [ ] Cambios en `db` con migración y documentados en `docs/DATOS.md`.
 
-## Versión de prueba del diseño nuevo (`beta/`)
-- Carpeta `beta/` = copia de `index.html` con el diseño nuevo (fondo animado, Inicio, menú inferior, tarjetas de cristal). Se abre en `…/mi-gym-app-4.34/beta/` y se instala aparte ("MiGym Beta").
-- Aislada de la app real: un script al principio de `beta/index.html` antepone `beta_` a todas las claves de `localStorage` y a las bases de IndexedDB; la primera vez copia los datos reales. La nube no arranca (`cloudInit` comentado) y se bloquean las escrituras a Supabase.
-- Ajustes del fondo en `gym_fx` (fuera de `db`). En Ajustes hay "Volver a copiar mis datos reales".
-- La app real (`index.html`, `sw.js`) no se toca. Cuando Carlos dé el visto bueno, pasar el diseño a la app real (sin el bloque de aislamiento ni la etiqueta PRUEBA) y subir versión.
+## Versión de prueba (Beta) y paso a V5.00
+- La Beta vive en su propio repo `carloscarmena3d/migym-beta` (Pages desde `main`, `carloscarmena3d.github.io/migym-beta/`). La antigua carpeta `beta/` de este repo se borró en V5.00. Ver `docs/DISENO_V5.md`.
+- **V5.00 = Beta 40 pasada a la app real.** Al abrir la V5.00 por primera vez, un script al principio de `index.html` copia los datos de la Beta (claves `beta_*`) sobre los de la app real, guardando antes `gym_db_pre_restore` y `gym_db_pre_v5`. Solo una vez (marca `gym_beta_imported`). No toca `gym_sync_key` ni `gym_cloud_meta`, así la nube sigue con la misma clave y sube los datos nuevos.
+- Después (`v5AfterBetaImport`, estado en `gym_v5_post`): copia a la IndexedDB de esta app las fotos que en la Beta quedaron pendientes de subir (`beta_migymapp_photos`) y, si los avisos de agua estaban activos y el permiso ya estaba dado, vuelve a suscribir los avisos push a esta app.
+- `sw.js` solo borra cachés que no empiecen por `migymapp-beta` (las dos apps comparten origen).

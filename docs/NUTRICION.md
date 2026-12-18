@@ -1,6 +1,6 @@
 # Nutrición (V4.92 en adelante)
 
-Botón «Nutrición» en la rejilla de herramientas (junto a Pasos). Independiente del entrenamiento salvo para saber si hoy es día de entreno. Pensado para moverse a su propia sección cuando se reorganice la app.
+Desde V5.00 es una sección del menú inferior («Nutrición») y la tarjeta Nutrición de Inicio muestra lo comido hoy (aro de kcal + barras P/H/G). Independiente del entrenamiento salvo para saber si hoy es día de entreno.
 
 ## Datos: `db.nutrition` (va en la copia de seguridad y en la nube)
 Se crea al abrir el apartado (`nuEnsure`), sin migración: si falta, la app lo crea.
@@ -35,3 +35,12 @@ Los macros de comidas y del día se calculan siempre al momento a partir de `foo
 - Botón «Cuadrar un extra» al final de la pestaña Día (`modal-nutri-fit`, funciones `nuFit*`). Se eligen uno o varios extras (comida base o alimento, con cantidad) y se ve plan + extras frente al objetivo.
 - Si te pasas, sugiere hasta 4 cambios de **una sola entrada** del plan (quitarla o reducirla a ×0,25/0,5/0,75 o a la cantidad que iguala las kcal), ordenados por lo cerca que dejan el día del objetivo (error = |kcal| + 4|P| + 4|H| + 9|G|). Solo cálculo, sin IA. **No modifica el plan** ni guarda nada: los extras viven en memoria.
 - Primera versión: no combina varios cambios a la vez. Mejoras posibles: aplicar la sugerencia, guardar extras por día, combinar dos cambios.
+
+## Cambios de V5.00 (venían de la Beta)
+- **Objetivos por tipo de día**: `dayTypes`, `goalsIn` (lo que se teclea), `slotNames`, `slotGoals` por tipo de día; `goals` = valores efectivos enlazados (kcal = P×4 + H×4 + G×9; los vacíos se calculan). Rojo si no cuadra. `nuReportLines` incluye el reparto por bloques.
+- **Alimentos**: campos opcionales `brand`, `grp` (17 grupos `NU_GROUPS` con icono y color `--fg-*`, se adivinan por nombre si faltan), `sat`, `sug`, `fib`, `salt` (no cuentan en kcal), `src` (`ia`/`bc`/`off`). Listas agrupadas en desplegables con filtro. Tocar un alimento abre su ficha.
+- **Leer tabla nutricional con IA**: Foto/Galería en «Buscar alimento» → recortar → Edge Function `nutrilabel` (Gemini; ver `NUBE.md`).
+- **Open Food Facts**: `cgi/search.pl` ahora exige cuenta; la búsqueda usa `search.openfoodfacts.org/search` (`hits`, `brands` como lista `"xx:marca"`). El código de barras (`api/v2/product`) sigue igual. Se quitó escribir el código a mano.
+- **Registro diario** `log[fecha] = {t, s:{bloque:{ok, items:[{t,id,q,n,kcal,p,c,f}]}}}` (valores congelados): navegación de fechas, tic por bloque, «Comí otra cosa», resumen = comido + resto del plan, semana L-D. Reporte IA: `nuLogReportLines`.
+- **Cuadrar macros** (sustituye a «Cuadrar un extra»), botón naranja al final del Día (`nuFit*`): A lo que como / B lo que quito del plan, marcador ±50 kcal y ±10 g, «Ajustar» solo con alimentos marcados, «Apuntar en hoy».
+- **Agua**: `water` (ver `DATOS.md`); pantalla propia `modal-agua` desde Inicio; `nuWater*`, `nuRemind*`; reporte IA `nuWaterReportLines`.

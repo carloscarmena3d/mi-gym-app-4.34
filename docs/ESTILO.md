@@ -1,5 +1,7 @@
 # Estilo visual
 
+> **Desde V5.00 manda el diseño nuevo: ver `docs/DISENO_V5.md`.** Los colores de abajo son los del primer `:root`; el bloque «DISEÑO NUEVO» los sobrescribe. Las reglas de iconos (SVG de trazo, sin emojis) siguen igual.
+
 Tema oscuro azul marino con acento naranja. Móvil vertical (PWA `standalone`, `portrait`).
 
 ## Colores (variables en `:root`, usar siempre `var(--...)`)
