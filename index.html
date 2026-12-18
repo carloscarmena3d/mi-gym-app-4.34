@@ -42,7 +42,7 @@
   <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
   
-  <title>Mi Gym App V5.10</title>
+  <title>Mi Gym App V5.11</title>
   <style>
     :root {
       --bg-color: #0b132b;    /* Azul oscuro profundo */
@@ -1995,7 +1995,7 @@
         </label>
       </div>
       <button class="btn btn-secondary" style="margin-bottom:10px; font-size:0.9rem;" onclick="openMergeBilbo()">Unir ejercicio Bilbo con el normal</button>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V5.10</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V5.11</p>
     </div>
   </div>
 
@@ -13298,7 +13298,7 @@ function openEditHistorySetModal(type, idx) {
         if (!arc || !arc2) return;
         const tg = state.timerTarget || 90, sec = ms / 1000, over = sec > tg;
         const p = over ? 1 : Math.min(1, Math.max(0, sec / tg)), q = over ? Math.min(1, (sec - tg) / tg) : 0;
-        arc.setAttribute('stroke-dasharray', (C * p) + ' ' + C); arc.setAttribute('stroke-opacity', p > 0.002 ? (over ? '0.28' : '1') : '0'); arc.style.filter = over ? 'none' : 'drop-shadow(0 0 8px #ff7a4566)';
+        arc.setAttribute('stroke-dasharray', (C * p) + ' ' + C); arc.setAttribute('stroke-opacity', p > 0.002 ? '1' : '0'); 
         arc2.setAttribute('stroke-dasharray', (C * q) + ' ' + C); arc2.setAttribute('stroke-opacity', q > 0.002 ? '1' : '0');
         if (num) num.style.color = over ? '#ff5d73' : 'rgb(' + lerp(255, 255, p) + ',' + lerp(210, 106, p) + ',' + lerp(74, 61, p) + ')';
         if (sub) { const x = Math.floor(sec - tg); sub.className = over ? 'over' : ''; sub.style.color = over ? '#ff5d73' : ''; sub.textContent = over ? 'Superado +' + String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0') : ''; }
@@ -13318,7 +13318,7 @@ function openEditHistorySetModal(type, idx) {
       requestAnimationFrame(smooth);
     })();
 
-    // V5.10: difuminado también arriba en las listas, que aparece poco a poco al bajar (con el scroll arriba del todo no hay)
+    // V5.11: difuminado también arriba en las listas, que aparece poco a poco al bajar (con el scroll arriba del todo no hay)
     document.addEventListener('scroll', function (e) {
       const t = e.target; if (!t || t.nodeType !== 1 || !t.matches) return;
       if (!t.matches('.history-scroll-box, [style*="overflow-y:auto"]:not(.modal-box):not(.modal-overlay):not(#timer-screen):not(#routine-ex-picker-container), [style*="overflow-y: auto"]:not(.modal-box):not(.modal-overlay):not(#timer-screen):not(#routine-ex-picker-container)')) return;
