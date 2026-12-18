@@ -51,3 +51,9 @@
 
 ## Nutrición (V4.92)
 - `db.nutrition = {goals, slots, foods[], meals[], plan}`; forma completa en `docs/NUTRICION.md`. Se crea al abrir el apartado; va en la copia y en el reporte IA.
+
+## V5.00 (diseño nuevo, datos de la Beta)
+- Campos nuevos de `db.nutrition`: ver `docs/NUTRICION.md` (`log`, `water`, `dayTypes`, `goalsIn`, `slotNames`, `slotGoals`, campos nuevos de alimentos).
+- `db.nutrition.water = {goal (ml, 2500 por defecto), log:{fecha: ml}, sizes:[ml…] (hasta 3, por defecto [250,500]), remind?:{every (min), from, to (horas)}}`. Los avisos se envían desde Supabase (`waterpush`, ver `NUBE.md`).
+- Claves de `localStorage` fuera de `db`: `gym_fx` (fondo animado), `gym_beta_imported` y `gym_v5_post` (paso único de la Beta), `gym_db_pre_v5` (copia de la base anterior a V5.00).
+- Un entreno solo cuenta como abierto con al menos 1 serie (`sessionHasSets`); al cargar se descarta una sesión sin series.

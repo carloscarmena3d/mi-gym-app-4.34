@@ -6,7 +6,7 @@ Léelo entero antes de tocar nada. El dueño (Carlos) no programa: hay que expli
 PWA de seguimiento de gimnasio y cuerpo (rutinas, series, historial, estadísticas, peso y medidas, fases de volumen/déficit, calendario). Se aloja en **GitHub Pages** desde `main` y está instalada en la pantalla de inicio del móvil. Los datos viven en el móvil (`localStorage`) y se copian automáticamente a Supabase. Futuro (aún sin hacer): pasos, nutrición (hoy usa FitMacro) e IA semanal que recomiende cambios. Ver `docs/FUTURO.md`.
 
 ## Archivos
-- `index.html`: **toda** la app (HTML + CSS + JS, ~9.800 líneas, sin librerías ni compilación).
+- `index.html`: **toda** la app (HTML + CSS + JS, ~13.300 líneas, sin librerías ni compilación).
 - `sw.js`: service worker (red primero, caché de respaldo sin conexión).
 - `manifest.json`, `icon-192.png`, `icon-512.png`: instalación como app.
 - `docs/`: documentación detallada (arquitectura, datos, estilo, nube, versiones y pruebas, futuro).
@@ -14,7 +14,7 @@ PWA de seguimiento de gimnasio y cuerpo (rutinas, series, historial, estadístic
 ## Reglas de oro
 1. **No cambiar el comportamiento ni la estética de lo que funciona** salvo que Carlos lo pida. Cambios pequeños y localizados.
 2. **Nunca perder datos locales.** No cambiar el nombre ni la forma de campos de `db` sin una migración que conserve lo antiguo (ver `docs/DATOS.md`). Cualquier restauración debe guardar antes `gym_db_pre_restore`.
-3. **Al subir de versión**, cambiar siempre estas 4 cosas a la vez (ver `docs/VERSIONES_Y_PRUEBAS.md`): título (`<title>`), texto de Ajustes (`MiGymApp V4.xx`), `CACHE` y comentario en `sw.js`.
+3. **Al subir de versión**, cambiar siempre estas 4 cosas a la vez (ver `docs/VERSIONES_Y_PRUEBAS.md`): título (`<title>`), texto de Ajustes (`MiGymApp V5.xx`), `CACHE` y comentario en `sw.js`.
 4. **Iconos: solo SVG de trazo** (estilo Feather), nunca emojis. Colores solo con variables CSS (`var(--accent)`, etc.). Ver `docs/ESTILO.md`.
 5. **Textos de la interfaz en español.** Sin dependencias externas ni CDN (la app debe funcionar sin conexión).
 6. El repositorio es **público**: jamás poner contraseñas ni claves secretas. La clave de sincronización de Supabase se genera en el móvil y no está en el código (ver `docs/NUBE.md`).
@@ -46,3 +46,5 @@ Ver `docs/ARQUITECTURA.md`. Para buscar: `grep -n "function nombre" index.html`.
 - Reporte IA (V4.89): texto para pegar en una IA; ver docs/DATOS.md. Si se añaden datos nuevos (nutrición, etc.), incluirlos en buildReport().
 
 - Nutrición (V4.92): `db.nutrition` y funciones `nu*`; ver `docs/NUTRICION.md`. Si cambia su forma, actualizar `nuReportLines()` (reporte IA).
+
+- **Diseño nuevo (V5.00)**: la app es la antigua Beta pasada a la real (Inicio nuevo, menú inferior, fondo animado, agua, etc.). Ver `docs/DISENO_V5.md`. Los cambios de diseño se prueban antes en la Beta (repo `carloscarmena3d/migym-beta`, datos aislados con prefijo `beta_`, sin nube) y luego se pasan aquí. No borrar ni pisar las claves `beta_*` ni las cachés `migymapp-beta-*`.
