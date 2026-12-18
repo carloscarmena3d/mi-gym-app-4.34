@@ -42,7 +42,7 @@
   <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
   
-  <title>Mi Gym App V5.05</title>
+  <title>Mi Gym App V5.06</title>
   <style>
     :root {
       --bg-color: #0b132b;    /* Azul oscuro profundo */
@@ -1994,7 +1994,7 @@
         </label>
       </div>
       <button class="btn btn-secondary" style="margin-bottom:10px; font-size:0.9rem;" onclick="openMergeBilbo()">Unir ejercicio Bilbo con el normal</button>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V5.05</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V5.06</p>
     </div>
   </div>
 
@@ -10245,10 +10245,10 @@ function openEditHistorySetModal(type, idx) {
         const isCur = i === cur;
         if (isCur) { col = (done >= total) ? 'var(--green)' : 'var(--accent)'; op = '1'; }
         const size = isCur ? 12 : 8;
-        const ring = isCur ? 'box-shadow:0 0 0 3px rgba(255,138,91,0.28), 0 0 10px ' + col + ';' : '';
+        const ring = isCur ? 'box-shadow:0 0 7px 1px ' + col + ';' : '';
         return '<span style="width:' + size + 'px; height:' + size + 'px; border-radius:50%; background:' + col + '; opacity:' + op + '; display:inline-block; flex:0 0 auto; transition:all .2s; ' + ring + '"></span>';
       }).join('');
-      return '<div id="exercise-dots" style="display:flex; justify-content:center; align-items:center; gap:7px; flex-wrap:wrap; padding:2px 0 10px;">' + dots + '</div>';
+      return '<div id="exercise-dots" style="display:flex; justify-content:center; align-items:center; gap:7px; flex-wrap:wrap; padding:10px 0 12px;">' + dots + '</div>';
     }
 
     // RENDER HISTORIAL
@@ -10571,7 +10571,7 @@ function openEditHistorySetModal(type, idx) {
       } else {
         // MODO 2: TARJETAS
         html += `
-          <div style="background:var(--card-bg); border-radius:14px; margin-bottom:12px; --gc:var(--accent); box-shadow:0 0 22px rgba(255,138,91,0.22); overflow:hidden;">
+          <div style="background:var(--card-bg); border-radius:14px; margin-bottom:12px; --gc:var(--accent); box-shadow:0 10px 22px -12px rgba(255,138,91,0.30); overflow:hidden;">
             <div style="background:var(--surface-1); padding:10px 14px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--card-border);">
               <strong style="color:var(--accent); font-size:0.95rem; cursor:pointer;" 
                              onpointerdown="handlePointerDown('today_header', 0)" 
