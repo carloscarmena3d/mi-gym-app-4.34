@@ -42,7 +42,7 @@
   <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
   
-  <title>Mi Gym App V5.11</title>
+  <title>Mi Gym App V5.12</title>
   <style>
     :root {
       --bg-color: #0b132b;    /* Azul oscuro profundo */
@@ -607,6 +607,13 @@
     #fx .b4 { width: 160px; height: 160px; left: 30px; top: 40px; background: #7a4bd0; opacity: .16; animation-name: fxm4; animation-duration: 32s; }
     #fx canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
     body.fx-still #fx .b { animation-play-state: paused; }
+    /* Ahorro de batería extremo (V5.12): sin fondo animado, sin animaciones, sin desenfoques */
+    body.eco #fx, body.eco #fx-top { display: none !important; }
+    body.eco *, body.eco *::before, body.eco *::after { animation: none !important; transition: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; scroll-behavior: auto !important; }
+    body.eco { background: #070b14; }
+    body.eco.amoled { background: #000; }
+    body.eco .modal-overlay { background: rgba(4, 7, 14, 0.96); }
+    body.eco .modal-overlay.blk { background: transparent; }
     @keyframes fxm1 { 0%,100% { transform: translate(0,0) scale(1) } 25% { transform: translate(-70px,90px) scale(1.12) } 50% { transform: translate(-20px,200px) scale(.92) } 75% { transform: translate(40px,90px) scale(1.06) } }
     @keyframes fxm2 { 0%,100% { transform: translate(0,0) scale(1) } 25% { transform: translate(120px,-70px) scale(1.15) } 50% { transform: translate(170px,60px) scale(1) } 75% { transform: translate(50px,110px) scale(1.1) } }
     @keyframes fxm3 { 0%,100% { transform: translate(0,0) } 33% { transform: translate(-150px,-100px) scale(1.18) } 66% { transform: translate(-40px,-220px) scale(.95) } }
@@ -1994,8 +2001,15 @@
           <input type="checkbox" id="chk-fx-anim" onchange="fxSetAnim(this.checked)" style="width:20px; height:20px; accent-color:var(--accent); cursor:pointer;">
         </label>
       </div>
+      <div style="background:var(--surface-1); border:1px solid var(--card-border); padding:14px; border-radius:12px; margin-bottom:15px;">
+        <label style="display:flex; align-items:center; justify-content:space-between; cursor:pointer; font-weight:bold; color:#fff; font-size:0.95rem; margin:0;">
+          <span>Ahorro de batería extremo</span>
+          <input type="checkbox" id="chk-eco" onchange="ecoSet(this.checked)" style="width:20px; height:20px; accent-color:var(--accent); cursor:pointer;">
+        </label>
+        <p style="font-size:0.75rem; color:var(--text-dim); margin:8px 0 0; line-height:1.4;">Quita el fondo animado, las animaciones y los desenfoques, y reduce al mínimo lo que la app hace en segundo plano. Todo sigue funcionando y tus datos y la copia en la nube no cambian.</p>
+      </div>
       <button class="btn btn-secondary" style="margin-bottom:10px; font-size:0.9rem;" onclick="openMergeBilbo()">Unir ejercicio Bilbo con el normal</button>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V5.11</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V5.12</p>
     </div>
   </div>
 
@@ -6110,6 +6124,7 @@
         // inclinar hacia delante o hacia atrás no cambia el ángulo. Con el móvil plano no se mueve.
         let gotMotion = false;
         window.addEventListener('devicemotion', e => {
+          if (ecoOn()) return;
           const a = e.accelerationIncludingGravity; if (!a || a.x == null || a.y == null) return;
           gotMotion = true;
           const ang = (screen.orientation && screen.orientation.angle) || 0;
@@ -6141,7 +6156,7 @@
           liq.setAttribute('transform', 'rotate(' + (-lqTilt).toFixed(2) + ' 32 ' + y.toFixed(1) + ')');
           liq.innerHTML = '<path d="' + wv(-T * 2.2 + 1.3, amp * 0.8) + '" fill="#ff8a5b55"/><path d="' + wv(T * 2.8, amp) + '" fill="url(#' + svg.dataset.id + 'l)" stroke="#ffd2b0" stroke-opacity=".8" stroke-width="1"/>' + b;
         } else liq.innerHTML = '';
-        requestAnimationFrame(frame);
+        if (ecoOn()) setTimeout(() => requestAnimationFrame(frame), 500); else requestAnimationFrame(frame);
       };
       requestAnimationFrame(frame);
     }
@@ -12786,7 +12801,7 @@ function openEditHistorySetModal(type, idx) {
       }
     });
     ['click', 'touchend'].forEach(ev => window.addEventListener(ev, () => setTimeout(syncHistoryDepth, 0), true));
-    setInterval(syncHistoryDepth, 700);
+    ecoInterval(syncHistoryDepth, 700, 3);
   
 
     // Screen Wake Lock API & Visibility Handler
@@ -12906,6 +12921,12 @@ function openEditHistorySetModal(type, idx) {
     function bIcon(n, s, sw) { return '<svg width="' + (s || 22) + '" height="' + (s || 22) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (sw || 2) + '" stroke-linecap="round" stroke-linejoin="round">' + BI[n] + '</svg>'; }
 
     // ---------- Fondo animado ----------
+    // ---------- Ahorro de batería extremo (V5.12): interruptor local en el móvil, fuera de db ----------
+    function ecoOn() { try { return localStorage.getItem('gym_eco') === '1'; } catch (e) { return false; } }
+    function ecoApply() { document.body.classList.toggle('eco', ecoOn()); }
+    function ecoSet(on) { try { localStorage.setItem('gym_eco', on ? '1' : '0'); } catch (e) {} ecoApply(); fxApply(); }
+    // Como setInterval, pero en ahorro va 'f' veces más lento y no corre con la app oculta
+    function ecoInterval(fn, ms, f) { let n = 0; return setInterval(function () { if (ecoOn()) { if (document.hidden || (++n % (f || 4))) return; } fn(); }, ms); }
     function fxGet() { let s = null; try { s = JSON.parse(localStorage.getItem('gym_fx') || 'null'); } catch (e) {} s = s || {}; return { b: (typeof s.b === 'number') ? s.b : 65, anim: s.anim !== false, v: (typeof s.v === 'number' && s.v >= 25 && s.v <= 300) ? s.v : 100 }; }
     function fxSave(s) { try { localStorage.setItem('gym_fx', JSON.stringify(s)); } catch (e) {} }
     let fxTimer = null, fxRaf = 0, fxR = null, fxRT = 0, fxH = 0, fxW = 0;
@@ -12949,6 +12970,7 @@ function openEditHistorySetModal(type, idx) {
       const s = fxGet();
       document.documentElement.style.setProperty('--fxb', (s.b / 100).toFixed(2));
       document.body.classList.toggle('fx-still', !s.anim);
+      ecoApply();
       // Todas las manchas usan la hora real: el movimiento sigue donde iba al cambiar de pantalla o reabrir
       // Velocidad: el reloj del fondo corre más o menos deprisa (v = 100 es la normal)
       const k = s.v / 100, now = Date.now() / 1000 * k;
@@ -12959,12 +12981,12 @@ function openEditHistorySetModal(type, idx) {
       });
       clearTimeout(fxTimer); cancelAnimationFrame(fxRaf);
       // Dibujo sincronizado con la pantalla (requestAnimationFrame) en vez de cada 90 ms
-      const anim = s.anim;
-      const loop = () => { fxRaf = 0; if (document.hidden) return; fxDraw(Date.now() / 1000 * k); if (anim) fxRaf = requestAnimationFrame(loop); };
+      const anim = s.anim && !ecoOn();
+      const loop = () => { fxRaf = 0; if (document.hidden || ecoOn()) return; fxDraw(Date.now() / 1000 * k); if (anim) fxRaf = requestAnimationFrame(loop); };
       loop();
     }
     document.addEventListener('visibilitychange', () => { if (!document.hidden) fxApply(); });
-    window.addEventListener('resize', () => { if (fxSize()) fxDraw(Date.now() / 1000 * fxGet().v / 100); });
+    window.addEventListener('resize', () => { if (!ecoOn() && fxSize()) fxDraw(Date.now() / 1000 * fxGet().v / 100); });
     function fxSetSpeed(v) { const s = fxGet(); s.v = Math.max(25, Math.min(300, +v)); fxSave(s); const l = document.getElementById('fx-v-val'); if (l) l.textContent = s.v + '%'; fxApply(); }
     function fxSetBright(v) { const s = fxGet(); s.b = Math.max(0, Math.min(100, +v)); fxSave(s); document.documentElement.style.setProperty('--fxb', (s.b / 100).toFixed(2)); const l = document.getElementById('fx-b-val'); if (l) l.textContent = s.b + '%'; }
     function fxSetAnim(on) { const s = fxGet(); s.anim = !!on; fxSave(s); fxApply(); }
@@ -13009,7 +13031,7 @@ function openEditHistorySetModal(type, idx) {
       closeModal = function (id) { _cm(id); updateNav(); if (id in BLOCK_MODALS && bVis('view-home')) renderHome(); };
       const _mt = typeof minimizeTimer === 'function' ? minimizeTimer : null;
       if (_mt) minimizeTimer = function () { const r = _mt.apply(this, arguments); updateNav(); return r; };
-      setInterval(updateNav, 600);
+      ecoInterval(updateNav, 600, 4);
     })();
 
     // ---------- Inicio (resumen) ----------
@@ -13310,7 +13332,7 @@ function openEditHistorySetModal(type, idx) {
       };
       // Movimiento continuo (cada fotograma, no a saltos de 1 s)
       const smooth = () => {
-        requestAnimationFrame(smooth);
+        if (ecoOn()) setTimeout(() => requestAnimationFrame(smooth), 1000); else requestAnimationFrame(smooth);
         if (document.hidden || !state.restStartTime) return;
         const arc = document.getElementById('tr-arc'); if (!arc || !arc.getBoundingClientRect().width) return;
         paint(Math.max(0, Date.now() - state.restStartTime));
@@ -13318,7 +13340,7 @@ function openEditHistorySetModal(type, idx) {
       requestAnimationFrame(smooth);
     })();
 
-    // V5.11: difuminado también arriba en las listas, que aparece poco a poco al bajar (con el scroll arriba del todo no hay)
+    // V5.12: difuminado también arriba en las listas, que aparece poco a poco al bajar (con el scroll arriba del todo no hay)
     document.addEventListener('scroll', function (e) {
       const t = e.target; if (!t || t.nodeType !== 1 || !t.matches) return;
       if (!t.matches('.history-scroll-box, [style*="overflow-y:auto"]:not(.modal-box):not(.modal-overlay):not(#timer-screen):not(#routine-ex-picker-container), [style*="overflow-y: auto"]:not(.modal-box):not(.modal-overlay):not(#timer-screen):not(#routine-ex-picker-container)')) return;
@@ -13332,6 +13354,7 @@ function openEditHistorySetModal(type, idx) {
         const rg = document.getElementById('fx-b-range'); if (rg) rg.value = f.b;
         const lv = document.getElementById('fx-b-val'); if (lv) lv.textContent = f.b + '%';
         const ck = document.getElementById('chk-fx-anim'); if (ck) ck.checked = f.anim;
+        const ce = document.getElementById('chk-eco'); if (ce) ce.checked = ecoOn();
         const vr = document.getElementById('fx-v-range'); if (vr) vr.value = f.v;
         const vv = document.getElementById('fx-v-val'); if (vv) vv.textContent = f.v + '%';
         return r;
@@ -13390,7 +13413,7 @@ function openEditHistorySetModal(type, idx) {
     setTimeout(function() { try { v5AfterBetaImport(); } catch (e) { console.log('v5', e); } }, 4000);
     setTimeout(checkBackupReminder, 1500);
     setTimeout(function() { if (window.__dbRecoveryNotice) customAlert('No se pudieron leer tus datos guardados. Se ha conservado una copia interna de seguridad. Si tienes un respaldo exportado, impórtalo desde Respaldos.'); }, 900);
-    setInterval(function() { try { syncMiniTimer(); } catch (e) {} }, 500);
+    ecoInterval(function() { try { syncMiniTimer(); } catch (e) {} }, 500, 2);
 
 </script>
 
