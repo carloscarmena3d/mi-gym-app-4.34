@@ -42,7 +42,7 @@
   <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
   
-  <title>Mi Gym App V5.04</title>
+  <title>Mi Gym App V5.05</title>
   <style>
     :root {
       --bg-color: #0b132b;    /* Azul oscuro profundo */
@@ -136,6 +136,13 @@
       overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
       touch-action: pan-y;
+      padding-bottom: 28px;
+      -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 34px), transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 calc(100% - 34px), transparent 100%);
+    }
+
+    /* V5.05: todas las listas que se desplazan se desvanecen abajo en vez de cortarse en recto */
+    [style*="overflow-y:auto"]:not(.modal-box):not(.modal-overlay):not(#timer-screen):not(#routine-ex-picker-container) {
       padding-bottom: 28px;
       -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 34px), transparent 100%);
       mask-image: linear-gradient(to bottom, #000 calc(100% - 34px), transparent 100%);
@@ -1987,7 +1994,7 @@
         </label>
       </div>
       <button class="btn btn-secondary" style="margin-bottom:10px; font-size:0.9rem;" onclick="openMergeBilbo()">Unir ejercicio Bilbo con el normal</button>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V5.04</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V5.05</p>
     </div>
   </div>
 
