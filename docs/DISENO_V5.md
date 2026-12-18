@@ -19,3 +19,6 @@ La V5.00 es la antigua «Beta» (repo `carloscarmena3d/migym-beta`) pasada a la 
 
 ## Versión de prueba (Beta)
 Sigue existiendo para probar cambios antes de pasarlos aquí: repo `carloscarmena3d/migym-beta`, publicado en `carloscarmena3d.github.io/migym-beta/`. Aísla sus datos con el prefijo `beta_` (mismo origen que la app real) y no sube nada a la nube. Al pasar un cambio de la Beta a la app real: copiar el código, quitar el bloque de aislamiento, dejar `cloudInit()` activo y subir versión aquí.
+
+## Ahorro de batería extremo (V5.12)
+Interruptor en Ajustes. Se guarda en `gym_eco` (`'1'`), **fuera de `db`** y sin tocar la nube. Pone `body.eco`: oculta `#fx` (manchas y líneas), anula animaciones, transiciones y `backdrop-filter` por CSS, no dibuja el fondo, deja el líquido del agua a ~2 fps sin giroscopio y baja el ritmo de los `setInterval` de fondo (`ecoInterval`: 4x más lentos y parados con la app oculta). No toca la copia a Supabase, el temporizador de descanso ni el wake lock del entreno. Cualquier animación o bucle nuevo debe respetar `ecoOn()`.
