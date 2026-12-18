@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <!-- ===== V5.02: PASO DE LOS DATOS DE LA VERSIÓN DE PRUEBA (BETA) =====
+  <!-- ===== V5.03: PASO DE LOS DATOS DE LA VERSIÓN DE PRUEBA (BETA) =====
        La Beta (carloscarmena3d.github.io/migym-beta/) guardaba sus datos con el prefijo "beta_" en este mismo
-       navegador. Carlos eligió quedarse con los datos de la Beta: la primera vez que se abre la V5.02 se copian
+       navegador. Carlos eligió quedarse con los datos de la Beta: la primera vez que se abre la V5.03 se copian
        aquí. Antes se guarda la base de datos anterior en "gym_db_pre_restore" (y en "gym_db_pre_v5").
        Se hace una sola vez (marca "gym_beta_imported"). La clave y el estado de la nube de esta app no se tocan. -->
   <script>
@@ -42,7 +42,7 @@
   <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
   
-  <title>Mi Gym App V5.02</title>
+  <title>Mi Gym App V5.03</title>
   <style>
     :root {
       --bg-color: #0b132b;    /* Azul oscuro profundo */
@@ -571,7 +571,7 @@
       display: none !important;
     }
 
-    /* ================= DISEÑO NUEVO (V5.02) ================= */
+    /* ================= DISEÑO NUEVO (V5.03) ================= */
     :root {
       --bg-color: #070b14; --card-bg: #0f1726; --card-border: #1f2e48;
       --accent: #ff8a5b; --text: #eef4ff; --text-dim: #7d8aa3;
@@ -1984,7 +1984,7 @@
         </label>
       </div>
       <button class="btn btn-secondary" style="margin-bottom:10px; font-size:0.9rem;" onclick="openMergeBilbo()">Unir ejercicio Bilbo con el normal</button>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V5.02</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V5.03</p>
     </div>
   </div>
 
@@ -12852,7 +12852,7 @@ function openEditHistorySetModal(type, idx) {
     }, { passive: false });
 
 
-    // ================= DISEÑO NUEVO (V5.02) =================
+    // ================= DISEÑO NUEVO (V5.03) =================
     const BI = {
       home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
       gym: '<path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/>',
@@ -13286,14 +13286,6 @@ function openEditHistorySetModal(type, idx) {
         paint(Math.max(0, Date.now() - state.restStartTime));
       };
       requestAnimationFrame(smooth);
-        if (document.hidden || !state.restStartTime) return;
-        const arc = document.getElementById('tr-arc'); if (!arc || !arc.getBoundingClientRect().width) return;
-        const tg = state.timerTarget || 90, ms = Math.max(0, Date.now() - state.restStartTime);
-        if (Math.floor(ms / 1000) !== (state.timerElapsed || 0)) return;
-        const p = ms / 1000 > tg ? 1 : Math.max(0, (tg - ms / 1000) / tg);
-        arc.setAttribute('stroke-dasharray', (C * p) + ' ' + C);
-      };
-      requestAnimationFrame(smooth);
     })();
 
     (function () {
@@ -13308,7 +13300,7 @@ function openEditHistorySetModal(type, idx) {
         return r;
       };
     })();
-    // ---------- V5.02: pasos finales tras copiar los datos de la Beta ----------
+    // ---------- V5.03: pasos finales tras copiar los datos de la Beta ----------
     async function v5AfterBetaImport() {
       let st = null; try { st = JSON.parse(localStorage.getItem('gym_v5_post') || 'null'); } catch (e) {}
       if (!localStorage.getItem('gym_beta_imported') || localStorage.getItem('gym_beta_imported') === 'sin-beta') return;
@@ -13356,7 +13348,7 @@ function openEditHistorySetModal(type, idx) {
     try { if (/[?&]agua=1/.test(location.search)) { history.replaceState(history.state, '', location.pathname); setTimeout(() => openAgua(), 300); } } catch (e) {}
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
     try { cloudInit(); } catch (e) { console.log('cloudInit', e); }
-    // V5.02: tras pasar los datos de la Beta, sus fotos que aún no se habían subido se copian aquí para subirlas
+    // V5.03: tras pasar los datos de la Beta, sus fotos que aún no se habían subido se copian aquí para subirlas
     // y, si los avisos de agua estaban puestos, se vuelven a enlazar con esta app (el permiso ya está dado).
     setTimeout(function() { try { v5AfterBetaImport(); } catch (e) { console.log('v5', e); } }, 4000);
     setTimeout(checkBackupReminder, 1500);
