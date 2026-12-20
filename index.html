@@ -852,10 +852,10 @@
     #timer-screen .time-adjust-bar .btn-time-adj.tr-reset svg { width: 18px; height: 18px; }
     /* Bloques (Nutrición, Actividad, Progreso, Calendario): el contenido sigue hasta abajo por detrás del menú */
     .modal-overlay.blk > .modal-box[style*="display:flex"] { padding-bottom: 0; }
-    .modal-overlay.blk > .modal-box[style*="display:flex"] div[style*="overflow-y:auto"] { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)) !important; }
-    .modal-overlay.blk > .modal-box[style*="display:flex"] div:has(> div[style*="overflow-y:auto"] + .btn:last-child) { position: relative; }
-    .modal-overlay.blk > .modal-box[style*="display:flex"] div[style*="overflow-y:auto"]:has(+ .btn:last-child) { padding-bottom: calc(160px + env(safe-area-inset-bottom, 0px)) !important; }
-    .modal-overlay.blk > .modal-box[style*="display:flex"] div[style*="overflow-y:auto"] + .btn:last-child { position: absolute !important; left: 0; right: 0; bottom: calc(88px + env(safe-area-inset-bottom, 0px)); margin: 0 !important; z-index: 3; }
+    .modal-overlay.blk > .modal-box[style*="display:flex"] div:is([style*="overflow-y:auto"],[style*="overflow-y: auto"]) { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)) !important; }
+    .modal-overlay.blk > .modal-box[style*="display:flex"] div:has(> div:is([style*="overflow-y:auto"],[style*="overflow-y: auto"]) + .btn:last-child) { position: relative; }
+    .modal-overlay.blk > .modal-box[style*="display:flex"] div:is([style*="overflow-y:auto"],[style*="overflow-y: auto"]):has(+ .btn:last-child) { padding-bottom: calc(160px + env(safe-area-inset-bottom, 0px)) !important; }
+    .modal-overlay.blk > .modal-box[style*="display:flex"] div:is([style*="overflow-y:auto"],[style*="overflow-y: auto"]) + .btn:last-child { position: absolute !important; left: 0; right: 0; bottom: calc(88px + env(safe-area-inset-bottom, 0px)); margin: 0 !important; z-index: 3; }
     /* Letra igual que en Inicio */
     .kpi-title, .modal-box label:not([style*="display:flex"]):not([style*="display: flex"]) { text-transform: uppercase; letter-spacing: 1px; font-size: 0.66rem; font-weight: 800; color: var(--text-dim); }
     h3 { font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: -0.2px; }
@@ -1387,7 +1387,7 @@
 
       <div id="mw-tab-reg" style="flex:1; display:flex; flex-direction:column; min-height:0; margin-top:12px;">
         <div id="reg-scroll" style="flex:1; overflow-y:auto; min-height:0; padding-right:2px;"></div>
-        <button class="btn btn-ok" onclick="saveRegistro()" style="margin-top:10px; flex-shrink:0;">Guardar</button>
+        <button id="reg-fab" onclick="saveRegistro()" aria-label="Guardar" style="display:none; position:fixed; right:18px; bottom:calc(92px + env(safe-area-inset-bottom, 0px)); width:58px; height:58px; border-radius:50%; border:none; background:var(--accent); color:#fff; align-items:center; justify-content:center; z-index:1950; box-shadow:0 6px 18px #0009;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
       </div>
 
       <div id="mw-tab-evo" class="hidden" style="flex:1; display:flex; flex-direction:column; min-height:0; margin-top:12px;">
@@ -4714,6 +4714,16 @@
         if (v) regType(v.dataset.k);
       });
     }
+    // V5.13: bolita flotante de Guardar; se oculta cuando el botón grande del final está a la vista
+    let regFabVisible = true;
+    function regFabUpdate() {
+      const f = document.getElementById('reg-fab'), t = document.getElementById('mw-tab-reg');
+      if (f && t) f.style.display = (!t.classList.contains('hidden') && regFabVisible) ? 'flex' : 'none';
+    }
+    function regFabWatch(box, end) {
+      if (!('IntersectionObserver' in window)) return;
+      new IntersectionObserver(es => { regFabVisible = !es[0].isIntersecting; regFabUpdate(); }, { root: box, threshold: 0.6 }).observe(end);
+    }
     function renderRegistrar() {
       const box = document.getElementById('reg-scroll');
       if (!box) return;
@@ -4725,6 +4735,14 @@
           + pair('shoulders', 'chest') + pair('armLeftFlexed', 'armRightFlexed') + pair('armLeftRelaxed', 'armRightRelaxed')
           + pair('waist', 'hips') + pair('thighLeft', 'thighRight') + pair('calfLeft', 'calfRight');
         bindRegistrar(box);
+      }
+      if (!document.getElementById('reg-save-end')) {
+        const end = document.createElement('div');
+        end.id = 'reg-save-end';
+        end.style.cssText = 'padding:6px 0 0;';
+        end.innerHTML = '<button class="btn btn-ok" onclick="saveRegistro()" style="width:100%;">Guardar</button>';
+        box.appendChild(end);
+        regFabWatch(box, end);
       }
       REG_FIELDS.forEach(f => { if (f) paintRegCell(f.key); });
       const h = document.getElementById('reg-height');
@@ -4894,6 +4912,7 @@
       document.getElementById('btn-mwtab-evo').classList.toggle('active', tab === 'evo');
       document.getElementById('btn-mwtab-fot').classList.toggle('active', tab === 'fot');
       document.getElementById('mw-date-row').style.display = tab === 'reg' ? 'flex' : 'none';
+      regFabUpdate();
       if (tab === 'reg') regOnDate(); else if (tab === 'evo') renderEvo(); else renderPhotosTab();
     }
     // ===== V4.86: FOTOS DE PROGRESO =====
