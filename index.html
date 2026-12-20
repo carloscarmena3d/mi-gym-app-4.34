@@ -42,7 +42,7 @@
   <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
   
-  <title>Mi Gym App V5.13</title>
+  <title>Mi Gym App V5.14</title>
   <style>
     :root {
       --bg-color: #0b132b;    /* Azul oscuro profundo */
@@ -2009,7 +2009,7 @@
         <p style="font-size:0.75rem; color:var(--text-dim); margin:8px 0 0; line-height:1.4;">Quita el fondo animado, las animaciones y los desenfoques, y reduce al mínimo lo que la app hace en segundo plano. Todo sigue funcionando y tus datos y la copia en la nube no cambian.</p>
       </div>
       <button class="btn btn-secondary" style="margin-bottom:10px; font-size:0.9rem;" onclick="openMergeBilbo()">Unir ejercicio Bilbo con el normal</button>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V5.13</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V5.14</p>
     </div>
   </div>
 
@@ -5389,13 +5389,14 @@
     function rpDow(iso) { return new Date(iso + 'T12:00:00').toLocaleDateString('es-ES', { weekday: 'short' }); }
     function rpAvg(a) { return a.length ? a.reduce((x, y) => x + y, 0) / a.length : null; }
     function rpRange() {
-      const t = todayISO();
+      // V5.14: el reporte termina AYER; hoy cuenta para el siguiente
+      const t = rpDayAdd(todayISO(), -1);
       if (rp.period === 'last') { const lr = db.lastReport; return lr && lr.to ? { from: rpDayAdd(lr.to, 1), to: t } : null; }
       if (rp.period === 'custom') return rp.from && rp.to && rp.from <= rp.to ? { from: rp.from, to: rp.to } : null;
       return { from: rpDayAdd(t, -(rp.period - 1)), to: t };
     }
     function openReport() {
-      const t = todayISO();
+      const t = rpDayAdd(todayISO(), -1);
       if (!rp.from) { rp.from = rpDayAdd(t, -13); rp.to = t; }
       rp.text = ''; rp.marked = false;
       document.getElementById('rp-out').classList.add('hidden');
