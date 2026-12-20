@@ -42,7 +42,7 @@
   <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
   
-  <title>Mi Gym App V5.12</title>
+  <title>Mi Gym App V5.13</title>
   <style>
     :root {
       --bg-color: #0b132b;    /* Azul oscuro profundo */
@@ -852,9 +852,9 @@
     #timer-screen .time-adjust-bar .btn-time-adj.tr-reset svg { width: 18px; height: 18px; }
     /* Bloques (Nutrición, Actividad, Progreso, Calendario): el contenido sigue hasta abajo por detrás del menú */
     .modal-overlay.blk > .modal-box[style*="display:flex"] { padding-bottom: 0; }
-    .modal-overlay.blk > .modal-box[style*="display:flex"] div[style*="overflow-y:auto"] { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
+    .modal-overlay.blk > .modal-box[style*="display:flex"] div[style*="overflow-y:auto"] { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)) !important; }
     .modal-overlay.blk > .modal-box[style*="display:flex"] div:has(> div[style*="overflow-y:auto"] + .btn:last-child) { position: relative; }
-    .modal-overlay.blk > .modal-box[style*="display:flex"] div[style*="overflow-y:auto"]:has(+ .btn:last-child) { padding-bottom: calc(160px + env(safe-area-inset-bottom, 0px)); }
+    .modal-overlay.blk > .modal-box[style*="display:flex"] div[style*="overflow-y:auto"]:has(+ .btn:last-child) { padding-bottom: calc(160px + env(safe-area-inset-bottom, 0px)) !important; }
     .modal-overlay.blk > .modal-box[style*="display:flex"] div[style*="overflow-y:auto"] + .btn:last-child { position: absolute !important; left: 0; right: 0; bottom: calc(88px + env(safe-area-inset-bottom, 0px)); margin: 0 !important; z-index: 3; }
     /* Letra igual que en Inicio */
     .kpi-title, .modal-box label:not([style*="display:flex"]):not([style*="display: flex"]) { text-transform: uppercase; letter-spacing: 1px; font-size: 0.66rem; font-weight: 800; color: var(--text-dim); }
@@ -2009,7 +2009,7 @@
         <p style="font-size:0.75rem; color:var(--text-dim); margin:8px 0 0; line-height:1.4;">Quita el fondo animado, las animaciones y los desenfoques, y reduce al mínimo lo que la app hace en segundo plano. Todo sigue funcionando y tus datos y la copia en la nube no cambian.</p>
       </div>
       <button class="btn btn-secondary" style="margin-bottom:10px; font-size:0.9rem;" onclick="openMergeBilbo()">Unir ejercicio Bilbo con el normal</button>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V5.12</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V5.13</p>
     </div>
   </div>
 
