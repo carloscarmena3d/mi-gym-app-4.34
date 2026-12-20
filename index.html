@@ -42,7 +42,7 @@
   <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
   
-  <title>Mi Gym App V5.15</title>
+  <title>Mi Gym App V5.16</title>
   <style>
     :root {
       --bg-color: #0b132b;    /* Azul oscuro profundo */
@@ -1551,6 +1551,7 @@
       <div id="rp-range" style="font-size:0.8rem; color:var(--text-dim); margin:8px 0;"></div>
       <div style="font-size:0.8rem; color:var(--text-dim); margin:8px 0 6px;">¿Cuánto has cumplido el plan de nutrición? (1 = nada, 5 = todo)</div>
       <div id="rp-nut" style="display:flex; gap:6px;"></div>
+      <label style="display:flex; align-items:center; gap:10px; font-size:0.88rem; margin:12px 0 0;"><input type="checkbox" id="rp-simple" style="width:20px; height:20px; margin:0; flex-shrink:0;"> Reporte sencillo (peso, medidas, entrenos, pasos y nota de nutrición)</label>
       <label style="display:flex; align-items:center; gap:10px; font-size:0.88rem; margin:12px 0 0;"><input type="checkbox" id="rp-prog" style="width:20px; height:20px; margin:0; flex-shrink:0;"> Incluir progresión y comparativas con el periodo anterior</label>
       <button class="btn btn-ok" id="rp-gen" onclick="rpGenerate()" style="margin-top:12px;">Generar reporte</button>
       <div id="rp-out" class="hidden" style="margin-top:12px;">
@@ -2009,7 +2010,7 @@
         <p style="font-size:0.75rem; color:var(--text-dim); margin:8px 0 0; line-height:1.4;">Quita el fondo animado, las animaciones y los desenfoques, y reduce al mínimo lo que la app hace en segundo plano. Todo sigue funcionando y tus datos y la copia en la nube no cambian.</p>
       </div>
       <button class="btn btn-secondary" style="margin-bottom:10px; font-size:0.9rem;" onclick="openMergeBilbo()">Unir ejercicio Bilbo con el normal</button>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V5.15</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V5.16</p>
     </div>
   </div>
 
@@ -5430,6 +5431,51 @@
       });
       return out;
     }
+    // V5.16: reporte sencillo (sin pesos por ejercicio, calorías ni detalles)
+    function buildReportSimple() {
+      const r = rpRange(), a = r.from, b = r.to, n = rpDays(a, b);
+      const shiftM = rp.period !== 'custom', am = shiftM ? rpDayAdd(a, 1) : a, bm = shiftM ? rpDayAdd(b, 1) : b;
+      const L = [];
+      L.push('# Reporte sencillo de entrenamiento (MiGymApp)');
+      L.push('Periodo: del ' + formatDate(a) + ' al ' + formatDate(b) + ' (' + n + ' días). Generado el ' + formatDate(todayISO()) + '.');
+      const ph = getPhaseForDate(b);
+      if (ph) L.push('Fase: ' + PHASE_INFO[ph.type].label + ' (desde ' + formatDate(ph.start) + ').');
+      L.push('');
+      L.push('## Peso');
+      const bw = (db.bodyWeight || []).filter(x => x && rpDate(x.date) && parseFloat(x.weight) > 0).sort((x, y) => rpDate(x.date).localeCompare(rpDate(y.date)));
+      const wIn = bw.filter(x => rpIn(x.date, am, bm)), bef = bw.filter(x => rpDate(x.date) < am);
+      if (wIn.length) {
+        const l = wIn[wIn.length - 1], f = wIn.length > 1 ? wIn[0] : (bef.length ? bef[bef.length - 1] : null);
+        L.push('- Último peso: ' + rpNum(l.weight) + ' kg (' + formatDate(l.date) + ')' + (f ? '. Cambio frente a ' + formatDate(f.date) + ' (' + rpNum(f.weight) + ' kg): ' + rpSg(parseFloat(l.weight) - parseFloat(f.weight)) + ' kg.' : '.'));
+      } else L.push('- Sin registros de peso en el periodo.');
+      L.push('');
+      L.push('## Medidas');
+      const ml = rpMeasureLines(am, bm, false);
+      if (ml.length) ml.forEach(x => L.push(x)); else L.push('- Sin medidas registradas en el periodo.');
+      L.push('');
+      L.push('## Entrenamientos');
+      const allW = (db.workouts || []).filter(w => w && rpDate(w.date)).slice().sort((x, y) => rpDate(x.date).localeCompare(rpDate(y.date)));
+      const wk = allW.filter(w => rpIn(w.date, a, b));
+      L.push('- Días entrenados: ' + new Set(wk.map(w => rpDate(w.date))).size + ' de ' + n + ' (' + wk.length + ' sesiones).');
+      wk.forEach(w => {
+        const prev = allW.filter(x => x !== w && x.name === w.name && (rpDate(x.date) < rpDate(w.date) || (rpDate(x.date) === rpDate(w.date) && allW.indexOf(x) < allW.indexOf(w)))).pop();
+        let prog = 'sin sesión anterior igual para comparar';
+        if (prev && Number(prev.volume) > 0 && Number(w.volume) > 0) { const pc = (w.volume - prev.volume) * 100 / prev.volume; prog = Math.abs(pc) < 2 ? 'progresión igual que la anterior' : (pc > 0 ? 'progresión al alza (' : 'progresión a la baja (') + rpSg(pc) + ' % de volumen)'; }
+        L.push('  - ' + formatDate(w.date) + ' (' + rpDow(rpDate(w.date)) + '): ' + (w.name || 'Entrenamiento') + ' — ' + prog + '.');
+      });
+      L.push('');
+      L.push('## Pasos');
+      try { stepsLoadCache(); } catch (e) {}
+      const sd = (typeof stepsData !== 'undefined' ? stepsData || [] : []).filter(x => x.day >= a && x.day <= b).sort((x, y) => x.day.localeCompare(y.day));
+      if (sd.length) {
+        sd.forEach(x => L.push('  - ' + formatDate(x.day) + ' (' + rpDow(x.day) + '): ' + x.steps.toLocaleString('es-ES')));
+        L.push('- Media diaria: ' + Math.round(rpAvg(sd.map(x => x.steps))).toLocaleString('es-ES') + ' pasos (' + sd.length + ' días con datos).');
+      } else L.push('- Sin datos de pasos en el periodo.');
+      L.push('');
+      L.push('## Nutrición');
+      L.push('- Cumplimiento del plan (1 = nada, 5 = 100 %): ' + (rp.nutrition ? rp.nutrition + ' de 5' : 'no indicado') + '.');
+      return L.join('\n').trim();
+    }
     function buildReport() {
       const r = rpRange(), a = r.from, b = r.to, n = rpDays(a, b), cmp = rp.progression;
       const pb = rpDayAdd(a, -1), pa = rpDayAdd(a, -n);
@@ -5542,7 +5588,7 @@
       try { await stepsRefresh(false); } catch (e) {}
       try {
         rp.progression = document.getElementById('rp-prog').checked;
-        rp.text = buildReport(); rp.marked = false; rp.range = r;
+        rp.simple = !!document.getElementById('rp-simple').checked; rp.text = rp.simple ? buildReportSimple() : buildReport(); rp.marked = false; rp.range = r;
         document.getElementById('rp-text').value = rp.text;
         document.getElementById('rp-out').classList.remove('hidden');
         document.getElementById('rp-text').scrollIntoView({ block: 'nearest' });
