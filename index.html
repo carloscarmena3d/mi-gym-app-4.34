@@ -42,7 +42,7 @@
   <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
   
-  <title>Mi Gym App V5.16</title>
+  <title>Mi Gym App V5.17</title>
   <style>
     :root {
       --bg-color: #0b132b;    /* Azul oscuro profundo */
@@ -856,6 +856,9 @@
     .modal-overlay.blk > .modal-box[style*="display:flex"] div:has(> div:is([style*="overflow-y:auto"],[style*="overflow-y: auto"]) + .btn:last-child) { position: relative; }
     .modal-overlay.blk > .modal-box[style*="display:flex"] div:is([style*="overflow-y:auto"],[style*="overflow-y: auto"]):has(+ .btn:last-child) { padding-bottom: calc(160px + env(safe-area-inset-bottom, 0px)) !important; }
     .modal-overlay.blk > .modal-box[style*="display:flex"] div:is([style*="overflow-y:auto"],[style*="overflow-y: auto"]) + .btn:last-child { position: absolute !important; left: 0; right: 0; bottom: calc(88px + env(safe-area-inset-bottom, 0px)); margin: 0 !important; z-index: 3; }
+    /* V5.17: ningún pop-up se desplaza en horizontal; los botones en fila se encogen en vez de salirse */
+    .modal-box { overflow-x: hidden !important; }
+    .modal-box button, .modal-box .btn { min-width: 0; max-width: 100%; }
     /* Letra igual que en Inicio */
     .kpi-title, .modal-box label:not([style*="display:flex"]):not([style*="display: flex"]) { text-transform: uppercase; letter-spacing: 1px; font-size: 0.66rem; font-weight: 800; color: var(--text-dim); }
     h3 { font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: -0.2px; }
@@ -2010,7 +2013,7 @@
         <p style="font-size:0.75rem; color:var(--text-dim); margin:8px 0 0; line-height:1.4;">Quita el fondo animado, las animaciones y los desenfoques, y reduce al mínimo lo que la app hace en segundo plano. Todo sigue funcionando y tus datos y la copia en la nube no cambian.</p>
       </div>
       <button class="btn btn-secondary" style="margin-bottom:10px; font-size:0.9rem;" onclick="openMergeBilbo()">Unir ejercicio Bilbo con el normal</button>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V5.16</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V5.17</p>
     </div>
   </div>
 
@@ -2202,9 +2205,9 @@
   <div id="modal-phase" class="modal-overlay hidden">
     <div class="modal-box" style="padding:22px 18px;">
       <h3 style="margin-bottom:14px; text-align:center;">Fase actual</h3>
-      <div style="display:flex; justify-content:center; gap:10px; margin-bottom:14px;">
-        <button class="btn" id="phase-opt-volumen" onclick="pickPhaseType('volumen')" style="flex:none; width:auto; margin-top:0; display:flex; align-items:center; gap:6px; padding:9px 18px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"></path><path d="M15 7h6v6"></path></svg><span>Volumen</span></button>
-        <button class="btn" id="phase-opt-deficit" onclick="pickPhaseType('deficit')" style="flex:none; width:auto; margin-top:0; display:flex; align-items:center; gap:6px; padding:9px 18px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l6 6 4-4 8 8"></path><path d="M15 17h6v-6"></path></svg><span>Déficit</span></button>
+      <div style="display:flex; justify-content:center; gap:8px; margin-bottom:14px;">
+        <button class="btn" id="phase-opt-volumen" onclick="pickPhaseType('volumen')" style="flex:0 1 auto; width:auto; margin-top:0; display:flex; align-items:center; gap:6px; padding:9px 12px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"></path><path d="M15 7h6v6"></path></svg><span>Volumen</span></button>
+        <button class="btn" id="phase-opt-deficit" onclick="pickPhaseType('deficit')" style="flex:0 1 auto; width:auto; margin-top:0; display:flex; align-items:center; gap:6px; padding:9px 12px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l6 6 4-4 8 8"></path><path d="M15 17h6v-6"></path></svg><span>Déficit</span></button>
       </div>
       <label style="font-size:0.8rem; color:var(--text-dim);">Desde</label>
       <label id="phase-date-pill" style="position:relative; display:flex; align-items:center; gap:10px; height:46px; padding:0 14px; margin:4px 0 14px; background:var(--surface-1); border:1px solid var(--card-border); border-radius:12px; cursor:pointer; overflow:hidden;">
