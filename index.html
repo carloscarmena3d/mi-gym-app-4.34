@@ -42,7 +42,7 @@
   <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
   
-  <title>Mi Gym App V5.14</title>
+  <title>Mi Gym App V5.15</title>
   <style>
     :root {
       --bg-color: #0b132b;    /* Azul oscuro profundo */
@@ -2009,7 +2009,7 @@
         <p style="font-size:0.75rem; color:var(--text-dim); margin:8px 0 0; line-height:1.4;">Quita el fondo animado, las animaciones y los desenfoques, y reduce al mínimo lo que la app hace en segundo plano. Todo sigue funcionando y tus datos y la copia en la nube no cambian.</p>
       </div>
       <button class="btn btn-secondary" style="margin-bottom:10px; font-size:0.9rem;" onclick="openMergeBilbo()">Unir ejercicio Bilbo con el normal</button>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V5.14</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V5.15</p>
     </div>
   </div>
 
@@ -5433,6 +5433,8 @@
     function buildReport() {
       const r = rpRange(), a = r.from, b = r.to, n = rpDays(a, b), cmp = rp.progression;
       const pb = rpDayAdd(a, -1), pa = rpDayAdd(a, -n);
+      // V5.15: peso y medidas se toman por la mañana y valoran los días anteriores: su ventana acaba HOY (y no incluye el día de la medida anterior)
+      const shiftM = rp.period !== 'custom', am = shiftM ? rpDayAdd(a, 1) : a, bm = shiftM ? rpDayAdd(b, 1) : b;
       const L = [];
       L.push('# Reporte de entrenamiento (MiGymApp)');
       L.push('Periodo: del ' + formatDate(a) + ' al ' + formatDate(b) + ' (' + n + ' días). Generado el ' + formatDate(todayISO()) + '.');
@@ -5456,18 +5458,20 @@
       L.push('');
       // peso
       L.push('## Peso corporal');
+      if (shiftM) L.push('(Peso y medidas: del ' + formatDate(am) + ' al ' + formatDate(bm) + '. Se toman por la mañana nada más levantarse, así que reflejan el trabajo de los días del periodo; el entrenamiento, pasos y dieta de ese mismo día no cuentan.)');
       const bw = (db.bodyWeight || []).filter(x => x && rpDate(x.date) && parseFloat(x.weight) > 0).sort((x, y) => rpDate(x.date).localeCompare(rpDate(y.date)));
-      const wIn = bw.filter(x => rpIn(x.date, a, b));
+      const wIn = bw.filter(x => rpIn(x.date, am, bm));
       if (wIn.length) {
         const f = wIn[0], l = wIn[wIn.length - 1], av = rpAvg(wIn.map(x => parseFloat(x.weight)));
         L.push('- ' + wIn.length + ' registros. Primero: ' + rpNum(f.weight) + ' kg (' + formatDate(f.date) + '). Último: ' + rpNum(l.weight) + ' kg (' + formatDate(l.date) + '). Cambio: ' + rpSg(l.weight - f.weight) + ' kg. Media: ' + rpNum(av) + ' kg.');
-        const bef = bw.filter(x => rpDate(x.date) < a);
+        const bef = bw.filter(x => rpDate(x.date) < am);
+        if (wIn.length === 1 && bef.length) { const pl = bef[bef.length - 1]; L.push('- Cambio frente a la pesada anterior (' + formatDate(pl.date) + ', ' + rpNum(pl.weight) + ' kg): ' + rpSg(parseFloat(wIn[0].weight) - parseFloat(pl.weight)) + ' kg.'); }
         if (cmp && bef.length) { const pv = bw.filter(x => rpIn(x.date, pa, pb)); L.push('- Antes del periodo: último peso ' + rpNum(bef[bef.length - 1].weight) + ' kg (' + formatDate(bef[bef.length - 1].date) + ')' + (pv.length ? '; media del periodo anterior ' + rpNum(rpAvg(pv.map(x => parseFloat(x.weight)))) + ' kg (' + rpSg(av - rpAvg(pv.map(x => parseFloat(x.weight)))) + ' kg).' : '.')); }
       } else L.push('- Sin registros de peso en el periodo' + (bw.length ? '. Último conocido: ' + rpNum(bw[bw.length - 1].weight) + ' kg (' + formatDate(bw[bw.length - 1].date) + ').' : '.'));
       L.push('');
       // medidas
       L.push('## Medidas');
-      const ml = rpMeasureLines(a, b, cmp);
+      const ml = rpMeasureLines(am, bm, cmp);
       if (ml.length) ml.forEach(x => L.push(x)); else L.push('- Sin medidas registradas en el periodo.');
       L.push('');
       // entrenos
