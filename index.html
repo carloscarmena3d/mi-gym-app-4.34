@@ -42,7 +42,7 @@
   <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
   
-  <title>Mi Gym App V5.17</title>
+  <title>Mi Gym App V5.18</title>
   <style>
     :root {
       --bg-color: #0b132b;    /* Azul oscuro profundo */
@@ -856,7 +856,7 @@
     .modal-overlay.blk > .modal-box[style*="display:flex"] div:has(> div:is([style*="overflow-y:auto"],[style*="overflow-y: auto"]) + .btn:last-child) { position: relative; }
     .modal-overlay.blk > .modal-box[style*="display:flex"] div:is([style*="overflow-y:auto"],[style*="overflow-y: auto"]):has(+ .btn:last-child) { padding-bottom: calc(160px + env(safe-area-inset-bottom, 0px)) !important; }
     .modal-overlay.blk > .modal-box[style*="display:flex"] div:is([style*="overflow-y:auto"],[style*="overflow-y: auto"]) + .btn:last-child { position: absolute !important; left: 0; right: 0; bottom: calc(88px + env(safe-area-inset-bottom, 0px)); margin: 0 !important; z-index: 3; }
-    /* V5.17: ningún pop-up se desplaza en horizontal; los botones en fila se encogen en vez de salirse */
+    /* V5.18: ningún pop-up se desplaza en horizontal; los botones en fila se encogen en vez de salirse */
     .modal-box { overflow-x: hidden !important; }
     .modal-box button, .modal-box .btn { min-width: 0; max-width: 100%; }
     /* Letra igual que en Inicio */
@@ -2013,7 +2013,7 @@
         <p style="font-size:0.75rem; color:var(--text-dim); margin:8px 0 0; line-height:1.4;">Quita el fondo animado, las animaciones y los desenfoques, y reduce al mínimo lo que la app hace en segundo plano. Todo sigue funcionando y tus datos y la copia en la nube no cambian.</p>
       </div>
       <button class="btn btn-secondary" style="margin-bottom:10px; font-size:0.9rem;" onclick="openMergeBilbo()">Unir ejercicio Bilbo con el normal</button>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V5.17</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V5.18</p>
     </div>
   </div>
 
@@ -10553,7 +10553,7 @@ function openEditHistorySetModal(type, idx) {
                   <td>${log.rir}</td>
                   <td>${formatRPE(log.rpe)}</td>
                   <td>${techDot}</td>
-                  <td style="color:#ffffff; font-weight:bold;">${log.sb ? '<span style="color:var(--accent); font-size:0.75rem;">SB</span>' : fmtRM(setRM)}${trendBadge}</td>
+                  <td style="color:#ffffff; font-weight:bold;">${log.sb ? fmtRM(setRM) + '<span style="color:var(--accent); font-size:0.65rem; margin-left:2px;">B</span>' : fmtRM(setRM)}${trendBadge}</td>
                   <td style="color:var(--text-dim); font-size:0.72rem;">${restText}</td>
                   <td>${noteBtn}</td>
                 </tr>
@@ -10645,7 +10645,7 @@ function openEditHistorySetModal(type, idx) {
                     <td>${h.rir}</td>
                     <td>${formatRPE(h.rpe)}</td>
                     <td>${techDot}</td>
-                    <td style="color:#ffffff; font-weight:bold;">${h.sb ? '<span style="color:var(--accent); font-size:0.75rem;">SB</span>' : fmtRM(setRM)}${trendHtml(h, earlierS, h.set)}</td>
+                    <td style="color:#ffffff; font-weight:bold;">${h.sb ? fmtRM(setRM) + '<span style="color:var(--accent); font-size:0.65rem; margin-left:2px;">B</span>' : fmtRM(setRM)}${trendHtml(h, earlierS, h.set)}</td>
                     <td style="color:var(--text-dim); font-size:0.72rem;">${restText}</td>
                     <td>${noteBtn}</td>
                   </tr>
@@ -10730,7 +10730,7 @@ function openEditHistorySetModal(type, idx) {
                     <span>RIR: <span style="color:white;">${log.rir}</span></span>
                     <span>RPE: <span style="color:white;">${formatRPE(log.rpe)}</span></span>
                     <span>Téc: ${techDot}</span>
-                    ${log.sb ? '' : `<span>RM: <strong style="color:#ffffff;">${fmtRM(setRM)}kg</strong></span>`}
+                    ${log.sb ? `<span>RMB: <strong style="color:var(--accent);">${fmtRM(setRM)}kg</strong></span>` : `<span>RM: <strong style="color:#ffffff;">${fmtRM(setRM)}kg</strong></span>`}
                   </div>
                 </div>
               `;
@@ -10865,7 +10865,7 @@ function openEditHistorySetModal(type, idx) {
                       <span>RIR: <span style="color:white;">${h.rir}</span></span>
                       <span>RPE: <span style="color:white;">${formatRPE(h.rpe)}</span></span>
                       <span>Téc: ${techDot}</span>
-                      ${h.sb ? '' : `<span>RM: <strong style="color:#ffffff;">${fmtRM(setRM)}kg</strong></span>`}
+                      ${h.sb ? `<span>RMB: <strong style="color:var(--accent);">${fmtRM(setRM)}kg</strong></span>` : `<span>RM: <strong style="color:#ffffff;">${fmtRM(setRM)}kg</strong></span>`}
                     </div>
                   </div>
                 `;
