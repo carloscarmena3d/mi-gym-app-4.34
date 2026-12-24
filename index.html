@@ -42,7 +42,7 @@
   <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
   
-  <title>Mi Gym App V5.21</title>
+  <title>Mi Gym App V5.22</title>
   <style>
     :root {
       --bg-color: #0b132b;    /* Azul oscuro profundo */
@@ -1408,9 +1408,13 @@
 
       <div id="mw-tab-fot" class="hidden" style="flex:1; display:flex; flex-direction:column; min-height:0; margin-top:12px;">
         <div style="display:flex; gap:8px; flex-shrink:0;">
-          <button class="btn btn-ok btn-small" style="flex:1; margin:0; display:flex; align-items:center; justify-content:center;" onclick="photoPick('cam')">Foto</button>
+          <button class="btn btn-ok btn-small" style="flex:1; margin:0; display:flex; align-items:center; justify-content:center;" onclick="photoCamOpen()">Foto</button>
           <button class="btn btn-secondary btn-small" style="flex:1; margin:0; display:flex; align-items:center; justify-content:center;" onclick="photoPick('gal')">Galería</button>
           <button class="btn btn-secondary btn-small" id="fot-compare-btn" style="flex:1; margin:0; display:none; align-items:center; justify-content:center; gap:6px;" onclick="openPhotoCompare()">Comparar</button>
+        </div>
+        <div style="display:flex; gap:8px; flex-shrink:0; margin-top:8px;">
+          <button class="btn btn-secondary btn-small" style="flex:1; margin:0; display:flex; align-items:center; justify-content:center;" onclick="openPhotoTL()">Time-lapse</button>
+          <button class="btn btn-secondary btn-small" style="flex:1; margin:0; display:flex; align-items:center; justify-content:center;" onclick="openPhotoMore()">Más</button>
         </div>
         <div id="fot-info" style="font-size:0.8rem; color:var(--text-dim); text-align:center; margin:8px 0 0; flex-shrink:0;"></div>
         <div id="fot-grid" style="flex:1; overflow-y:auto; min-height:0; padding-right:2px;"></div>
@@ -1430,7 +1434,7 @@
       <p style="text-align:center; font-size:0.8rem; color:var(--text-dim); margin:0 0 10px;">Marca las que quieres guardar en la app. Las demás no se guardan en la app.</p>
       <div id="photo-add-list" style="flex:1; overflow-y:auto; min-height:0;"></div>
       <div style="display:flex; gap:8px; margin:6px 0;">
-        <button class="btn btn-secondary btn-small" style="flex:1; margin:0; display:flex; align-items:center; justify-content:center;" onclick="photoPick('cam')">Otra foto</button>
+        <button class="btn btn-secondary btn-small" style="flex:1; margin:0; display:flex; align-items:center; justify-content:center;" onclick="photoCamOpen()">Otra foto</button>
         <button class="btn btn-secondary btn-small" style="flex:1; margin:0; display:flex; align-items:center; justify-content:center;" onclick="photoPick('gal')">Galería</button>
       </div>
       <label style="display:flex; align-items:center; gap:10px; font-size:0.88rem; margin:8px 0 0;"><input type="checkbox" id="photo-opt-cloud" checked style="width:20px; height:20px; margin:0; flex-shrink:0;"> Subir a la nube (versión reducida)</label>
@@ -1457,6 +1461,11 @@
         <input type="date" id="pv-date" onchange="photoViewEdit()" style="flex:1; min-width:0; margin:0;">
         <select id="pv-tag" onchange="photoViewEdit()" style="flex:1; min-width:0; margin:0;"></select>
       </div>
+      <div style="display:flex; align-items:center; gap:8px; margin-top:8px;">
+        <div id="pv-al-state" style="flex:1; font-size:0.8rem; color:var(--text-dim);"></div>
+        <button class="btn btn-secondary btn-small" style="margin:0;" onclick="openPhotoAlign(photoViewId)">Alinear / ajustar</button>
+      </div>
+      <label id="pv-main-row" style="display:none; align-items:center; gap:10px; font-size:0.85rem; margin:8px 0 0;"><input type="checkbox" id="pv-main" onchange="photoViewMain(this.checked)" style="width:20px; height:20px; margin:0; flex-shrink:0;"> Foto principal de este día en el time-lapse</label>
       <div id="pv-cloud-state" style="text-align:center; font-size:0.8rem; color:var(--text-dim); margin-top:10px;"></div>
       <button class="btn btn-secondary" id="pv-cloud-btn" onclick="photoViewCloudToggle()"></button>
       <button class="btn btn-secondary" onclick="photoViewDelete()" style="color:var(--red);">Eliminar foto</button>
@@ -1477,6 +1486,72 @@
       </div>
     </div>
   </div>
+
+  <!-- V5.22: FOTOS IGUALADAS (cámara con silueta, alinear, time-lapse, copia) -->
+  <div id="modal-photo-cam" class="modal-overlay hidden" style="padding:0; background:#000; backdrop-filter:none; -webkit-backdrop-filter:none; flex-direction:column; align-items:stretch; justify-content:flex-start;">
+    <div id="pcam-poses" style="display:flex; gap:6px; overflow-x:auto; padding:calc(8px + env(safe-area-inset-top)) 10px 6px; flex-shrink:0;"></div>
+    <div style="flex:1; min-height:0; display:flex; align-items:center; justify-content:center;">
+      <div id="pcam-box" style="position:relative; height:100%; aspect-ratio:3/5; max-width:100%; overflow:hidden; background:#111;">
+        <video id="pcam-v" playsinline muted autoplay style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover;"></video>
+        <canvas id="pcam-g" width="450" height="750" style="position:absolute; inset:0; width:100%; height:100%; opacity:0.35; pointer-events:none;"></canvas>
+        <canvas id="pcam-l" width="450" height="750" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none;"></canvas>
+        <div id="pcam-n" style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:7rem; font-weight:800; color:#fff; text-shadow:0 0 20px #000; pointer-events:none;"></div>
+      </div>
+    </div>
+    <div id="pcam-msg" style="text-align:center; font-size:0.78rem; color:var(--text-dim); padding:6px 12px 0; flex-shrink:0;"></div>
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; padding:10px 10px calc(14px + env(safe-area-inset-bottom)); flex-shrink:0;">
+      <button class="btn btn-secondary btn-small" style="margin:0;" onclick="closeModal('modal-photo-cam')">Cerrar</button>
+      <button class="btn btn-secondary btn-small" id="pcam-t" style="margin:0;" onclick="photoCamTimer()">Retardo: no</button>
+      <button id="pcam-s" aria-label="Hacer foto" onclick="photoCamShoot()" style="width:68px; height:68px; border-radius:50%; border:4px solid #fff; background:var(--accent); padding:0; flex-shrink:0;"></button>
+      <button class="btn btn-secondary btn-small" style="margin:0;" onclick="photoCamFlip()">Girar</button>
+    </div>
+  </div>
+
+  <div id="modal-photo-align" class="modal-overlay hidden">
+    <div class="modal-box" style="max-height:94vh; display:flex; flex-direction:column;">
+      <button class="modal-close" aria-label="Cerrar" onclick="closeModal('modal-photo-align')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      <h2>Alinear foto</h2>
+      <div id="pa-st" style="font-size:0.8rem; color:var(--text-dim); min-height:18px;"></div>
+      <div id="pa-wrap" style="position:relative; margin:6px auto; aspect-ratio:3/5; height:min(50vh, 500px); background:#16181c; border-radius:12px; overflow:hidden; touch-action:none; flex-shrink:0;">
+        <canvas id="pa-c" width="450" height="750" style="position:absolute; inset:0; width:100%; height:100%;"></canvas>
+        <canvas id="pa-o" width="450" height="750" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none;"></canvas>
+      </div>
+      <div style="text-align:center; font-size:0.75rem; color:var(--text-dim);">Arrastra para mover · dos dedos para hacer zoom</div>
+      <select id="pa-pose" onchange="photoAlignPose(this.value)" style="margin:8px 0 0;"></select>
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <button class="btn btn-secondary btn-small" style="flex:1; margin:0;" onclick="photoAlignAuto()">Detectar otra vez</button>
+        <button class="btn btn-secondary btn-small" style="flex:1; margin:0;" onclick="photoAlignManual()">Marcar a mano</button>
+      </div>
+      <div id="pa-tip" style="font-size:0.8rem; color:var(--yellow); min-height:18px; margin-top:6px;"></div>
+      <button class="btn btn-ok" onclick="photoAlignSave()" style="margin-top:6px;">Guardar</button>
+    </div>
+  </div>
+
+  <div id="modal-photo-tl" class="modal-overlay hidden">
+    <div class="modal-box" style="max-height:94vh; display:flex; flex-direction:column;">
+      <button class="modal-close" aria-label="Cerrar" onclick="closeModal('modal-photo-tl')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      <h2>Time-lapse</h2>
+      <div id="tl-poses" style="display:flex; gap:6px; overflow-x:auto; flex-shrink:0; padding-bottom:6px;"></div>
+      <div id="tl-modes" style="display:flex; gap:6px; overflow-x:auto; flex-shrink:0; padding-bottom:6px;"></div>
+      <div id="tl-body" style="flex:1; min-height:0; overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <div id="modal-photo-more" class="modal-overlay hidden">
+    <div class="modal-box" style="max-height:92vh; overflow-y:auto;">
+      <button class="modal-close" aria-label="Cerrar" onclick="closeModal('modal-photo-more')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      <h2>Más opciones de fotos</h2>
+      <div style="font-size:0.8rem; color:var(--text-dim); margin-bottom:8px;">La detección de la pose se hace en el móvil: las fotos no se envían a ninguna IA ni servidor. Subir a la nube sigue siendo opcional, foto a foto.</div>
+      <div id="pm-align-box" style="margin-bottom:6px;"></div>
+      <button class="btn btn-secondary" onclick="photoBackupExport()">Guardar copia de las fotos en un archivo</button>
+      <button class="btn btn-secondary" onclick="document.getElementById('photo-in-bak').click()">Restaurar copia de fotos</button>
+      <button class="btn btn-secondary" onclick="document.getElementById('photo-in-zip').click()">Importar fotos históricas (ZIP)</button>
+      <progress id="pm-pr" value="0" max="1" style="width:100%; display:none; margin-top:8px; accent-color:var(--accent);"></progress>
+      <div id="pm-log" style="font-size:0.78rem; color:var(--text-dim); white-space:pre-wrap; max-height:140px; overflow:auto; margin-top:6px;"></div>
+    </div>
+  </div>
+  <input type="file" id="photo-in-bak" accept=".jsonl,.txt,application/json" class="hidden" onchange="photoBackupImport(this)">
+  <input type="file" id="photo-in-zip" accept=".zip,application/zip" class="hidden" onchange="photoZipImport(this)">
 
   <!-- V4.87: PASOS (rediseñado en V4.91: pestañas Resumen / Estadísticas y ajustes) -->
   <div id="modal-steps" class="modal-overlay blk hidden">
@@ -2020,7 +2095,7 @@
         <p style="font-size:0.75rem; color:var(--text-dim); margin:8px 0 0; line-height:1.4;">Quita el fondo animado, las animaciones y los desenfoques, y reduce al mínimo lo que la app hace en segundo plano. Todo sigue funcionando y tus datos y la copia en la nube no cambian.</p>
       </div>
       <button class="btn btn-secondary" style="margin-bottom:10px; font-size:0.9rem;" onclick="openMergeBilbo()">Unir ejercicio Bilbo con el normal</button>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V5.21</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V5.22</p>
     </div>
   </div>
 
@@ -3802,6 +3877,7 @@
       
       modal.classList.add('hidden');
       modal.style.zIndex = '';
+      if (id === 'modal-photo-cam') photoCamStop(); else if (id === 'modal-photo-tl') { tlStop(); phCacheClear(); } else if (id === 'modal-photo-align') PA = null;
       
       activeModalStack = activeModalStack.filter(mId => mId !== id);
       if (activeModalStack.length === 0) {
@@ -5064,7 +5140,7 @@
       if (!files.length) return;
       files.forEach(f => {
         const d = fromCam ? new Date() : new Date(f.lastModified || Date.now());
-        photoPending.push({ file: f, keep: true, date: todayISO(d), tag: '', cam: fromCam, url: URL.createObjectURL(f) });
+        photoPending.push({ file: f, keep: true, date: todayISO(d), pose: '', cam: fromCam, url: URL.createObjectURL(f) });
       });
       if (fromCam) document.getElementById('photo-opt-orig').checked = true;
       openModal('modal-photo-add');
@@ -5079,7 +5155,7 @@
             <label style="display:flex; align-items:center; gap:8px; font-size:0.9rem; font-weight:bold; margin:0;"><input type="checkbox" ${it.keep ? 'checked' : ''} onchange="photoPending[${i}].keep=this.checked; renderPhotoAdd()" style="width:20px; height:20px; margin:0;"> Guardar en la app</label>
             <div style="display:flex; gap:6px;">
               <input type="date" value="${it.date}" onchange="photoPending[${i}].date=this.value" style="flex:1; min-width:0; margin:0; padding:6px; font-size:0.85rem;">
-              <select onchange="photoPending[${i}].tag=this.value" style="flex:1; min-width:0; margin:0; padding:6px; font-size:0.85rem;">${PHOTO_TAGS.map(t => `<option value="${t}" ${t === it.tag ? 'selected' : ''}>${t || 'Sin etiqueta'}</option>`).join('')}</select>
+              <select onchange="photoPending[${i}].pose=this.value" style="flex:1; min-width:0; margin:0; padding:6px; font-size:0.85rem;">${photoPoseOptions(it.pose, 'Detectar la pose')}</select>
             </div>
           </div>
         </div>`).join('');
@@ -5104,7 +5180,7 @@
       btn.disabled = true;
       const wantCloud = document.getElementById('photo-opt-cloud').checked;
       const wantOrig = document.getElementById('photo-opt-orig').checked;
-      let saved = 0, failed = 0;
+      let saved = 0, failed = 0, noAlign = 0;
       try {
         for (let i = 0; i < photoPending.length; i++) {
           const it = photoPending[i];
@@ -5114,8 +5190,15 @@
           try {
             const b = await photoBuild(it.file);
             const id = photoNewId();
+            // V5.22: detectar la pose y los puntos en el móvil (si falla, la foto se guarda igual y se alinea después)
+            let pose = it.pose || '', pts = null;
+            btn.textContent = 'Detectando la pose ' + (i + 1) + '/' + photoPending.length + '…';
+            try { pts = await phDetect(b.med.blob); if (pts) { const cl = phClassify(pts, b.med.w, b.med.h); if (!pose) pose = cl.pose; } } catch (e) {}
+            if (!pts) noAlign++;
             await photoIdbPut({ id, med: b.med.blob, thumb: b.thumb });
-            photoList().push({ id, date: it.date || todayISO(), tag: it.tag || '', cl: wantCloud ? 'pend' : 'no', size: b.med.blob.size, w: b.med.w, h: b.med.h });
+            const meta = { id, date: it.date || todayISO(), tag: PH_TAG_OF[pose] || '', cl: wantCloud ? 'pend' : 'no', size: b.med.blob.size, w: b.med.w, h: b.med.h };
+            if (pose) meta.pose = pose; if (pts) meta.pts = pts;
+            photoList().push(meta);
             saved++;
           } catch (e) { failed++; }
         }
@@ -5126,6 +5209,7 @@
       }
       if (saved) showToast(saved + (saved === 1 ? ' foto guardada' : ' fotos guardadas'));
       if (failed) showToast('No se pudieron guardar ' + failed);
+      else if (noAlign) showToast('Guardadas, pero sin alinear (' + noAlign + '). Puedes alinearlas luego en Más.');
       renderPhotosTab();
       if (saved && wantCloud) photoSync();
     }
@@ -5137,7 +5221,7 @@
       const list = photoList().slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
       const bytes = list.reduce((s, p) => s + (p.size || 0), 0);
       document.getElementById('fot-info').textContent = list.length
-        ? list.length + (list.length === 1 ? ' foto' : ' fotos') + ' · ' + (bytes / 1048576).toFixed(1) + ' MB'
+        ? list.length + (list.length === 1 ? ' foto' : ' fotos') + ' · ' + (bytes / 1048576).toFixed(1) + ' MB' + (phPendingAlign().length ? ' · ' + phPendingAlign().length + ' sin alinear (Más → alinear)' : '')
         : 'Aún no hay fotos. Haz una o elígela de la galería.';
       document.getElementById('fot-compare-btn').style.display = list.length >= 2 ? '' : 'none';
       let html = '', last = null;
@@ -5146,7 +5230,7 @@
         html += `<div onclick="openPhotoView('${p.id}')" style="position:relative; aspect-ratio:3/4; background:var(--surface-1); border:1px solid var(--card-border); border-radius:10px; overflow:hidden; cursor:pointer;">
           <img data-pid="${p.id}" style="width:100%; height:100%; object-fit:cover; display:none;">
           <span data-ph="${p.id}" style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:0.7rem; color:var(--text-dim); text-align:center; padding:4px;">…</span>
-          ${p.tag ? `<span style="position:absolute; left:4px; bottom:4px; font-size:0.65rem; font-weight:bold; background:rgba(0,0,0,0.65); padding:2px 6px; border-radius:6px;">${p.tag}</span>` : ''}
+          ${photoPoseLabel(p) ? `<span style="position:absolute; left:4px; bottom:4px; font-size:0.65rem; font-weight:bold; background:rgba(0,0,0,0.65); padding:2px 6px; border-radius:6px;">${phEsc(photoPoseLabel(p))}</span>` : ''}
           ${p.cl === 'ok' ? `<span style="position:absolute; right:4px; top:4px; color:var(--green); background:rgba(0,0,0,0.55); border-radius:6px; padding:2px 4px; display:flex;">${PH_ICON.cloud}</span>` : ''}
         </div>`;
       });
@@ -5165,7 +5249,7 @@
       const p = photoList().find(x => x.id === id); if (!p) return;
       photoViewId = id;
       document.getElementById('pv-date').value = p.date;
-      document.getElementById('pv-tag').innerHTML = PHOTO_TAGS.map(t => `<option value="${t}" ${t === p.tag ? 'selected' : ''}>${t || 'Sin etiqueta'}</option>`).join('');
+      photoViewRefresh();
       document.getElementById('pv-img').style.visibility = 'hidden';
       document.getElementById('pv-msg').textContent = 'Cargando…';
       updatePhotoViewCloud();
@@ -5225,12 +5309,34 @@
       document.getElementById('pv-cloud-state').textContent = st;
       document.getElementById('pv-cloud-btn').textContent = p.cl === 'no' ? 'Subir a la nube' : 'Quitar de la nube';
     }
+    // Pose, estado del alineado y «foto principal» en la ventana de una foto
+    function photoViewRefresh() {
+      const p = photoList().find(x => x.id === photoViewId); if (!p) return;
+      const k = photoPose(p);
+      document.getElementById('pv-tag').innerHTML = photoPoseOptions(k || '', p.tag === 'Lado' && !k ? 'Lado (elige izquierdo o derecho)' : 'Sin pose');
+      document.getElementById('pv-al-state').innerHTML = p.pts ? (p.m ? 'Alineada (ajustada a mano)' : '<span style="color:var(--green);">Alineada</span>') : 'Sin alinear todavía';
+      const same = k && k !== 'otra' ? photoList().filter(x => x.date === p.date && photoPose(x) === k) : [];
+      const row = document.getElementById('pv-main-row');
+      row.style.display = same.length > 1 ? 'flex' : 'none';
+      if (same.length > 1) document.getElementById('pv-main').checked = phDays(k).some(x => x.id === p.id);
+    }
+    function photoViewMain(on) {
+      const p = photoList().find(x => x.id === photoViewId); if (!p) return;
+      const k = photoPose(p);
+      photoList().forEach(x => { if (x.date === p.date && photoPose(x) === k) delete x.main; });
+      if (on) p.main = true; else { const o = photoList().find(x => x.id !== p.id && x.date === p.date && photoPose(x) === k); if (o) o.main = true; }
+      saveDB(); phCacheClear(); photoViewRefresh();
+    }
     function photoViewEdit() {
       const p = photoList().find(x => x.id === photoViewId); if (!p) return;
       const d = document.getElementById('pv-date').value;
       if (d) p.date = d;
-      p.tag = document.getElementById('pv-tag').value;
-      saveDB(); renderPhotosTab();
+      const v = document.getElementById('pv-tag').value;
+      if (v !== (photoPose(p) || '')) {
+        if (v) p.pose = v; else delete p.pose;
+        delete p.m; delete p.main; if (v) phSetTagFromPose(p); else p.tag = '';
+      }
+      saveDB(); phCacheClear(); photoViewRefresh(); renderPhotosTab();
     }
     async function photoViewCloudToggle() {
       const p = photoList().find(x => x.id === photoViewId); if (!p) return;
@@ -5278,6 +5384,517 @@
         if (u) { im.src = u; im.style.visibility = 'visible'; msg.textContent = ''; } else msg.textContent = 'No disponible';
       }
     }
+
+    // ===== V5.22: FOTOS IGUALADAS (pose + alineado + time-lapse + cámara con silueta + copia) =====
+    // Campos NUEVOS y opcionales en db.photos[] (las fotos antiguas siguen valiendo tal cual):
+    //   pose: 'frente'|'espalda'|'perfil_izquierdo'|'perfil_derecho'|'espejo_torso'|'otra'
+    //   pts:  { '0':[x,y,v], '11':…, '12':…, '23':…, '24':…, '27':…, '28':… }  (nariz, hombros, caderas, tobillos; x,y en 0-1 sobre la foto)
+    //   m:    { s, tx, ty }  solo si se ajustó a mano; si no, el alineado se calcula siempre desde pts
+    //   main: true = foto principal de ese día y pose en el time-lapse;  hist: true = foto histórica importada
+    // La detección (MediaPipe Pose, carpeta /mediapipe/) se ejecuta en el móvil: las fotos no salen de él.
+    const PH_POSES = [['frente', 'Frente'], ['espalda', 'Espalda'], ['perfil_izquierdo', 'Perfil izquierdo'], ['perfil_derecho', 'Perfil derecho'], ['espejo_torso', 'Espejo'], ['otra', 'Otra']];
+    const PH_POSE_NAME = Object.fromEntries(PH_POSES);
+    const PH_TL_POSES = PH_POSES.slice(0, 5);
+    const PH_TAG_OF = { frente: 'Frente', espalda: 'Espalda', perfil_izquierdo: 'Lado', perfil_derecho: 'Lado' };
+    const PH_CW = 900, PH_CH = 1500, PH_BG = 'rgb(22,24,28)', PH_KEYS = [0, 11, 12, 23, 24, 27, 28];
+    function photoPose(p) { if (p.pose) return p.pose; if (p.tag === 'Frente') return 'frente'; if (p.tag === 'Espalda') return 'espalda'; return null; }
+    function photoPoseLabel(p) { const k = photoPose(p); return k ? PH_POSE_NAME[k] : (p.tag || ''); }
+    function photoPoseOptions(sel, emptyLabel) { return `<option value="">${emptyLabel}</option>` + PH_POSES.map(x => `<option value="${x[0]}" ${x[0] === sel ? 'selected' : ''}>${x[1]}</option>`).join(''); }
+    function phEsc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+    // --- Detección en el móvil ---
+    let phLm = null, phLmLoading = null;
+    async function phGetLandmarker() {
+      if (phLm) return phLm;
+      if (!phLmLoading) phLmLoading = (async () => {
+        const mod = await import('./mediapipe/vision_bundle.mjs');
+        const fs = await mod.FilesetResolver.forVisionTasks('./mediapipe/wasm');
+        phLm = await mod.PoseLandmarker.createFromOptions(fs, {
+          baseOptions: { modelAssetPath: './mediapipe/pose_landmarker_heavy.task', delegate: 'CPU' },
+          runningMode: 'IMAGE', numPoses: 1, minPoseDetectionConfidence: 0.4, minPosePresenceConfidence: 0.4
+        });
+        return phLm;
+      })();
+      try { return await phLmLoading; } catch (e) { phLmLoading = null; throw e; }
+    }
+    // Devuelve los puntos clave (0-1) o null si no hay cuerpo. Lanza error si el modelo no se puede cargar.
+    async function phDetect(blob) {
+      const bmp = await photoDecode(blob);
+      try {
+        const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+        const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+        c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+        const lm = await phGetLandmarker();
+        const r = lm.detect(c);
+        if (!r.landmarks || !r.landmarks[0]) return null;
+        const L = r.landmarks[0], pts = {};
+        PH_KEYS.forEach(i => { const q = L[i]; pts[i] = [q.x, q.y, q.visibility == null ? 1 : q.visibility]; });
+        return pts;
+      } finally { if (bmp.close) try { bmp.close(); } catch (e) {} }
+    }
+    function phClassify(pts, w, h) {
+      const P = i => pts[i];
+      const sw = Math.abs(P(11)[0] - P(12)[0]) * w;
+      const torso = Math.abs((P(11)[1] + P(12)[1]) / 2 - (P(23)[1] + P(24)[1]) / 2) * h;
+      const legs = Math.max(P(27)[2], P(28)[2]) > 0.5 && Math.min(P(27)[1], P(28)[1]) < 1.0;
+      const prof = (torso > 0 ? sw / torso : 9) < 0.45;
+      let pose, frontal = null;
+      if (prof) pose = P(0)[0] > (P(11)[0] + P(12)[0]) / 2 ? 'perfil_derecho' : 'perfil_izquierdo';
+      else { frontal = P(11)[0] > P(12)[0]; pose = frontal ? 'frente' : 'espalda'; }
+      if (!legs) pose = (!prof && frontal) ? 'espejo_torso' : 'otra';
+      return { pose, conf: Math.min(P(11)[2], P(12)[2], P(23)[2], P(24)[2]) };
+    }
+    // Matriz de alineado (escala uniforme + traslación) sobre un lienzo de 900 x 1500
+    function phMatrixFrom(pose, pts, w, h) {
+      const P = i => pts[i];
+      const sx = (P(11)[0] + P(12)[0]) / 2 * w, sy = (P(11)[1] + P(12)[1]) / 2 * h, hx = (P(23)[0] + P(24)[0]) / 2 * w, hy = (P(23)[1] + P(24)[1]) / 2 * h;
+      if (pose === 'espejo_torso') { const s = 560 / (Math.hypot(sx - hx, sy - hy) || 1); return { s, tx: 450 - s * (sx + hx) / 2, ty: 620 - s * sy }; }
+      const feet = Math.max(P(27)[1], P(28)[1]) * h, s = 1050 / Math.max(1, feet - sy);
+      return { s, tx: 450 - s * hx, ty: 280 - s * sy };
+    }
+    function phMatrix(p) { if (p.m) return p.m; if (!p.pts || !p.w) return null; try { return phMatrixFrom(photoPose(p) || 'frente', p.pts, p.w, p.h); } catch (e) { return null; } }
+    function phGuideYs(pose, list) {
+      if (pose === 'espejo_torso') return { sh: 620, hip: 1180, feet: null };
+      let hip = 760; const hs = [];
+      (list || []).forEach(p => { const m = phMatrix(p); if (m && p.pts) hs.push(m.s * ((p.pts[23][1] + p.pts[24][1]) / 2 * p.h) + m.ty); });
+      if (hs.length) hip = hs.reduce((a, b) => a + b, 0) / hs.length;
+      return { sh: 280, hip, feet: 1330 };
+    }
+    function phDrawAligned(ctx, bmp, m, k) {
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = PH_BG; ctx.fillRect(0, 0, PH_CW * k, PH_CH * k);
+      ctx.setTransform(m.s * k, 0, 0, m.s * k, m.tx * k, m.ty * k); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(bmp, 0, 0); ctx.restore();
+    }
+    // Imagen alineada como lienzo (k = factor sobre 900x1500), con caché pequeña
+    const phCache = new Map();
+    function phCacheClear() { phCache.clear(); }
+    async function phAligned(p, k) {
+      const m = phMatrix(p); if (!m) return null;
+      const key = p.id + '|' + k + '|' + m.s.toFixed(4) + '|' + m.tx.toFixed(1) + '|' + m.ty.toFixed(1);
+      if (phCache.has(key)) return phCache.get(key);
+      const rec = await photoEnsureLocal(p); if (!rec) return null;
+      const bmp = await createImageBitmap(rec.med);
+      // La matriz está en píxeles de la imagen guardada (p.w x p.h); si el bitmap tiene otro tamaño, se reescala
+      const f = bmp.width ? p.w / bmp.width : 1;
+      const c = document.createElement('canvas'); c.width = Math.round(PH_CW * k); c.height = Math.round(PH_CH * k);
+      const ctx = c.getContext('2d');
+      phDrawAligned(ctx, bmp, { s: m.s * f, tx: m.tx, ty: m.ty }, k);
+      if (bmp.close) bmp.close();
+      phCache.set(key, c); if (phCache.size > 90) phCache.delete(phCache.keys().next().value);
+      return c;
+    }
+    function phWeightOn(iso) {
+      let exact = null, best = null, bd = '';
+      (db.bodyWeight || []).forEach(x => { const d = normalizeDate(x.date); if (d === iso) exact = +x.weight; if (d < iso && d >= bd) { best = +x.weight; bd = d; } });
+      return exact != null ? fmt1(exact) + ' kg' : (best != null ? '≈ ' + fmt1(best) + ' kg' : '');
+    }
+    // Foto principal de cada día y pose (la marcada, o la primera)
+    function phDays(pose) {
+      const m = new Map();
+      photoList().filter(p => photoPose(p) === pose && p.pts && phMatrix(p)).forEach(p => {
+        const cur = m.get(p.date); if (!cur || (p.main && !cur.main)) m.set(p.date, p);
+      });
+      return [...m.values()].sort((a, b) => a.date.localeCompare(b.date));
+    }
+    function phSetTagFromPose(p) { p.tag = PH_TAG_OF[p.pose] || (p.pose ? '' : p.tag); }
+
+    // --- Alinear fotos que aún no lo están (antiguas o sin detección) ---
+    let phAlignBusy = false;
+    function phPendingAlign() { return photoList().filter(p => !p.pts); }
+    async function phAlignPending() {
+      if (phAlignBusy) return; phAlignBusy = true;
+      const log = document.getElementById('pm-log'), pr = document.getElementById('pm-pr');
+      const list = phPendingAlign(); let ok = 0, fail = 0; pr.style.display = ''; pr.max = list.length || 1;
+      try {
+        for (let i = 0; i < list.length; i++) {
+          const p = list[i]; pr.value = i; log.textContent = 'Detectando ' + (i + 1) + '/' + list.length + '… (la primera vez carga el modelo, ~43 MB, y necesita estar en la app o con internet)';
+          try {
+            const rec = await photoEnsureLocal(p); if (!rec) { fail++; continue; }
+            const pts = await phDetect(rec.med);
+            if (!pts) { fail++; continue; }
+            const cl = phClassify(pts, p.w, p.h);
+            const keep = photoPose(p);
+            // Respeta la etiqueta que ya tenías (Frente/Espalda); 'Lado' o sin etiqueta usan la pose detectada
+            p.pose = keep || cl.pose; p.pts = pts; delete p.m; phSetTagFromPose(p); ok++;
+          } catch (e) { fail++; if (/modelo|wasm|import|fetch|network|Failed/i.test(String(e && e.message || e))) { log.textContent = 'No se pudo cargar el detector. Abre esto con la app ya descargada o con internet.'; break; } }
+          if (i % 5 === 4) saveDB();
+        }
+      } finally { saveDB(); phAlignBusy = false; pr.style.display = 'none'; phCacheClear(); }
+      log.textContent = 'Alineadas ' + ok + (fail ? ' · sin poder alinear ' + fail + ' (revísalas una a una tocando la foto)' : '') + '.';
+      photoMoreRender(); renderPhotosTab();
+    }
+    function photoMoreRender() {
+      const n = phPendingAlign().length;
+      document.getElementById('pm-align-box').innerHTML = n ? `<button class="btn btn-secondary" onclick="phAlignPending()">Alinear ${n} ${n === 1 ? 'foto' : 'fotos'} que aún no lo ${n === 1 ? 'está' : 'están'}</button>` : '<div style="font-size:0.8rem; color:var(--green);">Todas tus fotos están alineadas.</div>';
+    }
+    function openPhotoMore() { document.getElementById('pm-log').textContent = ''; photoMoreRender(); openModal('modal-photo-more'); }
+
+    // --- Editor de alineado ---
+    let PA = null;
+    async function openPhotoAlign(id) {
+      const p = photoList().find(x => x.id === id); if (!p) return;
+      const rec = await photoEnsureLocal(p);
+      if (!rec) { showToast('Esta foto no está disponible en el móvil'); return; }
+      const bmp = await createImageBitmap(rec.med);
+      PA = { id, p, bmp, pose: photoPose(p) || 'frente', pts: p.pts ? JSON.parse(JSON.stringify(p.pts)) : null, m: p.m ? { ...p.m } : null, manual: !!p.m, taps: null, w: p.w || bmp.width, h: p.h || bmp.height };
+      if (PA.pts && !PA.m) PA.m = phMatrixFrom(PA.pose, PA.pts, PA.w, PA.h);
+      document.getElementById('pa-pose').innerHTML = PH_POSES.map(x => `<option value="${x[0]}" ${x[0] === PA.pose ? 'selected' : ''}>${x[1]}</option>`).join('');
+      document.getElementById('pa-st').textContent = PA.pts ? (PA.manual ? 'Alineado ajustado a mano.' : 'Alineado automático.') : 'Esta foto aún no tiene alineado.';
+      document.getElementById('pa-tip').textContent = '';
+      openModal('modal-photo-align'); photoAlignPaint();
+      if (!PA.pts) photoAlignAuto();
+    }
+    function photoAlignPaint() {
+      if (!PA) return;
+      const c = document.getElementById('pa-c'), ctx = c.getContext('2d'), k = 0.5;
+      if (PA.m) phDrawAligned(ctx, PA.bmp, PA.m, k);
+      else { ctx.fillStyle = PH_BG; ctx.fillRect(0, 0, c.width, c.height); const s = Math.min(450 / PA.bmp.width, 750 / PA.bmp.height); ctx.drawImage(PA.bmp, 0, 0, PA.bmp.width * s, PA.bmp.height * s); }
+      const o = document.getElementById('pa-o'), oc = o.getContext('2d'); oc.clearRect(0, 0, o.width, o.height);
+      const css = getComputedStyle(document.documentElement), col = (css.getPropertyValue('--green') || '#3ee0b8').trim(), acc = (css.getPropertyValue('--accent') || '#ff8a5b').trim();
+      if (PA.m && PA.pose !== 'otra') {
+        const g = phGuideYs(PA.pose, photoList().filter(x => photoPose(x) === PA.pose && x.id !== PA.id));
+        oc.lineWidth = 1.5; oc.setLineDash([8, 6]); oc.strokeStyle = col; oc.fillStyle = col; oc.font = '11px sans-serif';
+        const L = (y, t) => { oc.beginPath(); oc.moveTo(0, y * k); oc.lineTo(450, y * k); oc.stroke(); oc.fillText(t, 4, y * k - 3); };
+        L(g.sh, 'hombros'); L(g.hip, PA.pose === 'espejo_torso' ? 'cintura' : 'caderas'); if (g.feet) L(g.feet, 'pies');
+      }
+      if (PA.taps) { oc.setLineDash([]); oc.fillStyle = acc; PA.taps.pts.forEach(q => { oc.beginPath(); oc.arc(q[0] * 450, q[1] * 750, 7, 0, 7); oc.fill(); }); }
+    }
+    function photoAlignPose(v) {
+      if (!PA) return; PA.pose = v; PA.manual = false;
+      if (PA.pts) PA.m = phMatrixFrom(PA.pose, PA.pts, PA.w, PA.h);
+      photoAlignPaint();
+    }
+    async function photoAlignAuto() {
+      if (!PA) return; const st = document.getElementById('pa-st'), tip = document.getElementById('pa-tip');
+      st.textContent = 'Detectando el cuerpo en el móvil… (la primera vez carga el modelo)'; tip.textContent = ''; PA.taps = null;
+      try {
+        const rec = await photoEnsureLocal(PA.p); const pts = await phDetect(rec.med);
+        if (!PA) return;
+        if (!pts) { st.textContent = ''; tip.textContent = 'No he detectado el cuerpo. Elige la pose y toca “Marcar a mano”.'; return; }
+        const cl = phClassify(pts, PA.w, PA.h); PA.pts = pts; PA.manual = false;
+        if (!photoPose(PA.p) || !PA.p.pts) PA.pose = photoPose(PA.p) || cl.pose;
+        document.getElementById('pa-pose').value = PA.pose;
+        PA.m = phMatrixFrom(PA.pose, pts, PA.w, PA.h);
+        st.innerHTML = 'Pose detectada: <b style="color:var(--green);">' + PH_POSE_NAME[cl.pose] + '</b> · confianza ' + Math.round(cl.conf * 100) + ' %';
+        if (cl.conf < 0.5) tip.textContent = 'Poca confianza: revisa la pose y el alineado, o márcalo a mano.';
+        photoAlignPaint();
+      } catch (e) { st.textContent = ''; tip.textContent = 'No se pudo cargar el detector. Puedes marcar los puntos a mano.'; }
+    }
+    function photoAlignManual() {
+      if (!PA) return;
+      const need = PA.pose === 'espejo_torso' ? ['hombros', 'cintura'] : ['hombros', 'caderas', 'pies'];
+      PA.taps = { need, pts: [] }; PA.m = null; PA.pts = null; PA.manual = false;
+      document.getElementById('pa-tip').textContent = 'Toca en la foto: ' + need[0]; photoAlignPaint();
+    }
+    function photoAlignTap(e) {
+      const r = document.getElementById('pa-wrap').getBoundingClientRect();
+      const fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+      const s = Math.min(450 / PA.bmp.width, 750 / PA.bmp.height), ix = fx * 450 / (PA.bmp.width * s), iy = fy * 750 / (PA.bmp.height * s);
+      if (ix < 0 || iy < 0 || ix > 1 || iy > 1) return;
+      PA.taps.pts.push([fx, fy]); const n = PA.taps.pts.length, tip = document.getElementById('pa-tip');
+      if (n < PA.taps.need.length) { tip.textContent = 'Toca en la foto: ' + PA.taps.need[n]; photoAlignPaint(); return; }
+      const P = PA.taps.pts.map(q => [q[0] * 450 / (PA.bmp.width * s), q[1] * 750 / (PA.bmp.height * s), 1]);
+      const f = P[2] || P[1];
+      PA.pts = { 0: P[0].slice(), 11: P[0].slice(), 12: P[0].slice(), 23: P[1].slice(), 24: P[1].slice(), 27: f.slice(), 28: f.slice() };
+      PA.m = phMatrixFrom(PA.pose, PA.pts, PA.w, PA.h); PA.manual = true; PA.taps = null;
+      tip.textContent = 'Puntos marcados. Si hace falta, ajusta arrastrando.'; photoAlignPaint();
+    }
+    (function () {
+      const w = document.getElementById('pa-wrap'), ptr = new Map();
+      const zoomAt = (z, cx, cy) => { const m = PA.m; m.tx = cx - (cx - m.tx) * z; m.ty = cy - (cy - m.ty) * z; m.s *= z; };
+      w.addEventListener('pointerdown', e => {
+        if (!PA) return; if (PA.taps) return photoAlignTap(e);
+        if (!PA.m) return; w.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]);
+      });
+      w.addEventListener('pointermove', e => {
+        if (!PA || !PA.m || !ptr.has(e.pointerId)) return;
+        const r = w.getBoundingClientRect(), f = PH_CW / r.width, prev = ptr.get(e.pointerId);
+        if (ptr.size === 1) { PA.m.tx += (e.clientX - prev[0]) * f; PA.m.ty += (e.clientY - prev[1]) * f; ptr.set(e.pointerId, [e.clientX, e.clientY]); }
+        else {
+          const o = [...ptr.entries()].find(x => x[0] !== e.pointerId)[1];
+          const d0 = Math.hypot(prev[0] - o[0], prev[1] - o[1]); ptr.set(e.pointerId, [e.clientX, e.clientY]);
+          const d1 = Math.hypot(e.clientX - o[0], e.clientY - o[1]);
+          if (d0 > 10) zoomAt(d1 / d0, ((e.clientX + o[0]) / 2 - r.left) * f, ((e.clientY + o[1]) / 2 - r.top) * f);
+        }
+        PA.manual = true; photoAlignPaint();
+      });
+      const up = e => ptr.delete(e.pointerId); w.addEventListener('pointerup', up); w.addEventListener('pointercancel', up);
+      w.addEventListener('wheel', e => { if (!PA || !PA.m) return; e.preventDefault(); const r = w.getBoundingClientRect(), f = PH_CW / r.width; zoomAt(e.deltaY < 0 ? 1.04 : 0.96, (e.clientX - r.left) * f, (e.clientY - r.top) * f); PA.manual = true; photoAlignPaint(); }, { passive: false });
+    })();
+    function photoAlignSave() {
+      if (!PA) return;
+      if (!PA.pts || !PA.m) { showToast('Falta el alineado: marca los puntos a mano'); return; }
+      const p = PA.p; p.pose = PA.pose; p.pts = PA.pts; phSetTagFromPose(p);
+      if (PA.manual) p.m = { s: PA.m.s, tx: PA.m.tx, ty: PA.m.ty }; else delete p.m;
+      saveDB(); phCacheClear(); PA = null; closeModal('modal-photo-align'); renderPhotosTab();
+      photoViewRefresh();
+      showToast('Alineado guardado');
+    }
+
+    // --- Cámara con silueta fantasma ---
+    let pcamPose = 'frente', pcamStream = null, pcamFacing = 'environment', pcamTimer = 0, pcamBusy = false;
+    const PH_SIL = {
+      frente: c => { c.beginPath(); c.arc(225, 115, 34, 0, 7); c.moveTo(225, 150); c.lineTo(225, 400); c.moveTo(130, 170); c.lineTo(320, 170); c.moveTo(130, 170); c.lineTo(100, 400); c.moveTo(320, 170); c.lineTo(350, 400); c.moveTo(225, 380); c.lineTo(175, 665); c.moveTo(225, 380); c.lineTo(275, 665); c.moveTo(175, 380); c.lineTo(275, 380); c.stroke(); },
+      perfil: c => { c.beginPath(); c.arc(225, 115, 34, 0, 7); c.moveTo(225, 150); c.lineTo(225, 385); c.moveTo(225, 170); c.lineTo(235, 390); c.moveTo(225, 385); c.lineTo(215, 665); c.stroke(); },
+      espejo: c => { c.beginPath(); c.arc(225, 260, 34, 0, 7); c.moveTo(130, 330); c.lineTo(320, 330); c.moveTo(130, 330); c.lineTo(110, 600); c.moveTo(320, 330); c.lineTo(340, 600); c.moveTo(150, 600); c.lineTo(300, 600); c.stroke(); }
+    };
+    async function photoCamOpen(pose) {
+      if (pose) pcamPose = pose; else { try { pcamPose = localStorage.getItem('gym_photo_cam_pose') || pcamPose; } catch (e) {} }
+      if (!PH_TL_POSES.some(x => x[0] === pcamPose)) pcamPose = 'frente';
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { photoPick('cam'); return; }
+      openModal('modal-photo-cam'); photoCamChips(); photoCamGhost(); photoCamStart();
+    }
+    function photoCamChips() {
+      document.getElementById('pcam-poses').innerHTML = PH_TL_POSES.map(x => `<button onclick="pcamPose='${x[0]}'; try{localStorage.setItem('gym_photo_cam_pose','${x[0]}');}catch(e){} photoCamChips(); photoCamGhost();" style="flex:none; border:1px solid var(--card-border); background:${x[0] === pcamPose ? 'var(--accent)' : 'var(--surface-1)'}; color:${x[0] === pcamPose ? '#1a0d06' : 'var(--text-dim)'}; border-radius:99px; padding:7px 12px; font-size:0.8rem; font-weight:bold; font-family:inherit;">${x[1]}</button>`).join('');
+    }
+    async function photoCamGhost() {
+      const g = document.getElementById('pcam-g'), c = g.getContext('2d'); c.clearRect(0, 0, 450, 750);
+      const list = phDays(pcamPose), last = list[list.length - 1], msg = document.getElementById('pcam-msg'), pose = pcamPose;
+      const l = document.getElementById('pcam-l'), lc = l.getContext('2d'); lc.clearRect(0, 0, 450, 750);
+      let drawn = false;
+      if (last) { try { const a = await phAligned(last, 0.5); if (pose !== pcamPose) return; if (a) { c.drawImage(a, 0, 0, 450, 750); drawn = true; msg.textContent = 'Guía: tu última foto de ' + PH_POSE_NAME[pose] + ' (' + formatDate(last.date) + '). Encaja el cuerpo sobre ella.'; } } catch (e) {} }
+      if (!drawn) {
+        c.strokeStyle = '#fff'; c.lineWidth = 4; c.lineCap = 'round'; (pose.indexOf('perfil') === 0 ? PH_SIL.perfil : pose === 'espejo_torso' ? PH_SIL.espejo : PH_SIL.frente)(c);
+        msg.textContent = 'Aún no tienes fotos alineadas de ' + PH_POSE_NAME[pose] + ': usa la silueta de guía.';
+      }
+      const gy = phGuideYs(pose, list), col = (getComputedStyle(document.documentElement).getPropertyValue('--green') || '#3ee0b8').trim();
+      lc.strokeStyle = col; lc.fillStyle = col; lc.lineWidth = 2; lc.setLineDash([10, 7]); lc.font = '12px sans-serif';
+      const L = (y, t) => { lc.beginPath(); lc.moveTo(0, y * 0.5); lc.lineTo(450, y * 0.5); lc.stroke(); lc.fillText(t, 4, y * 0.5 - 4); };
+      L(gy.sh, 'hombros'); L(gy.hip, pose === 'espejo_torso' ? 'cintura' : 'caderas'); if (gy.feet) L(gy.feet, 'pies');
+    }
+    async function photoCamStart() {
+      photoCamStop();
+      try {
+        pcamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: pcamFacing, width: { ideal: 1920 }, height: { ideal: 1920 } }, audio: false });
+        const v = document.getElementById('pcam-v'); v.srcObject = pcamStream; v.style.transform = pcamFacing === 'user' ? 'scaleX(-1)' : ''; v.play().catch(() => {});
+      } catch (e) {
+        closeModal('modal-photo-cam'); showToast('No se pudo abrir la cámara: se usa la cámara normal del móvil'); photoPick('cam');
+      }
+    }
+    function photoCamStop() { if (pcamStream) { pcamStream.getTracks().forEach(t => t.stop()); pcamStream = null; } pcamBusy = false; const n = document.getElementById('pcam-n'); if (n) n.textContent = ''; }
+    function photoCamFlip() { pcamFacing = pcamFacing === 'user' ? 'environment' : 'user'; photoCamStart(); }
+    function photoCamTimer() { pcamTimer = pcamTimer === 0 ? 3 : pcamTimer === 3 ? 10 : 0; document.getElementById('pcam-t').textContent = 'Retardo: ' + (pcamTimer ? pcamTimer + ' s' : 'no'); }
+    async function photoCamShoot() {
+      if (pcamBusy) return; pcamBusy = true;
+      for (let i = pcamTimer; i > 0; i--) { document.getElementById('pcam-n').textContent = i; await new Promise(r => setTimeout(r, 1000)); if (!pcamStream) { pcamBusy = false; return; } }
+      document.getElementById('pcam-n').textContent = '';
+      const v = document.getElementById('pcam-v');
+      if (!v.videoWidth) { pcamBusy = false; return; }
+      // Se recorta al mismo formato 3:5 que se ve en pantalla
+      const vw = v.videoWidth, vh = v.videoHeight; let sw = vw, sh = vw * 5 / 3; if (sh > vh) { sh = vh; sw = vh * 3 / 5; }
+      const c = document.createElement('canvas'); c.width = Math.round(sw); c.height = Math.round(sh);
+      c.getContext('2d').drawImage(v, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, c.width, c.height);
+      const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.92));
+      const pose = pcamPose; closeModal('modal-photo-cam');
+      const f = new File([blob], 'camara.jpg', { type: 'image/jpeg', lastModified: Date.now() });
+      photoPending.push({ file: f, keep: true, date: todayISO(), pose, cam: true, url: URL.createObjectURL(f) });
+      document.getElementById('photo-opt-orig').checked = true;
+      openModal('modal-photo-add'); renderPhotoAdd();
+    }
+
+    // --- Time-lapse ---
+    const TL = { pose: 'frente', i: 0, mode: 'uno', speed: 0.65, play: false, guides: false, A: 0, B: -1, cut: 0.5, timer: null, days: [] };
+    function tlStop() { TL.play = false; if (TL.timer) { clearInterval(TL.timer); TL.timer = null; } }
+    function openPhotoTL() {
+      const best = PH_TL_POSES.slice().sort((a, b) => phDays(b[0]).length - phDays(a[0]).length)[0][0];
+      if (!phDays(TL.pose).length) TL.pose = best;
+      TL.i = 0; TL.A = 0; TL.B = -1; TL.mode = 'uno';
+      openModal('modal-photo-tl'); renderTL();
+    }
+    function tlBtn(label, on, fn) { return `<button onclick="${fn}" style="flex:none; border:1px solid var(--card-border); background:${on ? 'var(--accent)' : 'var(--surface-1)'}; color:${on ? '#1a0d06' : 'var(--text-dim)'}; border-radius:99px; padding:7px 12px; font-size:0.8rem; font-weight:bold; font-family:inherit;">${label}</button>`; }
+    function renderTL() {
+      tlStop(); TL.days = phDays(TL.pose); const n = TL.days.length;
+      document.getElementById('tl-poses').innerHTML = PH_TL_POSES.map(x => tlBtn(x[1] + ' <span style="opacity:.7;">' + phDays(x[0]).length + '</span>', TL.pose === x[0], `TL.pose='${x[0]}'; TL.i=0; TL.A=0; TL.B=-1; renderTL()`)).join('');
+      document.getElementById('tl-modes').innerHTML = [['uno', 'Visor'], ['inicio', 'Con el inicio'], ['cortina', 'Antes / después']].map(x => tlBtn(x[1], TL.mode === x[0], `TL.mode='${x[0]}'; renderTL()`)).join('');
+      const body = document.getElementById('tl-body');
+      if (!n) { body.innerHTML = '<div style="text-align:center; color:var(--text-dim); font-size:0.9rem; padding:24px 8px;">Aún no hay fotos alineadas de esta pose.<br>Haz fotos con el botón Foto o usa “Más → Alinear fotos”.</div>'; return; }
+      TL.i = Math.min(TL.i, n - 1); TL.A = Math.min(TL.A, n - 1); if (TL.B < 0 || TL.B > n - 1) TL.B = n - 1;
+      const gl = `<label style="display:flex; align-items:center; gap:8px; margin:8px 0 0; font-size:0.85rem;"><input type="checkbox" ${TL.guides ? 'checked' : ''} onchange="TL.guides=this.checked; tlDraw()" style="width:18px; height:18px; margin:0;"> Líneas guía (hombros, caderas, pies)</label>`;
+      let h = '<div id="tl-area"></div>';
+      if (TL.mode === 'uno') {
+        h += `<div style="display:flex; gap:6px; align-items:center; margin-top:8px;">
+          <button class="btn btn-secondary btn-small" style="margin:0;" onclick="tlStep(-1)" aria-label="Anterior"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+          <button class="btn btn-small" id="tl-play" style="margin:0;" onclick="tlTogglePlay()">Reproducir</button>
+          <button class="btn btn-secondary btn-small" style="margin:0;" onclick="tlStep(1)" aria-label="Siguiente"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+          <select id="tl-sp" onchange="TL.speed=+this.value; if(TL.play){tlStop(); tlPlay();}" style="margin:0; flex:1; min-width:0; padding:8px;"><option value="1.2" ${TL.speed === 1.2 ? 'selected' : ''}>Lenta</option><option value="0.65" ${TL.speed === 0.65 ? 'selected' : ''}>Normal</option><option value="0.3" ${TL.speed === 0.3 ? 'selected' : ''}>Rápida</option></select>
+        </div>
+        <input type="range" id="tl-sl" min="0" max="${n - 1}" value="${TL.i}" oninput="TL.i=+this.value; tlDraw()" style="width:100%; margin:10px 0 0; accent-color:var(--accent);">
+        <div id="tl-n" style="text-align:center; font-size:0.8rem; color:var(--text-dim);"></div>${gl}
+        <div id="tl-strip" style="position:relative; display:flex; gap:6px; overflow-x:auto; padding:8px 0;"></div><div id="tl-day"></div>`;
+      } else if (TL.mode === 'inicio') {
+        h += `<input type="range" id="tl-sl" min="0" max="${n - 1}" value="${TL.i}" oninput="TL.i=+this.value; tlDraw()" style="width:100%; margin:10px 0 0; accent-color:var(--accent);"><div id="tl-n" style="text-align:center; font-size:0.8rem; color:var(--text-dim);"></div>${gl}`;
+      } else {
+        const opts = sel => TL.days.map((p, i) => `<option value="${i}" ${i === sel ? 'selected' : ''}>${formatDate(p.date)}${phWeightOn(p.date) ? ' · ' + phWeightOn(p.date) : ''}</option>`).join('');
+        h += `<div style="display:flex; gap:8px; margin-top:8px;"><select onchange="TL.A=+this.value; tlDraw()" style="margin:0; flex:1; min-width:0;">${opts(TL.A)}</select><select onchange="TL.B=+this.value; tlDraw()" style="margin:0; flex:1; min-width:0;">${opts(TL.B)}</select></div>${gl}`;
+      }
+      body.innerHTML = h;
+      if (TL.mode === 'uno') {
+        const st = document.getElementById('tl-strip');
+        TL.days.forEach((p, i) => { const c = document.createElement('canvas'); c.width = 88; c.height = 146; c.style.cssText = 'flex:none; width:44px; height:73px; border-radius:6px; border:2px solid transparent; cursor:pointer; background:#16181c;'; c.onclick = () => { TL.i = i; tlDraw(); }; st.appendChild(c); phAligned(p, 0.1).then(a => { if (a) c.getContext('2d').drawImage(a, 0, 0, 88, 146); }); });
+      }
+      tlDraw();
+    }
+    function tlStage(p) {
+      const s = document.createElement('div'); s.style.cssText = 'position:relative; margin:0 auto; aspect-ratio:3/5; height:min(47vh, 520px); max-width:100%; background:#16181c; border-radius:12px; overflow:hidden; touch-action:none;';
+      const c = document.createElement('canvas'); c.width = 540; c.height = 900; c.style.cssText = 'position:absolute; inset:0; width:100%; height:100%;'; s.appendChild(c);
+      const w = phWeightOn(p.date);
+      s.insertAdjacentHTML('beforeend', `<div style="position:absolute; left:0; right:0; top:0; padding:8px 10px; display:flex; justify-content:space-between; font-weight:bold; font-size:0.85rem; background:linear-gradient(rgba(0,0,0,0.65), transparent); pointer-events:none; color:#fff;"><span>${formatDate(p.date)}</span><span>${w}</span></div>`);
+      phAligned(p, 0.6).then(a => { if (a) c.getContext('2d').drawImage(a, 0, 0, 540, 900); });
+      if (TL.guides) tlGuides(s, p);
+      return s;
+    }
+    function tlGuides(s, p) {
+      const g = phGuideYs(photoPose(p), photoList().filter(x => photoPose(x) === photoPose(p)));
+      [[g.sh, 'hombros'], [g.hip, photoPose(p) === 'espejo_torso' ? 'cintura' : 'caderas'], [g.feet, 'pies']].forEach(q => { if (q[0]) s.insertAdjacentHTML('beforeend', `<div style="position:absolute; left:0; right:0; top:${q[0] / PH_CH * 100}%; border-top:1.5px dashed var(--green); pointer-events:none;"><span style="position:absolute; right:4px; top:-15px; font-size:0.65rem; color:var(--green);">${q[1]}</span></div>`); });
+    }
+    function tlDraw() {
+      const area = document.getElementById('tl-area'); if (!area) return; area.innerHTML = ''; const d = TL.days, n = d.length;
+      if (TL.mode === 'uno') {
+        const p = d[TL.i]; area.appendChild(tlStage(p));
+        const sl = document.getElementById('tl-sl'); if (sl) sl.value = TL.i; document.getElementById('tl-n').textContent = (TL.i + 1) + ' / ' + n;
+        document.querySelectorAll('#tl-strip canvas').forEach((c, i) => { c.style.borderColor = i === TL.i ? 'var(--accent)' : 'transparent'; if (i === TL.i && !TL.play) { const st = c.parentNode; st.scrollLeft = c.offsetLeft - st.clientWidth / 2 + c.offsetWidth / 2; } });
+        const day = document.getElementById('tl-day'); day.innerHTML = '';
+        const same = photoList().filter(x => x.date === p.date && photoPose(x) === TL.pose);
+        if (same.length > 1) {
+          day.innerHTML = `<div style="font-size:0.85rem; font-weight:bold; margin:6px 0;">Fotos de este día (${same.length})</div><div style="font-size:0.75rem; color:var(--text-dim); margin-bottom:6px;">Toca una para abrirla. Allí puedes marcarla como la principal del time-lapse.</div><div id="tl-same" style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px;"></div>`;
+          same.forEach(x => { const c = document.createElement('canvas'); c.width = 90; c.height = 150; c.style.cssText = 'width:100%; aspect-ratio:3/5; border-radius:8px; background:#16181c; cursor:pointer; ' + (x.id === p.id ? 'outline:2px solid var(--accent);' : ''); c.onclick = () => { closeModal('modal-photo-tl'); openPhotoView(x.id); }; document.getElementById('tl-same').appendChild(c); phAligned(x, 0.1).then(a => { if (a) c.getContext('2d').drawImage(a, 0, 0, 90, 150); }); });
+        }
+      } else if (TL.mode === 'inicio') {
+        const p = d[TL.i], row = document.createElement('div'); row.style.cssText = 'display:grid; grid-template-columns:1fr 1fr; gap:6px;';
+        [d[0], p].forEach(x => { const s = tlStage(x); s.style.height = 'auto'; s.style.width = '100%'; row.appendChild(s); }); area.appendChild(row);
+        document.getElementById('tl-n').textContent = 'Inicio ' + formatDate(d[0].date) + ' · Ahora ' + formatDate(p.date) + ' (' + (TL.i + 1) + '/' + n + ')';
+      } else {
+        const a = d[Math.min(TL.A, n - 1)], b = d[Math.min(TL.B, n - 1)];
+        const s = document.createElement('div'); s.style.cssText = 'position:relative; margin:0 auto; aspect-ratio:3/5; height:min(47vh, 520px); max-width:100%; background:#16181c; border-radius:12px; overflow:hidden; touch-action:none;';
+        const mk = p => { const c = document.createElement('canvas'); c.width = 540; c.height = 900; c.style.cssText = 'position:absolute; inset:0; width:100%; height:100%;'; phAligned(p, 0.6).then(x => { if (x) c.getContext('2d').drawImage(x, 0, 0, 540, 900); }); return c; };
+        const ca = mk(a), cb = mk(b); cb.style.clipPath = `inset(0 0 0 ${TL.cut * 100}%)`; s.append(ca, cb);
+        const bar = document.createElement('div'); bar.style.cssText = `position:absolute; top:0; bottom:0; width:4px; background:#fff; transform:translateX(-2px); left:${TL.cut * 100}%; box-shadow:0 0 8px #000; pointer-events:none;`;
+        bar.innerHTML = '<div style="position:absolute; top:50%; left:50%; width:34px; height:34px; margin:-17px; border-radius:50%; background:#fff; opacity:0.9;"></div>'; s.appendChild(bar);
+        const wa = phWeightOn(a.date), wb = phWeightOn(b.date);
+        s.insertAdjacentHTML('beforeend', `<div style="position:absolute; left:0; right:0; top:0; padding:8px 10px; display:flex; justify-content:space-between; font-weight:bold; font-size:0.78rem; background:linear-gradient(rgba(0,0,0,0.65), transparent); pointer-events:none; color:#fff;"><span>${formatDate(a.date)}${wa ? ' · ' + wa : ''}</span><span>${formatDate(b.date)}${wb ? ' · ' + wb : ''}</span></div>`);
+        if (TL.guides) tlGuides(s, a);
+        const mv = e => { const r = s.getBoundingClientRect(); TL.cut = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); cb.style.clipPath = `inset(0 0 0 ${TL.cut * 100}%)`; bar.style.left = TL.cut * 100 + '%'; };
+        s.addEventListener('pointerdown', e => { s.setPointerCapture(e.pointerId); mv(e); s.onpointermove = mv; }); s.addEventListener('pointerup', () => { s.onpointermove = null; });
+        area.appendChild(s);
+      }
+    }
+    function tlStep(dn) { const n = TL.days.length; if (!n) return; TL.i = (TL.i + dn + n) % n; tlDraw(); }
+    function tlPlay() { TL.play = true; const b = document.getElementById('tl-play'); if (b) b.textContent = 'Pausa'; TL.timer = setInterval(() => tlStep(1), TL.speed * 1000); }
+    function tlTogglePlay() { if (TL.play) { tlStop(); const b = document.getElementById('tl-play'); if (b) b.textContent = 'Reproducir'; } else tlPlay(); }
+    document.addEventListener('keydown', e => {
+      const m = document.getElementById('modal-photo-tl'); if (!m || m.classList.contains('hidden') || TL.mode !== 'uno') return;
+      if (e.key === 'ArrowLeft') tlStep(-1); else if (e.key === 'ArrowRight') tlStep(1); else if (e.key === ' ') { e.preventDefault(); tlTogglePlay(); }
+    });
+
+    // --- Copia de las fotos en un archivo (.jsonl, sin pasar por ningún servidor) ---
+    function phLog(t) { const l = document.getElementById('pm-log'); if (l) { l.textContent += t + '\n'; l.scrollTop = 1e9; } }
+    function phBlobToDataUrl(b) { return new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(f.result); f.onerror = () => rej(f.error); f.readAsDataURL(b); }); }
+    async function photoBackupExport() {
+      const log = document.getElementById('pm-log'); log.textContent = ''; const pr = document.getElementById('pm-pr'); pr.style.display = '';
+      try {
+        const list = photoList(); pr.max = list.length || 1; const parts = [new Blob([JSON.stringify({ t: 'hdr', v: 1, n: list.length, at: new Date().toISOString() }) + '\n'])]; let miss = 0;
+        for (let i = 0; i < list.length; i++) {
+          pr.value = i; const p = list[i]; const rec = await photoEnsureLocal(p);
+          if (!rec) { miss++; continue; }
+          parts.push(new Blob([JSON.stringify({ t: 'foto', meta: p, img: await phBlobToDataUrl(rec.med) }) + '\n']));
+        }
+        const out = new Blob(parts, { type: 'application/octet-stream' }), a = document.createElement('a');
+        a.href = URL.createObjectURL(out); a.download = 'MiGymApp_fotos_' + todayISO() + '.jsonl'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+        phLog('Copia guardada en Descargas (' + (out.size / 1048576).toFixed(1) + ' MB, ' + (list.length - miss) + ' fotos).' + (miss ? ' ' + miss + ' no estaban disponibles en el móvil.' : ''));
+      } catch (e) { phLog('No se pudo crear la copia: ' + (e.message || e)); }
+      pr.style.display = 'none';
+    }
+    async function photoBackupImport(inp) {
+      const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
+      const log = document.getElementById('pm-log'); log.textContent = ''; let added = 0, skipped = 0;
+      try {
+        try { localStorage.setItem('gym_db_pre_restore', JSON.stringify(db)); } catch (e) {}
+        const rd = f.stream().pipeThrough(new TextDecoderStream()).getReader(); let buf = '';
+        const handle = async line => {
+          if (!line.trim()) return; const o = JSON.parse(line); if (o.t !== 'foto' || !o.meta || !o.meta.id) return;
+          if (photoList().some(x => x.id === o.meta.id)) { skipped++; return; }
+          const med = await (await fetch(o.img)).blob(); const b = await photoBuild(med);
+          await photoIdbPut({ id: o.meta.id, med, thumb: b.thumb });
+          const m = o.meta; m.cl = 'no'; photoList().push(m); added++;
+        };
+        for (;;) { const r = await rd.read(); if (r.value) { buf += r.value; let i; while ((i = buf.indexOf('\n')) >= 0) { await handle(buf.slice(0, i)); buf = buf.slice(i + 1); } } if (r.done) break; }
+        if (buf.trim()) await handle(buf);
+        if (added) saveDB();
+        phLog('Restauradas ' + added + ' fotos nuevas' + (skipped ? ' (' + skipped + ' ya estaban)' : '') + '.'); renderPhotosTab(); photoMoreRender();
+      } catch (e) { phLog('No se pudo restaurar: ' + (e.message || e)); if (added) saveDB(); }
+    }
+
+    // --- Importar el ZIP de fotos históricas ---
+    async function phReadZip(file) {
+      const tail = new Uint8Array(await file.slice(Math.max(0, file.size - 66000)).arrayBuffer()); let e = -1;
+      for (let i = tail.length - 22; i >= 0; i--) { if (tail[i] === 0x50 && tail[i + 1] === 0x4b && tail[i + 2] === 5 && tail[i + 3] === 6) { e = i; break; } }
+      if (e < 0) throw new Error('No parece un ZIP');
+      const dv = new DataView(tail.buffer), n = dv.getUint16(e + 10, true), cdSize = dv.getUint32(e + 12, true), cdOff = dv.getUint32(e + 16, true);
+      const cd = new DataView(await file.slice(cdOff, cdOff + cdSize).arrayBuffer()), dec = new TextDecoder(), map = new Map(); let p = 0;
+      for (let i = 0; i < n; i++) {
+        if (cd.getUint32(p, true) !== 0x02014b50) break;
+        const meth = cd.getUint16(p + 10, true), cs = cd.getUint32(p + 20, true), nl = cd.getUint16(p + 28, true), xl = cd.getUint16(p + 30, true), cl = cd.getUint16(p + 32, true), lo = cd.getUint32(p + 42, true);
+        map.set(dec.decode(new Uint8Array(cd.buffer, p + 46, nl)), { meth, cs, lo }); p += 46 + nl + xl + cl;
+      }
+      return { names: [...map.keys()], async get(name) {
+        const en = map.get(name), lh = new DataView(await file.slice(en.lo, en.lo + 30).arrayBuffer());
+        const start = en.lo + 30 + lh.getUint16(26, true) + lh.getUint16(28, true), raw = file.slice(start, start + en.cs);
+        if (en.meth === 0) return raw; if (en.meth !== 8) throw new Error('compresión no soportada');
+        return await new Response(raw.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
+      } };
+    }
+    const phNorm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    function phMapKeypoints(pk) { // acepta {nariz:[x,y], hombro_izq:{x,y}, …} o índices MediaPipe
+      const out = {}, xyv = v => Array.isArray(v) ? [v[0], v[1], v[2] == null ? 1 : v[2]] : (v && typeof v === 'object' ? [v.x, v.y, v.v != null ? v.v : (v.visibilidad != null ? v.visibilidad : (v.visibility != null ? v.visibility : 1))] : null);
+      const ents = Array.isArray(pk) ? pk.map((v, i) => [String((v && (v.nombre || v.name)) || i), v]) : Object.entries(pk || {});
+      ents.forEach(([k0, v]) => {
+        const q = xyv(v); if (!q || q[0] == null || q[1] == null) return; const k = phNorm(k0); let idx = null;
+        if (/^\d+$/.test(k) && PH_KEYS.indexOf(+k) >= 0) idx = +k;
+        else {
+          const left = /izq|left|(^|_)l(_|$)|_i$/.test(k), right = /der|right|(^|_)r(_|$)|_d$/.test(k);
+          if (/nariz|nose/.test(k)) idx = 0; else if (/hombro|shoulder/.test(k)) idx = left ? 11 : right ? 12 : null; else if (/cadera|hip/.test(k)) idx = left ? 23 : right ? 24 : null; else if (/tobillo|ankle/.test(k)) idx = left ? 27 : right ? 28 : null;
+        }
+        if (idx != null) out[idx] = q;
+      });
+      return PH_KEYS.every(i => out[i]) ? out : null;
+    }
+    async function photoZipImport(inp) {
+      const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
+      const log = document.getElementById('pm-log'), pr = document.getElementById('pm-pr'); log.textContent = ''; pr.style.display = '';
+      let ok = 0, dup = 0, bad = 0, pw = 0;
+      try {
+        const z = await phReadZip(f), reg = z.names.find(n => /registros\.json$/.test(n)); if (!reg) throw new Error('No encuentro registros.json');
+        const data = JSON.parse(await (await z.get(reg)).text()), recs = Array.isArray(data) ? data : (data.registros || data.fotos || Object.values(data));
+        phLog('Registros en el ZIP: ' + recs.length);
+        const byBase = new Map(); z.names.forEach(n => { if (/\.(jpe?g|png|webp)$/i.test(n) && !/alineadas\//.test(n)) { byBase.set(n.split('/').slice(-2).join('/'), n); byBase.set(n.split('/').pop(), n); } });
+        pr.max = recs.length;
+        for (let i = 0; i < recs.length; i++) {
+          pr.value = i; const r = recs[i], base = String(r.archivo_original || '').split('/').pop();
+          const id = ('h_' + r.fecha + '_' + (r.pose || '') + '_' + base).replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 80);
+          if (photoList().some(x => x.id === id)) { dup++; continue; }
+          const name = z.names.indexOf(r.archivo_original) >= 0 ? r.archivo_original : (byBase.get(r.fecha + '/' + base) || byBase.get(base));
+          const pts = phMapKeypoints(r.puntos_clave);
+          if (!name || !pts || !/^\d{4}-\d{2}-\d{2}$/.test(r.fecha || '')) { bad++; if (bad <= 5) phLog('Sin ' + (!name ? 'archivo' : 'puntos') + ': ' + r.fecha + ' ' + base); continue; }
+          try {
+            let blob = await z.get(name); const b = await photoBuild(blob);
+            const pose = PH_POSE_NAME[r.pose] && r.pose !== 'otra' ? r.pose : 'otra';
+            await photoIdbPut({ id, med: b.med.blob, thumb: b.thumb });
+            const meta = { id, date: r.fecha, tag: PH_TAG_OF[pose] || '', pose, pts, main: pose !== 'otra' && r.principal !== false && r.principal !== 0, hist: true, cl: 'no', size: b.med.blob.size, w: b.med.w, h: b.med.h };
+            photoList().push(meta); ok++;
+            if (ok % 10 === 0) { saveDB(); await new Promise(rs => setTimeout(rs, 0)); }
+          } catch (e) { bad++; }
+          if (r.peso_kg && r.fecha) { if (!Array.isArray(db.bodyWeight)) db.bodyWeight = []; if (!db.bodyWeight.some(x => normalizeDate(x.date) === r.fecha)) { db.bodyWeight.push({ date: r.fecha, weight: +r.peso_kg }); pw++; } }
+        }
+        const pc = z.names.find(n => /pesos\.csv$/.test(n));
+        if (pc) {
+          const lines = (await (await z.get(pc)).text()).split(/\r?\n/).filter(Boolean), sep = lines[0].indexOf(';') >= 0 ? ';' : ',', hd = lines[0].split(sep).map(s => phNorm(s.trim()));
+          const fi = hd.findIndex(h => h.indexOf('fecha') >= 0), wi = hd.findIndex(h => h.indexOf('peso') >= 0);
+          if (fi >= 0 && wi >= 0) lines.slice(1).forEach(ln => { const c = ln.split(sep), d = (c[fi] || '').trim().slice(0, 10), kg = parseFloat((c[wi] || '').replace(',', '.')); if (/^\d{4}-\d{2}-\d{2}$/.test(d) && kg > 0) { if (!Array.isArray(db.bodyWeight)) db.bodyWeight = []; if (!db.bodyWeight.some(x => normalizeDate(x.date) === d)) { db.bodyWeight.push({ date: d, weight: kg }); pw++; } } });
+        }
+        phLog('Listo: ' + ok + ' fotos nuevas, ' + dup + ' ya estaban, ' + bad + ' sin poder importar, ' + pw + ' pesos nuevos.');
+      } catch (e) { phLog('Error: ' + (e.message || e)); }
+      saveDB(); phCacheClear(); pr.style.display = 'none'; renderPhotosTab(); photoMoreRender();
+    }
+
     window.addEventListener('online', () => setTimeout(photoSync, 2000));
     setTimeout(photoSync, 8000);
 

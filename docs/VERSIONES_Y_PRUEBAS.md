@@ -1,7 +1,7 @@
 # Versiones, publicación y pruebas
 
 ## Subir de versión (hacer las 4 cosas juntas)
-Versión actual: **V5.12**. Al cambiar a V5.xx:
+Versión actual: **V5.22**. Al cambiar a V5.xx:
 1. `<title>Mi Gym App V5.xx</title>` en `index.html`.
 2. Texto `MiGymApp V5.xx` en Ajustes (`modal-app-settings`).
 3. `const CACHE = 'migymapp-v5.xx'` en `sw.js`.
