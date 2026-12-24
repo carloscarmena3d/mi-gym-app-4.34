@@ -48,3 +48,5 @@ Ver `docs/ARQUITECTURA.md`. Para buscar: `grep -n "function nombre" index.html`.
 - Nutrición (V4.92): `db.nutrition` y funciones `nu*`; ver `docs/NUTRICION.md`. Si cambia su forma, actualizar `nuReportLines()` (reporte IA).
 
 - **Diseño nuevo (V5.00)**: la app es la antigua Beta pasada a la real (Inicio nuevo, menú inferior, fondo animado, agua, etc.). Ver `docs/DISENO_V5.md`. Los cambios de diseño se prueban antes en la Beta (repo `carloscarmena3d/migym-beta`, datos aislados con prefijo `beta_`, sin nube) y luego se pasan aquí. No borrar ni pisar las claves `beta_*` ni las cachés `migymapp-beta-*`.
+
+- **Fotos igualadas (V5.22)**: pose + alineado + time-lapse + cámara con silueta, con MediaPipe incluido en `mediapipe/` (sin CDN, en el móvil). Ver `docs/FOTOS.md`. No quitar `/mediapipe/` de `sw.js` ni la caché `migym-pose-v1`.
