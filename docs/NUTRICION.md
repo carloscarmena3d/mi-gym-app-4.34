@@ -44,3 +44,8 @@ Los macros de comidas y del día se calculan siempre al momento a partir de `foo
 - **Registro diario** `log[fecha] = {t, s:{bloque:{ok, items:[{t,id,q,n,kcal,p,c,f}]}}}` (valores congelados): navegación de fechas, tic por bloque, «Comí otra cosa», resumen = comido + resto del plan, semana L-D. Reporte IA: `nuLogReportLines`.
 - **Cuadrar macros** (sustituye a «Cuadrar un extra»), botón naranja al final del Día (`nuFit*`): A lo que como / B lo que quito del plan, marcador ±50 kcal y ±10 g, «Ajustar» solo con alimentos marcados, «Apuntar en hoy».
 - **Agua**: `water` (ver `DATOS.md`); pantalla propia `modal-agua` desde Inicio; `nuWater*`, `nuRemind*`; reporte IA `nuWaterReportLines`.
+
+## Porciones fijas y código en el editor (V5.23)
+- Alimento: campos opcionales `ud` (nombre de la unidad, ej. «rebanada») y `ug` (gramos de 1 unidad). Las cantidades siguen guardándose en **gramos** (`q`/`g`), así que no hay migración ni cambia nada de lo ya guardado.
+- `nuAskQty(kind, def, cb, fid)`: si el alimento tiene porción, pregunta por unidades (acepta «60g» para gramos). `nuUnitTxt` añade «(2 rebanadas)» junto a los gramos en plan, registro y comidas base.
+- El editor de alimento también permite escribir/cambiar el código de barras (`bc`, solo números, sin duplicados); el escáner ya busca por `bc`.

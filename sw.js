@@ -1,7 +1,7 @@
-// MiGymApp - Service Worker (v5.22)
+// MiGymApp - Service Worker (v5.23)
 // Estrategia: red primero (siempre la versión más nueva) y caché como respaldo sin conexión.
 // Solo borra cachés antiguas de esta app (migymapp-v…), nunca las de la Beta (migymapp-beta-…).
-const CACHE = 'migymapp-v5.22';
+const CACHE = 'migymapp-v5.23';
 const POSE_CACHE = 'migym-pose-v1';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 

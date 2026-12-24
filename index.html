@@ -42,7 +42,7 @@
   <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
   
-  <title>Mi Gym App V5.22</title>
+  <title>Mi Gym App V5.23</title>
   <style>
     :root {
       --bg-color: #0b132b;    /* Azul oscuro profundo */
@@ -2095,7 +2095,7 @@
         <p style="font-size:0.75rem; color:var(--text-dim); margin:8px 0 0; line-height:1.4;">Quita el fondo animado, las animaciones y los desenfoques, y reduce al mínimo lo que la app hace en segundo plano. Todo sigue funcionando y tus datos y la copia en la nube no cambian.</p>
       </div>
       <button class="btn btn-secondary" style="margin-bottom:10px; font-size:0.9rem;" onclick="openMergeBilbo()">Unir ejercicio Bilbo con el normal</button>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V5.22</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V5.23</p>
     </div>
   </div>
 
@@ -2364,6 +2364,14 @@
       </div>
       <div id="nu-f-hint" style="font-size:0.78rem; color:var(--text-dim); margin-top:8px;"></div>
       <button class="btn btn-secondary btn-small" onclick="nuFoodCalcKcal()" style="margin-top:6px;">Calcular kcal con los macros</button>
+      <div style="font-size:0.8rem; color:var(--text-dim); margin-top:14px;">Porción fija (opcional): para apuntar por unidades en vez de gramos</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div><label>Nombre de la unidad</label><input type="text" id="nu-f-ud" placeholder="Ej: rebanada" autocomplete="off" oninput="nuPortionHint()"></div>
+        <div><label>Gramos de 1 unidad</label><input type="number" id="nu-f-ug" inputmode="decimal" step="any" min="0" placeholder="Ej: 40" oninput="nuPortionHint()"></div>
+      </div>
+      <div id="nu-f-ud-hint" style="font-size:0.75rem; color:var(--text-dim); margin-top:6px;"></div>
+      <label style="margin-top:12px;">Código de barras (opcional)</label>
+      <input type="text" id="nu-f-bc" inputmode="numeric" placeholder="Para que el escáner lo reconozca" autocomplete="off">
       <div style="font-size:0.8rem; color:var(--text-dim); margin-top:14px;">Detalle (opcional, no cuenta en las kcal)</div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
         <div><label>Grasas saturadas (g)</label><input type="number" id="nu-f-sat" inputmode="decimal" step="any" min="0"></div>
@@ -6512,6 +6520,8 @@
       });
       return n;
     }
+    // V5.23: porciones fijas (ej. rebanada = 40 g). Se guardan en el alimento (ud = nombre, ug = gramos); las cantidades siguen en gramos.
+    function nuUnitTxt(f, g) { if (!f || !f.ud || !(f.ug > 0)) return ''; const u = Math.round(g / f.ug * 100) / 100; return ' (' + nuFmt(u) + ' ' + nuEsc(f.ud) + (u === 1 ? '' : 's') + ')'; }
     function nuFood(id) { return nuEnsure().foods.find(f => f.id === id) || null; }
     function nuMeal(id) { return nuEnsure().meals.find(m => m.id === id) || null; }
     function nuMacFood(f, g) { const k = g / 100; return { kcal: f.kcal * k, p: f.p * k, c: f.c * k, f: f.f * k }; }
@@ -6524,7 +6534,7 @@
     }
     function nuEntryName(e) {
       if (e.t === 'm') { const m = nuMeal(e.id); return (m ? m.name : '(comida eliminada)') + (e.q !== 1 ? ' ×' + nuFmt(e.q) : ''); }
-      const f = nuFood(e.id); return (f ? f.name : '(alimento eliminado)') + ' · ' + nuFmt(e.q) + ' g';
+      const f = nuFood(e.id); return (f ? f.name : '(alimento eliminado)') + ' · ' + nuFmt(e.q) + ' g' + nuUnitTxt(f, e.q).replace(/&amp;|&lt;|&gt;|&quot;|&#39;/g, m => ({ '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" }[m]));
     }
     function nuSlotTotal(t, sid) { const x = nuZero(); ((nuEnsure().plan[t] || {})[sid] || []).forEach(e => nuAdd(x, nuEntryMac(e))); return x; }
     function nuDayTotals(t) { const x = nuZero(); nuEnsure().slots[t].forEach(sid => nuAdd(x, nuSlotTotal(t, sid))); return x; }
@@ -6569,7 +6579,7 @@
       const m = nuEntryMac(e), nm = e.t === 'm' ? (nuMeal(e.id) || {}).name : (nuFood(e.id) || {}).name;
       return { t: e.t, id: e.id, q: e.q, n: nm || '?', kcal: m.kcal, p: m.p, c: m.c, f: m.f };
     }
-    function nuItemName(it) { return it.n + (it.t === 'm' ? (it.q !== 1 ? ' ×' + nuFmt(it.q) : '') : ' · ' + nuFmt(it.q) + ' g'); }
+    function nuItemName(it) { return it.n + (it.t === 'm' ? (it.q !== 1 ? ' ×' + nuFmt(it.q) : '') : ' · ' + nuFmt(it.q) + ' g' + nuUnitTxt(nuFood(it.id), it.q).replace(/&amp;|&lt;|&gt;|&quot;|&#39;/g, m => ({ '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" }[m]))); }
     function nuItemsMac(items) { const x = nuZero(); (items || []).forEach(it => nuAdd(x, it)); return x; }
     function nuTrainedOn(iso) { if (iso === todayISO()) return nuTrainedToday(); return (db.workouts || []).some(w => w && normalizeDate(w.date) === iso); }
     function nuTypeFor(iso) {
@@ -6631,7 +6641,7 @@
     function nuLogItemMenu(sid, i) {
       const iso = nuDateCur(), L = nuLog(iso), sl = L && L.s[sid], it = sl && sl.items[i]; if (!it) return;
       customActionSheet(nuItemName(it), [
-        { label: 'Cambiar cantidad', action: () => nuAskQty(it.t, it.q, q => { const k = q / it.q; ['kcal', 'p', 'c', 'f'].forEach(x => it[x] *= k); it.q = q; sl.ok = false; saveDB(); nuRender(); }) },
+        { label: 'Cambiar cantidad', action: () => nuAskQty(it.t, it.q, q => { const k = q / it.q; ['kcal', 'p', 'c', 'f'].forEach(x => it[x] *= k); it.q = q; sl.ok = false; saveDB(); nuRender(); }, it.id) },
         { label: 'Quitar', danger: true, action: () => { sl.items.splice(i, 1); sl.ok = false; saveDB(); nuRender(); } }
       ]);
     }
@@ -6929,22 +6939,26 @@
     function nuEntryMenu(t, sid, i) {
       const n = nuEnsure(), e = (n.plan[t][sid] || [])[i]; if (!e) return;
       customActionSheet(nuEntryName(e), [
-        { label: 'Cambiar cantidad', action: () => nuAskQty(e.t, e.q, q => { e.q = q; saveDB(); nuRender(); }) },
+        { label: 'Cambiar cantidad', action: () => nuAskQty(e.t, e.q, q => { e.q = q; saveDB(); nuRender(); }, e.id) },
         { label: 'Quitar', danger: true, action: () => { n.plan[t][sid].splice(i, 1); saveDB(); nuRender(); } }
       ]);
     }
-    function nuAskQty(kind, def, cb) {
-      customPrompt(kind === 'm' ? '¿Cuántas raciones? (1 = la comida base entera)' : '¿Cuántos gramos?', def, v => {
-        const q = nuNum(v);
+    function nuAskQty(kind, def, cb, fid) {
+      const f = kind === 'f' && fid ? nuFood(fid) : null, un = f && f.ud && f.ug > 0 ? f : null;
+      const title = kind === 'm' ? '¿Cuántas raciones? (1 = la comida base entera)'
+        : un ? '¿Cuántas ' + un.ud + 's? (1 = ' + nuFmt(un.ug) + ' g). Para gramos escribe, por ejemplo, 60g' : '¿Cuántos gramos?';
+      customPrompt(title, un ? Math.round(def / un.ug * 100) / 100 : def, v => {
+        let q;
+        if (un) { const t = String(v).trim().toLowerCase().replace(/\s+/g, ''); q = /g(r|ramos?)?$/.test(t) ? nuNum(t.replace(/g.*$/, '')) : nuNum(t) * un.ug; } else q = nuNum(v);
         if (!(q > 0) || q > 20000) { showToast('Pon una cantidad mayor que 0'); return; }
         cb(Math.round(q * 100) / 100);
-      }, 'number');
+      }, un ? 'text' : 'number');
+    }
+    function nuPortionHint() {
+      const u = document.getElementById('nu-f-ud').value.trim(), g = nuNum(document.getElementById('nu-f-ug').value);
+      document.getElementById('nu-f-ud-hint').textContent = u && g > 0 ? 'Al apuntarlo, te preguntará cuántas ' + u + 's (1 = ' + nuFmt(g) + ' g).' : 'Opcional. Deja vacío para apuntar siempre en gramos.';
     }
 
-    // ---------- Objetivos (tipos de día, objetivo del día y de cada bloque; todo enlazado: P×4 + H×4 + G×9) ----------
-    let nuGoalT = null, nuGoalEditTypes = false, nuPct = false;
-    const NU_KF = { p: 4, c: 4, f: 9 };
-    const NU_GK = [['kcal', 'Kcal'], ['p', 'Prot. g'], ['c', 'Hidr. g'], ['f', 'Grasa g']];
     function nuHas(v) { return v !== '' && v != null && nuNum(v) > 0; }
     function nuMk(o) { return 4 * (o.p || 0) + 4 * (o.c || 0) + 9 * (o.f || 0); }
     function nuR(x) { return Math.round((x || 0) * 10) / 10; }
@@ -7140,6 +7154,10 @@
       document.getElementById('nu-f-brand').value = f && f.brand ? f.brand : '';
       nuGrpOptions('nu-f-group', false); document.getElementById('nu-f-group').value = f ? (NU_GRP_IDS.includes(f.grp) ? f.grp : nuGroupGuess(f.name)) : 'otro';
       ['sat', 'sug', 'fib', 'salt'].forEach(k => { document.getElementById('nu-f-' + k).value = f && f[k] != null ? f[k] : ''; });
+      document.getElementById('nu-f-ud').value = f && f.ud ? f.ud : '';
+      document.getElementById('nu-f-ug').value = f && f.ug > 0 ? f.ug : '';
+      document.getElementById('nu-f-bc').value = f && f.bc ? f.bc : '';
+      nuPortionHint();
       document.getElementById('nu-f-kcal').value = f ? f.kcal : '';
       document.getElementById('nu-f-p').value = f ? f.p : '';
       document.getElementById('nu-f-c').value = f ? f.c : '';
@@ -7159,6 +7177,7 @@
         + r('Grasas', f.f, 'g') + r('de las cuales saturadas', f.sat, 'g', 1)
         + r('Hidratos de carbono', f.c, 'g') + r('de los cuales azúcares', f.sug, 'g', 1)
         + r('Fibra', f.fib, 'g') + r('Proteínas', f.p, 'g') + r('Sal', f.salt, 'g', 0, 1)
+        + (f.ud && f.ug > 0 ? `<div style="font-size:0.78rem; margin-top:10px;">Porción: 1 ${nuEsc(f.ud)} = ${nuFmt(f.ug)} g (${Math.round(f.kcal * f.ug / 100)} kcal)</div>` : '')
         + (src ? `<div style="font-size:0.72rem; color:var(--text-dim); margin-top:10px;">Origen: ${src}${f.bc ? ' · ' + nuEsc(f.bc) : ''}</div>` : '');
       openModal('modal-nutri-finfo');
     }
@@ -7182,8 +7201,16 @@
       const ext = {}; ['sat', 'sug', 'fib', 'salt'].forEach(k => { const v = document.getElementById('nu-f-' + k).value; ext[k] = v === '' ? null : Math.round(nuNum(v) * (k === 'salt' ? 100 : 10)) / (k === 'salt' ? 100 : 10); });
       if (ext.sat != null && ext.sat > f + 0.05) { customAlert('Las grasas saturadas no pueden ser más que las grasas totales.'); return; }
       if (ext.sug != null && ext.sug > c + 0.05) { customAlert('Los azúcares no pueden ser más que los hidratos.'); return; }
+      const ud = document.getElementById('nu-f-ud').value.trim(), ug = nuNum(document.getElementById('nu-f-ug').value), bc = document.getElementById('nu-f-bc').value.replace(/\D/g, '');
+      if ((ud && !(ug > 0)) || (!ud && ug > 0)) { customAlert('Para la porción pon el nombre (ej. rebanada) y los gramos de una unidad, o deja los dos vacíos.'); return; }
+      if (ug > 5000) { customAlert('Una porción de más de 5000 g no parece correcta.'); return; }
+      if (bc && bc.length < 6) { customAlert('El código de barras tiene pocos números. Revísalo o déjalo vacío.'); return; }
+      const dup = bc && nuEnsure().foods.find(x => x.bc === bc && x.id !== nuFoodEditId);
+      if (dup) { customAlert('Ese código de barras ya está en «' + dup.name + '».'); return; }
       const n = nuEnsure(); let item = nuEnsure().foods.find(x => x.id === nuFoodEditId);
       if (item) Object.assign(item, { name, kcal, p, c, f }); else { item = { id: nuId(), name, kcal, p, c, f }; if (nuFoodNew && nuFoodNew.bc) item.bc = nuFoodNew.bc; if (nuFoodNew && nuFoodNew.src) item.src = nuFoodNew.src; n.foods.push(item); }
+      if (ud) { item.ud = ud; item.ug = Math.round(ug * 100) / 100; } else { delete item.ud; delete item.ug; }
+      if (bc) item.bc = bc; else delete item.bc;
       item.grp = grp; if (brand) item.brand = brand; else delete item.brand;
       Object.keys(ext).forEach(k => { if (ext[k] == null) delete item[k]; else item[k] = ext[k]; });
       saveDB(); closeModal('modal-nutri-food');
@@ -7222,7 +7249,7 @@
       const tot = nuMealMac(me);
       document.getElementById('nu-meal-items').innerHTML = me.items.length ? me.items.map((it, i) => {
         const f = nuFood(it.f); const x = f ? nuMacFood(f, it.g) : nuZero();
-        return `<div onclick="nuMealItemMenu(${i})" style="display:flex; justify-content:space-between; gap:8px; padding:8px 0; border-bottom:1px solid var(--card-border); cursor:pointer;"><span style="font-size:0.88rem;">${nuEsc(f ? f.name : '(eliminado)')} · ${nuFmt(it.g)} g</span><span style="font-size:0.75rem; color:var(--text-dim); white-space:nowrap;">${Math.round(x.kcal)} kcal</span></div>`;
+        return `<div onclick="nuMealItemMenu(${i})" style="display:flex; justify-content:space-between; gap:8px; padding:8px 0; border-bottom:1px solid var(--card-border); cursor:pointer;"><span style="font-size:0.88rem;">${nuEsc(f ? f.name : '(eliminado)')} · ${nuFmt(it.g)} g${nuUnitTxt(f, it.g)}</span><span style="font-size:0.75rem; color:var(--text-dim); white-space:nowrap;">${Math.round(x.kcal)} kcal</span></div>`;
       }).join('') : `<div style="font-size:0.8rem; color:var(--text-dim);">Sin ingredientes todavía.</div>`;
       document.getElementById('nu-meal-tot').innerHTML = `<div style="background:var(--surface-1); border:1px solid var(--card-border); border-radius:10px; padding:8px; font-size:0.85rem; text-align:center;"><b>${Math.round(tot.kcal)} kcal</b> · P ${nuFmt(tot.p)} · H ${nuFmt(tot.c)} · G ${nuFmt(tot.f)}</div>`;
     }
@@ -7232,7 +7259,7 @@
     function nuMealItemMenu(i) {
       const it = nuMealEdit.items[i]; if (!it) return; const f = nuFood(it.f);
       customActionSheet(f ? f.name : 'Ingrediente', [
-        { label: 'Cambiar gramos', action: () => nuAskQty('f', it.g, q => { it.g = q; nuMealRenderItems(); }) },
+        { label: 'Cambiar gramos', action: () => nuAskQty('f', it.g, q => { it.g = q; nuMealRenderItems(); }, it.f) },
         { label: 'Quitar', danger: true, action: () => { nuMealEdit.items.splice(i, 1); nuMealRenderItems(); } }
       ]);
     }
@@ -7285,7 +7312,7 @@
     }
     function nuPickChoose(kind, id) {
       const cb = nuPick && nuPick.cb; if (!cb) return;
-      nuAskQty(kind, kind === 'm' ? 1 : 100, q => { closeModal('modal-nutri-pick'); nuPick = null; cb({ t: kind, id, q }); });
+      nuAskQty(kind, kind === 'm' ? 1 : ((nuFood(id) || {}).ug > 0 && (nuFood(id) || {}).ud ? nuFood(id).ug : 100), q => { closeModal('modal-nutri-pick'); nuPick = null; cb({ t: kind, id, q }); }, id);
     }
     function nuPickNewFood() { nuFoodEditOpen(null, f => { if (nuPick) { nuPick.tab = 'f'; nuPickRender(); } }); }
 
@@ -7509,7 +7536,7 @@
     function nuFitItemMenu(side, i) {
       const L = nuFit[side], e = L[i]; if (!e) return;
       customActionSheet(nuEntryName(e), [
-        { label: 'Cambiar cantidad', action: () => nuAskQty(e.t, e.q, q => { e.q = e.max != null ? Math.min(q, e.max) : q; if (e.max != null && q > e.max) showToast('No puedes quitar más de lo que hay en el plan'); nuFitRender(); }) },
+        { label: 'Cambiar cantidad', action: () => nuAskQty(e.t, e.q, q => { e.q = e.max != null ? Math.min(q, e.max) : q; if (e.max != null && q > e.max) showToast('No puedes quitar más de lo que hay en el plan'); nuFitRender(); }, e.id) },
         { label: 'Quitar de aquí', danger: true, action: () => { L.splice(i, 1); nuFitRender(); } }
       ]);
     }
