@@ -3,7 +3,7 @@
 Proyecto Supabase **MiGymApp** (ref `uzsqluwrysqtcebifodp`, región eu-west-3). **No usar** el proyecto "appfamiliar" (es de otra app).
 
 ## Cómo funciona
-- No hay inicio de sesión. La app genera en el móvil una **clave secreta** de 64 caracteres (`gym_sync_key`) y solo se guarda su **hash SHA-256** en el servidor. Como el repo es público, la clave nunca debe estar en el código. En el código solo hay la URL y la clave *publicable* de Supabase (diseñada para ir en el navegador).
+- Desde V5.25 se puede entrar con correo y contraseña (ver «Cuenta» más abajo); la cuenta solo sirve para recuperar la clave. La app genera en el móvil una **clave secreta** de 64 caracteres (`gym_sync_key`) y solo se guarda su **hash SHA-256** en el servidor. Como el repo es público, la clave nunca debe estar en el código. En el código solo hay la URL y la clave *publicable* de Supabase (diseñada para ir en el navegador).
 - La tabla `public.backups` tiene RLS activado **sin políticas**: nadie puede leerla ni escribirla directamente. Solo se accede con 3 funciones (`SECURITY DEFINER`), que exigen la clave: `save_backup(p_key, p_data, p_device)`, `list_backups(p_key)`, `get_backup(p_key, p_id)`. SQL completo en `docs/supabase.sql`. (Los avisos del asesor de Supabase sobre estas funciones son intencionados.)
 - Cada copia es el **JSON completo de `db`** (todo el historial). Se conservan las **últimas 40 versiones**.
 - Cliente (`index.html`, bloque `cloud*`): llama a `/rest/v1/rpc/<función>` con `fetch` (sin SDK, sin CDN).
@@ -11,6 +11,15 @@ Proyecto Supabase **MiGymApp** (ref `uzsqluwrysqtcebifodp`, región eu-west-3). 
   - Al arrancar (`cloudStartupCheck`): si la nube está vacía, sube lo local. Si hay copia de **otro dispositivo** más nueva, o este móvil nunca se sincronizó y ya hay copia, **pregunta** antes de restaurar. Si no hay conexión y nunca se sincronizó, no sube hasta comprobar.
   - Restaurar siempre guarda antes `gym_db_pre_restore`.
 - Estado visible en Respaldos: última copia, "Guardar en la nube ahora", lista de versiones, copiar/cambiar clave (para otro móvil).
+
+## Cuenta con correo y contraseña (V5.25)
+- La cuenta es de Supabase Auth y es **la misma que en MiPizzaLab**. La tabla `cuentas_apps` y la Edge Function `cuenta` son comunes a las dos apps y su código está en el repo MiPizzaLab (`docs/edge/cuenta.ts`, `docs/supabase.sql`). No cambiarlas sin mirar las dos apps.
+- La cuenta guarda la clave de sincronización del usuario para cada app (`app=gym`). Al entrar, la app recibe esa clave y todo sigue igual: copias, fotos, pasos y avisos no se han movido.
+- Cliente: bloque `acc*` de `index.html`, ventana `modal-account` (Ajustes > Mi cuenta). Llama a `cuenta?app=gym&op=...`: `crear`, `entrar&ver=1` (mira si la cuenta tiene clave, sin guardar nada), `entrar` (une la clave de este móvil), `entrar&cambiar=1` (la sustituye; la anterior queda en `anteriores`) y `clave` (cambia la contraseña desde un móvil que ya está dentro).
+- En el móvil solo se guarda `gym_account` (`{id, email}`): ni contraseña ni sesión. Se entra una vez por móvil. `gym_account_asked` evita ofrecerlo más de una vez.
+- Para no perder nada: antes de unir un móvil se sube su copia; una app recién instalada nunca se une a una cuenta vacía; si la cuenta y el móvil tienen datos distintos se pregunta; al cambiar de clave la anterior queda en `gym_sync_key_prev` y los datos en `gym_db_pre_restore`. No se puede entrar con un entrenamiento a medias.
+- No hay recuperación por correo. Si se olvida la contraseña: cambiarla desde un móvil que ya esté dentro o, si no queda ninguno, desde el panel de Supabase.
+- Cambiar la contraseña no cambia la clave de sincronización: un móvil que ya entró sigue dentro.
 
 ## Reglas
 - Cambiar el esquema de Supabase = migración (`apply_migration`) y actualizar `docs/supabase.sql`. No borrar `backups` ni sus datos.
