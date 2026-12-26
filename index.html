@@ -42,7 +42,7 @@
   <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
   
-  <title>Mi Gym App V5.23</title>
+  <title>Mi Gym App V5.24</title>
   <style>
     :root {
       --bg-color: #0b132b;    /* Azul oscuro profundo */
@@ -1065,10 +1065,6 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="16" y1="14" x2="16" y2="18"></line><line x1="16" y1="10" x2="16" y2="10.01"></line><line x1="12" y1="10" x2="12" y2="10.01"></line><line x1="8" y1="10" x2="8" y2="10.01"></line><line x1="12" y1="14" x2="12" y2="14.01"></line><line x1="8" y1="14" x2="8" y2="14.01"></line><line x1="12" y1="18" x2="12" y2="18.01"></line><line x1="8" y1="18" x2="8" y2="18.01"></line></svg>
         <span>Calculadora RM</span>
       </div>
-      <div class="tool-btn" onclick="openBackupModal()">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
-        <span>Respaldos</span>
-      </div>
       <div class="tool-btn" onclick="openWorkoutsHistory()">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
         <span>Historial</span>
@@ -1706,6 +1702,7 @@
     <div class="modal-box">
       <button class="modal-close" aria-label="Cerrar" onclick="closeModal('modal-data')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
       <h2>Respaldos</h2>
+      <p style="text-align:center; font-size:0.78rem; color:var(--text-dim); margin:0 0 10px;">Incluye todo: entrenos, evolución, peso y medidas, nutrición, agua, calendario y ajustes. Las fotos van aparte (último botón).</p>
       <p id="last-backup-info" style="text-align:center; font-size:0.85rem; color:var(--text-dim); margin:0 0 14px;"></p>
       <p id="cloud-backup-info" style="text-align:center; font-size:0.85rem; color:var(--text-dim); margin:0 0 14px;"></p>
       <div style="display:flex; flex-direction:column; gap:10px;">
@@ -1715,6 +1712,7 @@
         <button class="btn" style="background:var(--card-border); font-size:0.85rem; display:flex; align-items:center; justify-content:center;" onclick="cloudChangeKey()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-right:6px; flex-shrink:0;"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.78 7.78 5.5 5.5 0 0 1 7.78-7.78zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg><span>Usar otra clave (otro móvil)</span></button>
         <button class="btn" style="background:var(--card-border); display:flex; align-items:center; justify-content:center;" onclick="exportBackup()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-right:6px;"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg><span>Exportar</span></button>
         <button class="btn" style="background:var(--card-border); display:flex; align-items:center; justify-content:center;" onclick="document.getElementById('import-file').click()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-right:6px;"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="8 10 12 14 16 10"></polyline><line x1="12" y1="2" x2="12" y2="14"></line></svg><span>Importar</span></button>
+        <button class="btn" style="background:var(--card-border); display:flex; align-items:center; justify-content:center;" onclick="openPhotoMore()"><span>Copia de las fotos de progreso</span></button>
         <input type="file" id="import-file" style="display:none" accept=".json,application/json,text/plain" onchange="importBackup(event)">
       </div>
 
@@ -2094,8 +2092,9 @@
         </label>
         <p style="font-size:0.75rem; color:var(--text-dim); margin:8px 0 0; line-height:1.4;">Quita el fondo animado, las animaciones y los desenfoques, y reduce al mínimo lo que la app hace en segundo plano. Todo sigue funcionando y tus datos y la copia en la nube no cambian.</p>
       </div>
+      <button class="btn" style="margin-bottom:10px; font-size:0.9rem; display:flex; align-items:center; justify-content:center; gap:8px;" onclick="openBackupModal()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg><span>Respaldos de toda la app</span></button>
       <button class="btn btn-secondary" style="margin-bottom:10px; font-size:0.9rem;" onclick="openMergeBilbo()">Unir ejercicio Bilbo con el normal</button>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V5.23</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V5.24</p>
     </div>
   </div>
 
