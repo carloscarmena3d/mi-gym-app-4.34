@@ -119,3 +119,60 @@ revoke all on function public.steps_upsert(text, jsonb) from public, anon, authe
 revoke all on function public.steps_list(text, integer) from public, anon, authenticated;
 grant execute on function public.steps_upsert(text, jsonb) to service_role;
 grant execute on function public.steps_list(text, integer) to service_role;
+
+-- Migración accounts_user_password (V5.25): usuario y contraseña. La clave de sincronización sigue siendo la identidad de los datos;
+-- aquí solo se guarda (cifrada en el móvil con la contraseña) para poder recuperarla en otro móvil. El servidor nunca ve la contraseña ni la clave.
+create table if not exists public.accounts (
+  username text primary key,
+  key_hash text not null unique,
+  auth_hash text not null,
+  wrapped text not null,
+  fails integer not null default 0,
+  locked_until timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.accounts enable row level security;
+revoke all on public.accounts from anon, authenticated;
+
+create or replace function public.account_save(p_key text, p_user text, p_auth text, p_wrapped text)
+returns text language plpgsql security definer set search_path = public as $$
+declare h text := public._bk_hash(p_key); u text := lower(coalesce(p_user, ''));
+begin
+  if u !~ '^[a-z0-9._-]{3,30}$' then return 'usuario'; end if;
+  if p_auth is null or p_auth !~ '^[0-9a-f]{64}$' then return 'invalido'; end if;
+  if p_wrapped is null or length(p_wrapped) > 600 or length(p_wrapped) < 20 then return 'invalido'; end if;
+  if exists (select 1 from public.accounts where username = u and key_hash <> h) then return 'ocupado'; end if;
+  if exists (select 1 from public.accounts where key_hash = h) then
+    update public.accounts set username = u, auth_hash = encode(sha256(convert_to(p_auth,'utf8')),'hex'),
+      wrapped = p_wrapped, fails = 0, locked_until = null, updated_at = now() where key_hash = h;
+  else
+    if (select count(*) from public.accounts) >= 200 then return 'lleno'; end if;
+    insert into public.accounts(username, key_hash, auth_hash, wrapped)
+      values (u, h, encode(sha256(convert_to(p_auth,'utf8')),'hex'), p_wrapped);
+  end if;
+  return 'ok';
+end $$;
+
+create or replace function public.account_login(p_user text, p_auth text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare u text := lower(coalesce(p_user, '')); r public.accounts;
+begin
+  select * into r from public.accounts where username = u;
+  if not found then return jsonb_build_object('ok', false); end if;
+  if r.locked_until is not null and r.locked_until > now() then
+    return jsonb_build_object('ok', false, 'locked', true);
+  end if;
+  if r.auth_hash = encode(sha256(convert_to(coalesce(p_auth,''),'utf8')),'hex') then
+    update public.accounts set fails = 0, locked_until = null where username = u;
+    return jsonb_build_object('ok', true, 'wrapped', r.wrapped);
+  end if;
+  update public.accounts set fails = case when fails + 1 >= 8 then 0 else fails + 1 end,
+    locked_until = case when fails + 1 >= 8 then now() + interval '15 minutes' else null end where username = u;
+  return jsonb_build_object('ok', false);
+end $$;
+
+revoke all on function public.account_save(text, text, text, text) from public;
+revoke all on function public.account_login(text, text) from public;
+grant execute on function public.account_save(text, text, text, text) to anon, authenticated;
+grant execute on function public.account_login(text, text) to anon, authenticated;

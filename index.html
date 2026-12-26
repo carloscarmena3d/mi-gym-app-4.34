@@ -42,7 +42,7 @@
   <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
   
-  <title>Mi Gym App V5.24</title>
+  <title>Mi Gym App V5.25</title>
   <style>
     :root {
       --bg-color: #0b132b;    /* Azul oscuro profundo */
@@ -1708,8 +1708,13 @@
       <div style="display:flex; flex-direction:column; gap:10px;">
         <button class="btn" style="display:flex; align-items:center; justify-content:center;" onclick="cloudBackupNow(true)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-right:6px; flex-shrink:0;"><polyline points="16 16 12 12 8 16"></polyline><line x1="12" y1="12" x2="12" y2="21"></line><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"></path></svg><span>Guardar en la nube ahora</span></button>
         <button class="btn" style="background:var(--card-border); display:flex; align-items:center; justify-content:center;" onclick="openCloudVersions()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-right:6px; flex-shrink:0;"><polyline points="8 17 12 21 16 17"></polyline><line x1="12" y1="12" x2="12" y2="21"></line><path d="M20.88 18.09A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.29"></path></svg><span>Restaurar desde la nube</span></button>
+        <p id="account-info" style="text-align:center; font-size:0.85rem; color:var(--text-dim); margin:4px 0 0;"></p>
+        <button class="btn" id="btn-account-login" style="display:flex; align-items:center; justify-content:center;" onclick="accountOpen('login')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-right:6px; flex-shrink:0;"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.78 7.78 5.5 5.5 0 0 1 7.78-7.78zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg><span>Entrar con usuario y contraseña</span></button>
+        <button class="btn" id="btn-account-save" style="background:var(--card-border); display:flex; align-items:center; justify-content:center;" onclick="accountOpen('save')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-right:6px; flex-shrink:0;"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.78 7.78 5.5 5.5 0 0 1 7.78-7.78zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg><span id="btn-account-save-txt">Crear mi usuario y contraseña</span></button>
+        <details style="font-size:0.8rem; color:var(--text-dim);"><summary style="cursor:pointer; text-align:center;">Avanzado: clave antigua</summary><div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
         <button class="btn" style="background:var(--card-border); font-size:0.85rem; display:flex; align-items:center; justify-content:center;" onclick="cloudCopyKey()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-right:6px; flex-shrink:0;"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.78 7.78 5.5 5.5 0 0 1 7.78-7.78zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg><span>Copiar mi clave de sincronización</span></button>
         <button class="btn" style="background:var(--card-border); font-size:0.85rem; display:flex; align-items:center; justify-content:center;" onclick="cloudChangeKey()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-right:6px; flex-shrink:0;"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.78 7.78 5.5 5.5 0 0 1 7.78-7.78zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg><span>Usar otra clave (otro móvil)</span></button>
+</div></details>
         <button class="btn" style="background:var(--card-border); display:flex; align-items:center; justify-content:center;" onclick="exportBackup()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-right:6px;"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg><span>Exportar</span></button>
         <button class="btn" style="background:var(--card-border); display:flex; align-items:center; justify-content:center;" onclick="document.getElementById('import-file').click()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-right:6px;"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="8 10 12 14 16 10"></polyline><line x1="12" y1="2" x2="12" y2="14"></line></svg><span>Importar</span></button>
         <button class="btn" style="background:var(--card-border); display:flex; align-items:center; justify-content:center;" onclick="openPhotoMore()"><span>Copia de las fotos de progreso</span></button>
@@ -1717,6 +1722,20 @@
       </div>
 
       
+    </div>
+  </div>
+
+  <div id="modal-account" class="modal-overlay hidden">
+    <div class="modal-box">
+      <button class="modal-close" aria-label="Cerrar" onclick="accountClose()">✕</button>
+      <h2 id="account-title">Usuario y contraseña</h2>
+      <p id="account-help" style="text-align:center; font-size:0.8rem; color:var(--text-dim); margin:0 0 12px;"></p>
+      <input id="account-user" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Usuario (3 a 30: letras, números . _ -)" style="width:100%; box-sizing:border-box; margin-bottom:8px;">
+      <input id="account-pass" type="password" autocomplete="current-password" placeholder="Contraseña" style="width:100%; box-sizing:border-box; margin-bottom:8px;">
+      <input id="account-pass2" type="password" autocomplete="new-password" placeholder="Repite la contraseña" style="width:100%; box-sizing:border-box; margin-bottom:8px;">
+      <p id="account-msg" style="text-align:center; font-size:0.82rem; color:var(--red, #ff6b6b); min-height:1.1em; margin:0 0 8px;"></p>
+      <button class="btn" id="account-go" onclick="accountSubmit()">Continuar</button>
+      <button class="btn" id="account-skip" style="background:var(--card-border); margin-top:8px;" onclick="accountClose()">Ahora no</button>
     </div>
   </div>
 
@@ -2094,7 +2113,7 @@
       </div>
       <button class="btn" style="margin-bottom:10px; font-size:0.9rem; display:flex; align-items:center; justify-content:center; gap:8px;" onclick="openBackupModal()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg><span>Respaldos de toda la app</span></button>
       <button class="btn btn-secondary" style="margin-bottom:10px; font-size:0.9rem;" onclick="openMergeBilbo()">Unir ejercicio Bilbo con el normal</button>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V5.24</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V5.25</p>
     </div>
   </div>
 
@@ -4130,10 +4149,100 @@
       });
     }
 
+    // ===== Usuario y contraseña (V5.25) =====
+    // La identidad de los datos sigue siendo la clave de sincronización (así no se pierde nada). El usuario y la
+    // contraseña solo sirven para recuperar esa clave en otro móvil: la clave se cifra EN EL MÓVIL con la contraseña
+    // y se guarda cifrada en Supabase (tabla accounts). El servidor nunca ve la contraseña ni la clave.
+    const ACC_ITER = 200000;
+    function accHex(buf) { return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join(''); }
+    function accUnhex(h) { const a = new Uint8Array(h.length / 2); for (let i = 0; i < a.length; i++) a[i] = parseInt(h.substr(i * 2, 2), 16); return a; }
+    async function accDerive(pass, salt, usage) {
+      const enc = new TextEncoder();
+      const base = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveBits']);
+      return crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', iterations: ACC_ITER, salt: enc.encode(salt) }, base, 256);
+    }
+    async function accAuth(user, pass) { return accHex(await accDerive(pass, 'migym-auth:' + user, 'a')); }
+    async function accEncKey(user, pass, usage) {
+      const bits = await accDerive(pass, 'migym-enc:' + user);
+      return crypto.subtle.importKey('raw', bits, 'AES-GCM', false, [usage]);
+    }
+    async function accWrap(user, pass, key) {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await accEncKey(user, pass, 'encrypt'), new TextEncoder().encode(key));
+      return accHex(iv) + accHex(ct);
+    }
+    async function accUnwrap(user, pass, w) {
+      const iv = accUnhex(w.slice(0, 24)), ct = accUnhex(w.slice(24));
+      const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, await accEncKey(user, pass, 'decrypt'), ct);
+      return new TextDecoder().decode(pt);
+    }
+    function accUserNorm(u) { return (u || '').trim().toLowerCase(); }
+    function accGetUser() { try { return localStorage.getItem('gym_account_user') || ''; } catch (e) { return ''; } }
+    let accMode = 'login';
+    function accountRefresh() {
+      const u = accGetUser();
+      const i = document.getElementById('account-info'); if (i) i.innerText = u ? ('Usuario de este móvil: ' + u) : 'Aún no tienes usuario y contraseña. Créalos para entrar desde otros móviles.';
+      const t = document.getElementById('btn-account-save-txt'); if (t) t.innerText = u ? 'Cambiar usuario o contraseña' : 'Crear mi usuario y contraseña';
+    }
+    function accountOpen(mode) {
+      accMode = mode;
+      const login = mode === 'login';
+      document.getElementById('account-title').innerText = login ? 'Entrar' : (accGetUser() ? 'Cambiar usuario o contraseña' : 'Crear usuario y contraseña');
+      document.getElementById('account-help').innerText = login
+        ? 'Escribe el usuario y la contraseña que creaste en tu otro móvil. Así recuperas tus copias y tus fotos.'
+        : 'Elige tu usuario y una contraseña (mínimo 8 caracteres). Apúntala: si la olvidas, solo podrás cambiarla desde un móvil donde ya hayas entrado.';
+      document.getElementById('account-user').value = login ? '' : accGetUser();
+      document.getElementById('account-pass').value = ''; document.getElementById('account-pass2').value = '';
+      document.getElementById('account-pass').autocomplete = login ? 'current-password' : 'new-password';
+      document.getElementById('account-pass2').style.display = login ? 'none' : '';
+      document.getElementById('account-msg').innerText = '';
+      document.getElementById('account-go').innerText = login ? 'Entrar' : 'Guardar';
+      openModal('modal-account');
+    }
+    function accountClose() {
+      closeModal('modal-account');
+      if (cloud.pendingLogin) { cloud.pendingLogin = false; cloudStartupCheck().then(updateBackupInfo); }
+    }
+    async function accountSubmit() {
+      const msg = document.getElementById('account-msg'), btn = document.getElementById('account-go');
+      const user = accUserNorm(document.getElementById('account-user').value), pass = document.getElementById('account-pass').value;
+      msg.innerText = '';
+      if (!/^[a-z0-9._-]{3,30}$/.test(user)) { msg.innerText = 'El usuario debe tener de 3 a 30 letras, números, punto, guion o guion bajo.'; return; }
+      if (pass.length < 8) { msg.innerText = 'La contraseña debe tener al menos 8 caracteres.'; return; }
+      if (!(window.crypto && crypto.subtle)) { msg.innerText = 'Este navegador no permite crear usuarios (hace falta abrir la app con https).'; return; }
+      if (accMode === 'save' && pass !== document.getElementById('account-pass2').value) { msg.innerText = 'Las dos contraseñas no coinciden.'; return; }
+      btn.disabled = true; const prevTxt = btn.innerText; btn.innerText = 'Un momento…';
+      try {
+        const auth = await accAuth(user, pass);
+        if (accMode === 'save') {
+          const r = await cloudRpc('account_save', { p_key: cloudGetKey(), p_user: user, p_auth: auth, p_wrapped: await accWrap(user, pass, cloudGetKey()) });
+          if (r === 'ocupado') { msg.innerText = 'Ese usuario ya existe. Elige otro.'; return; }
+          if (r !== 'ok') { msg.innerText = 'No se pudo guardar (' + r + ').'; return; }
+          try { localStorage.setItem('gym_account_user', user); } catch (e) {}
+          accountClose(); accountRefresh();
+          customAlert('Listo. Ya puedes entrar con el usuario «' + user + '» y tu contraseña desde cualquier móvil (Ajustes › Respaldos › Entrar).');
+        } else {
+          const r = await cloudRpc('account_login', { p_user: user, p_auth: auth });
+          if (r && r.locked) { msg.innerText = 'Demasiados intentos. Espera 15 minutos.'; return; }
+          if (!r || !r.ok) { msg.innerText = 'Usuario o contraseña incorrectos.'; return; }
+          let key; try { key = await accUnwrap(user, pass, r.wrapped); } catch (e) { msg.innerText = 'No se pudo abrir la cuenta.'; return; }
+          if (!key || key.length < 32) { msg.innerText = 'No se pudo abrir la cuenta.'; return; }
+          try { localStorage.setItem('gym_sync_key', key); localStorage.setItem('gym_account_user', user); } catch (e) {}
+          cloud.meta.lastHash = null; cloud.meta.lastOk = null; cloud.meta.lastServerTs = null; cloudSaveMeta();
+          cloud.ready = false; cloud.pendingLogin = false;
+          closeModal('modal-account'); accountRefresh();
+          cloudStartupCheck().then(updateBackupInfo);
+        }
+      } catch (e) {
+        msg.innerText = 'No hay conexión con la nube. Inténtalo de nuevo con internet.';
+      } finally { btn.disabled = false; if (btn.innerText === 'Un momento…') btn.innerText = prevTxt; }
+    }
+
     // Al arrancar: nunca se sobrescribe nada sin avisar. Si en la nube hay una copia más nueva
     // (de otro dispositivo) o este móvil nunca se ha sincronizado y ya hay copia, se pregunta.
     async function cloudStartupCheck() {
       cloudLoadMeta();
+      if (cloud.pendingLogin) return;
       try {
         const rows = await cloudRpc('list_backups', { p_key: cloudGetKey() });
         const latest = Array.isArray(rows) && rows.length ? rows[0] : null;
@@ -4161,7 +4270,11 @@
 
     function cloudInit() {
       cloudLoadMeta();
+      // Móvil nuevo (sin clave ni copia previa): se ofrece entrar con usuario y contraseña antes de crear datos nuevos.
+      let fresh = false; try { fresh = !localStorage.getItem('gym_sync_key') && !cloud.meta.lastOk; } catch (e) {}
+      if (fresh) { cloud.pendingLogin = true; setTimeout(function() { accountOpen('login'); }, 900); }
       cloudStartupCheck().then(updateBackupInfo);
+      accountRefresh();
       document.addEventListener('visibilitychange', function() { if (document.visibilityState === 'hidden') { clearTimeout(cloud.timer); cloudBackupNow(false); } });
       window.addEventListener('online', function() { if (!cloud.ready) cloudStartupCheck(); else cloudBackupNow(false); });
       setInterval(function() { if (!cloud.ready) cloudStartupCheck(); else cloudBackupNow(false); }, 10 * 60 * 1000);
@@ -12495,6 +12608,7 @@ function openEditHistorySetModal(type, idx) {
 
     // ===== Respaldo =====
     function updateBackupInfo() {
+      try { accountRefresh(); } catch (e) {}
       const el = document.getElementById('last-backup-info'); if (!el) return;
       const ce = document.getElementById('cloud-backup-info');
       if (ce) {

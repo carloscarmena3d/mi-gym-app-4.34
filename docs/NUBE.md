@@ -2,6 +2,10 @@
 
 Proyecto Supabase **MiGymApp** (ref `uzsqluwrysqtcebifodp`, región eu-west-3). **No usar** el proyecto "appfamiliar" (es de otra app).
 
+## Usuario y contraseña (V5.25)
+- Para entrar en otro móvil: Ajustes › Respaldos › «Entrar con usuario y contraseña» (también se ofrece solo en un móvil nuevo). Se crea con «Crear mi usuario y contraseña».
+- La identidad de los datos sigue siendo la clave de sincronización (copias, fotos, pasos, agua no cambian). El usuario/contraseña solo guardan esa clave **cifrada en el móvil** (PBKDF2 200k + AES-GCM) en la tabla `accounts`; el servidor no ve la contraseña ni la clave. Funciones `account_save` / `account_login` (bloqueo 15 min tras 8 fallos). SQL en `docs/supabase.sql`. El usuario del móvil se guarda en `gym_account_user` (fuera de `db`). La clave antigua sigue en «Avanzado».
+
 ## Cómo funciona
 - No hay inicio de sesión. La app genera en el móvil una **clave secreta** de 64 caracteres (`gym_sync_key`) y solo se guarda su **hash SHA-256** en el servidor. Como el repo es público, la clave nunca debe estar en el código. En el código solo hay la URL y la clave *publicable* de Supabase (diseñada para ir en el navegador).
 - La tabla `public.backups` tiene RLS activado **sin políticas**: nadie puede leerla ni escribirla directamente. Solo se accede con 3 funciones (`SECURITY DEFINER`), que exigen la clave: `save_backup(p_key, p_data, p_device)`, `list_backups(p_key)`, `get_backup(p_key, p_id)`. SQL completo en `docs/supabase.sql`. (Los avisos del asesor de Supabase sobre estas funciones son intencionados.)
