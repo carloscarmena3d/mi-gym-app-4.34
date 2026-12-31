@@ -42,7 +42,7 @@
   <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
   
-  <title>Mi Gym App V5.25</title>
+  <title>Mi Gym App V5.26</title>
   <style>
     :root {
       --bg-color: #0b132b;    /* Azul oscuro profundo */
@@ -2113,7 +2113,7 @@
       </div>
       <button class="btn" style="margin-bottom:10px; font-size:0.9rem; display:flex; align-items:center; justify-content:center; gap:8px;" onclick="openBackupModal()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg><span>Respaldos de toda la app</span></button>
       <button class="btn btn-secondary" style="margin-bottom:10px; font-size:0.9rem;" onclick="openMergeBilbo()">Unir ejercicio Bilbo con el normal</button>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V5.25</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V5.26</p>
     </div>
   </div>
 
@@ -3818,7 +3818,7 @@
       }
     }
 
-    let state = { activeExObj: null, currentSet: 1, weight: 40, barWeight: 0, reps: 10, weightStep: 2.5, selectedRPE: '-', selectedRIR: '-', selectedTech: '-', timerInterval: null, timerRemaining: 90 };
+    let state = { touched: {}, activeExObj: null, currentSet: 1, weight: 40, barWeight: 0, reps: 10, weightStep: 2.5, selectedRPE: '-', selectedRIR: '-', selectedTech: '-', timerInterval: null, timerRemaining: 90 };
     let editingSetIdx = null;
     let editingTechVal = 'Bien';
 
@@ -10485,6 +10485,12 @@
 
 function startWorkout(exIndex, isInternalSupersetNav) {
       requestWakeLock();
+      // Si quedaba una serie sin confirmar (RIR/RPE/técnica) de otro ejercicio, se cierra aquí con su ejercicio de siempre,
+      // para que no se cuente un número de serie de más (saltar series) ni se mezcle con el ejercicio nuevo.
+      try {
+        const _pp = document.getElementById('timer-inputs-panel');
+        if (!window.__restoringTimer && state.currentSavedSet && _pp && !_pp.classList.contains('hidden')) confirmAndSaveInputs();
+      } catch (e) { console.log('pendiente', e); }
       if (!isInternalSupersetNav) {
         state.supersetLeg = 0;
         state.supersetReturnIdx = null;
@@ -10492,6 +10498,7 @@ function startWorkout(exIndex, isInternalSupersetNav) {
         state.pendingSupersetReturn = null;
         state.supersetAutoJump = false;
       }
+      state.touched = {};
       state.activeExObj = session.exercises[exIndex]; const exName = state.activeExObj.name;
       state.currentSet = session.logs[exName] ? session.logs[exName].length + 1 : 1;
       loadLastSessionValuesForSet(state.currentSet);
@@ -10562,6 +10569,7 @@ function startWorkout(exIndex, isInternalSupersetNav) {
     }
 
     function adjustVal(type, dir) {
+      if (type === 'weight' || type === 'reps' || type === 'bar') state.touched[type] = true;
       if (type === 'weight') {
         state.weight = Math.max(0, Math.round((state.weight + dir * state.weightStep) * 100) / 100);
       }
@@ -10583,6 +10591,7 @@ function startWorkout(exIndex, isInternalSupersetNav) {
       if (type === 'weight') {
         customPrompt("Escribe el peso (kg):", state.weight, function(res) {
           if (res !== null && !isNaN(res) && res.trim() !== '') {
+            state.touched.weight = true;
             state.weight = Math.max(0, parseFloat(res));
             updateWorkoutUI();
           }
@@ -10592,6 +10601,7 @@ function startWorkout(exIndex, isInternalSupersetNav) {
       if (type === 'bar') {
         customPrompt("Escribe el peso de la barra (kg):", state.barWeight, function(res) {
           if (res !== null && !isNaN(res) && res.trim() !== '') {
+            state.touched.bar = true;
             state.barWeight = Math.max(0, parseFloat(res));
             state.activeExObj.barWeight = state.barWeight;
             const exInSess = session.exercises.find(e => e.name === state.activeExObj.name);
@@ -10605,6 +10615,7 @@ function startWorkout(exIndex, isInternalSupersetNav) {
       if (type === 'reps') {
         customPrompt("Escribe las repeticiones:", state.reps, function(res) {
           if (res !== null && !isNaN(res) && res.trim() !== '') {
+            state.touched.reps = true;
             state.reps = Math.max(1, parseInt(res));
             updateWorkoutUI();
           }
@@ -11697,6 +11708,9 @@ function openEditHistorySetModal(type, idx) {
     }
 
     function completeSet() {
+      // Antídoto del doble toque: dos toques seguidos en "Hecho" guardaban dos series iguales
+      if (state.lastCompleteAt && Date.now() - state.lastCompleteAt < 900) return;
+      state.lastCompleteAt = Date.now();
       // Si había una serie anterior pendiente de confirmar (sin RIR/RPE/técnica introducidos),
       // se guarda ahora con lo que tuviera por defecto antes de empezar la nueva serie.
       const pendingPanel = document.getElementById('timer-inputs-panel');
@@ -11956,9 +11970,11 @@ function openEditHistorySetModal(type, idx) {
         if (!db.history[_ex]) db.history[_ex] = [];
         if (!session.logs[_ex]) session.logs[_ex] = [];
         checkLiveRecord(_ex, state.currentSavedSet);
+        state.currentSavedEx = _ex;
         db.history[_ex].push(state.currentSavedSet);
         session.logs[_ex].push(state.currentSavedSet);
         saveDB(); saveSession();
+        state.touched = {};
         if (state.timerIsTransition) localStorage.removeItem('gym_rest_timer');
         else persistRestTimer({ exName: _ex, restStart: state.restStartTime, target: state.timerTarget, setNum: state.currentSet, pending: true, maximized: true, jumpIdx: state.supersetAutoJump ? state.supersetJumpPartnerIdx : null });
         renderHistory();
@@ -11972,7 +11988,7 @@ function openEditHistorySetModal(type, idx) {
         state.currentSavedSet.technique = state.selectedTech || '-'; 
         state.currentSavedSet.note = document.getElementById('set-note').value;
         
-        const ex = state.activeExObj.name; 
+        const ex = state.currentSavedEx || state.activeExObj.name; 
         const cs = state.currentSavedSet;
         const twin = (db.history[ex] || []).find(x => x !== cs && x.sessionId === cs.sessionId && x.set === cs.set && x.date === cs.date);
         if (twin) { twin.rpe = cs.rpe; twin.rir = cs.rir; twin.technique = cs.technique; twin.note = cs.note; }
@@ -11982,7 +11998,14 @@ function openEditHistorySetModal(type, idx) {
       }
       
       state.currentSet++; 
+      // Si durante el descanso cambiaste peso, repes o barra para la serie siguiente, se respeta (no se pisa con la sesión anterior)
+      const _tc = state.touched || {};
+      const _keep = { weight: state.weight, reps: state.reps, barWeight: state.barWeight, ex: state.activeExObj };
       loadLastSessionValuesForSet(state.currentSet);
+      if (_tc.weight) state.weight = _keep.weight;
+      if (_tc.reps) state.reps = _keep.reps;
+      if (_tc.bar) { state.barWeight = _keep.barWeight; if (_keep.ex) _keep.ex.barWeight = _keep.barWeight; }
+      state.touched = {};
       renderHistory(); 
       updateWorkoutUI();
       renderRoutines();
