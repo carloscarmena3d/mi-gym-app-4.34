@@ -57,3 +57,9 @@
 - `db.nutrition.water = {goal (ml, 2500 por defecto), log:{fecha: ml}, sizes:[ml…] (hasta 3, por defecto [250,500]), remind?:{every (min), from, to (horas)}}`. Los avisos se envían desde Supabase (`waterpush`, ver `NUBE.md`).
 - Claves de `localStorage` fuera de `db`: `gym_fx` (fondo animado), `gym_beta_imported` y `gym_v5_post` (paso único de la Beta), `gym_db_pre_v5` (copia de la base anterior a V5.00).
 - Un entreno solo cuenta como abierto con al menos 1 serie (`sessionHasSets`); al cargar se descarta una sesión sin series.
+
+## Registro de series (V5.26)
+- Al marcar una serie como hecha se guarda al momento (`startTimer`); RIR/RPE/técnica/nota se completan después (`confirmAndSaveInputs`).
+- Si cambias peso, repeticiones o barra durante el descanso (`state.touched`), al empezar la siguiente serie se respetan; solo se rellenan con los de la sesión anterior los que no tocaste.
+- Si dejas una serie sin confirmar y cambias de ejercicio, se confirma sola con su ejercicio (`state.currentSavedEx`); antes sumaba un número de serie al ejercicio nuevo (saltaba series).
+- `completeSet` ignora un segundo toque en menos de 0,9 s (evita series duplicadas).
