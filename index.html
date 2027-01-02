@@ -42,7 +42,7 @@
   <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
   
-  <title>Mi Gym App V5.26</title>
+  <title>Mi Gym App V5.27</title>
   <style>
     :root {
       --bg-color: #0b132b;    /* Azul oscuro profundo */
@@ -996,6 +996,41 @@
       <div class="sp-bar"><i></i></div>
     </div>
   </div>
+  <script>
+    // Coma o punto en cualquier cifra: los campos type="number" pasan a texto con teclado decimal
+    // y toda coma que se escribe se convierte en punto al instante (77,5 -> 77.5). Así nunca se pierde el decimal.
+    (function () {
+      function fix(el) {
+        if (!el || el.tagName !== 'INPUT' || el.type !== 'number') return;
+        var im = el.getAttribute('inputmode');
+        el.type = 'text';
+        el.setAttribute('inputmode', im === 'numeric' ? 'decimal' : (im || 'decimal'));
+        el.setAttribute('autocomplete', 'off');
+        el.setAttribute('data-dec', '1');
+      }
+      function scan(root) {
+        if (root.nodeType !== 1) return;
+        fix(root);
+        var l = root.querySelectorAll ? root.querySelectorAll('input[type="number"]') : [];
+        for (var i = 0; i < l.length; i++) fix(l[i]);
+      }
+      new MutationObserver(function (ms) {
+        for (var i = 0; i < ms.length; i++) for (var j = 0; j < ms[i].addedNodes.length; j++) scan(ms[i].addedNodes[j]);
+      }).observe(document.documentElement, { childList: true, subtree: true });
+      document.addEventListener('DOMContentLoaded', function () { scan(document.documentElement); });
+      function norm(e) {
+        var t = e.target;
+        if (!t || !t.getAttribute || t.getAttribute('data-dec') !== '1') return;
+        var v = t.value;
+        if (v.indexOf(',') < 0) return;
+        var a = t.selectionStart, b = t.selectionEnd;
+        t.value = v.replace(/,/g, '.');
+        try { t.setSelectionRange(a, b); } catch (x) {}
+      }
+      document.addEventListener('input', norm, true);
+      document.addEventListener('change', norm, true);
+    })();
+  </script>
   <script>
     (function() {
       try { var _gs = JSON.parse(localStorage.getItem('gym_session') || 'null'); if (_gs && _gs.logs && Object.keys(_gs.logs).some(function (k) { return (_gs.logs[k] || []).length > 0; })) { var sp = document.getElementById('pwa-splash'); if (sp) sp.style.display = 'none'; return; } } catch (e) {}
@@ -2113,7 +2148,7 @@
       </div>
       <button class="btn" style="margin-bottom:10px; font-size:0.9rem; display:flex; align-items:center; justify-content:center; gap:8px;" onclick="openBackupModal()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg><span>Respaldos de toda la app</span></button>
       <button class="btn btn-secondary" style="margin-bottom:10px; font-size:0.9rem;" onclick="openMergeBilbo()">Unir ejercicio Bilbo con el normal</button>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V5.26</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V5.27</p>
     </div>
   </div>
 
@@ -3652,14 +3687,18 @@
     function customPrompt(title, defaultVal, callback, inputType = 'text') {
       document.getElementById('custom-prompt-title').innerText = title;
       const inputEl = document.getElementById('custom-prompt-input');
-      inputEl.type = inputType;
+      // Cifras: se escribe en un campo de texto con teclado decimal para que valga coma o punto (77,5 = 77.5)
+      const _isNum = inputType === 'number';
+      inputEl.type = _isNum ? 'text' : inputType;
+      inputEl.setAttribute('inputmode', _isNum ? 'decimal' : 'text');
       inputEl.value = defaultVal !== undefined && defaultVal !== null ? defaultVal : '';
       inputEl.oninput = null; promptPct = null;
       const _pr = document.getElementById('custom-prompt-pct'); if (_pr) _pr.classList.add('hidden');
       
       const confirmBtn = document.getElementById('custom-prompt-confirm-btn');
       confirmBtn.onclick = function() {
-        const val = inputEl.value;
+        let val = inputEl.value;
+        if (_isNum) val = String(val).trim().replace(/,/g, '.');
         closeModal('modal-custom-prompt');
         callback(val);
       };
@@ -12894,12 +12933,12 @@ function openEditHistorySetModal(type, idx) {
     let promptPct = null;
     function showPromptPct() {
       const inp = document.getElementById('custom-prompt-input');
-      promptPct = { base: parseFloat(inp.value) || 0, pct: 0 };
+      promptPct = { base: parseFloat(String(inp.value).replace(',', '.')) || 0, pct: 0 };
       document.getElementById('custom-prompt-pct-val').innerText = '0%';
       document.getElementById('custom-prompt-pct').classList.remove('hidden');
       inp.oninput = function() {
         if (!promptPct) return;
-        promptPct.base = parseFloat(inp.value) || 0; promptPct.pct = 0;
+        promptPct.base = parseFloat(String(inp.value).replace(',', '.')) || 0; promptPct.pct = 0;
         document.getElementById('custom-prompt-pct-val').innerText = '0%';
       };
     }
