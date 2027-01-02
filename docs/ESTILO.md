@@ -23,3 +23,6 @@ Solo **SVG en línea de trazo**, viewBox `0 0 24 24`, `fill="none"`, `stroke-wid
 - Pulsación larga = `LONG_PRESS_DELAY` (450 ms) para editar. Gestos: deslizar para cambiar de ejercicio.
 - Acentos de tamaño: títulos 1.25-1.6rem, texto auxiliar 0.75-0.9rem en `--text-dim`.
 - Nuevas ventanas: copiar la estructura de una existente (p. ej. `modal-data`) y abrirla con `openModal`.
+
+## Cifras con coma o punto (V5.27)
+Todos los `<input type="number">` se convierten solos (script al principio del `<body>`, `data-dec`) en texto con teclado decimal, y cualquier coma se cambia por punto al escribir. `customPrompt(..., 'number')` hace lo mismo. Al crear campos numéricos nuevos no hace falta nada especial; para leerlos basta `parseFloat(el.value)`.
